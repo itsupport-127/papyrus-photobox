@@ -1,6 +1,6 @@
-# PRD: POPSNAP Photobox
+# PRD: PAPYRUS Photobox
 
-Dokumen kebutuhan produk (Product Requirements Document) untuk aplikasi photobox POPSNAP.
+Dokumen kebutuhan produk (Product Requirements Document) untuk aplikasi photobox PAPYRUS.
 Ditulis dari kode di repo ini dan riwayat pengerjaannya (lihat `docs/PROGRESS.md`). Kalau dokumen dan kode berbeda, **kode yang benar**: perbarui dokumen ini.
 
 Status per fitur memakai tiga tanda:
@@ -12,9 +12,9 @@ Status per fitur memakai tiga tanda:
 
 ## 1. Ringkasan
 
-POPSNAP adalah aplikasi photobox untuk studio foto / event: tamu memilih template, membayar (atau memakai voucher / gratis), berfoto dengan hitung mundur otomatis, mengedit ringan, lalu menerima hasil lewat **QR + link galeri** dan **cetak**. Aplikasi berjalan **lokal di PC booth** (Windows, dibungkus Electron `.exe`) dan tetap bekerja walau internet mati (offline-first). Data ringkas dan hasil foto disinkronkan ke sistem lain bila internet ada.
+PAPYRUS adalah aplikasi photobox untuk studio foto / event: tamu memilih template, membayar (atau memakai voucher / gratis), berfoto dengan hitung mundur otomatis, mengedit ringan, lalu menerima hasil lewat **QR + link galeri** dan **cetak**. Aplikasi berjalan **lokal di PC booth** (Windows, dibungkus Electron `.exe`) dan tetap bekerja walau internet mati (offline-first). Data ringkas dan hasil foto disinkronkan ke sistem lain bila internet ada.
 
-Nama dan logo di dalam aplikasi bisa diganti dari Admin; bawaannya **POPSNAP**.
+Nama dan logo di dalam aplikasi bisa diganti dari Admin; bawaannya **PAPYRUS**.
 
 ### Tujuan
 1. Booth bisa dioperasikan tamu tanpa bantuan: alur jelas, tombol besar, cocok layar sentuh.
@@ -46,14 +46,14 @@ Hak akses diperiksa ulang dari database di setiap permintaan, jadi perubahan hak
 
 | Repo | Peran | Hubungan dengan photobox |
 |---|---|---|
-| **popsnap-photobox** (repo ini) | Aplikasi booth: Electron + Express + React + SQLite | Sumber transaksi dan foto |
+| **papyrus-photobox** (repo ini) | Aplikasi booth: Electron + Express + React + SQLite | Sumber transaksi dan foto |
 | **popsnap-gallery** | Galeri pelanggan: Express + SQLite + S3/R2 | Menerima foto dari booth (token sesi 10 karakter), halaman `/s/<token>`, unggah manual dari website |
 | **popsnap-kasir** | Aplikasi kasir: Laravel + Inertia/React | Menerima transaksi booth (`/api/photobox/transactions`), menampilkan status galeri, menarik sesi galeri yang belum punya transaksi |
 | **popsnap-paygate** | Gerbang pembayaran | Pembayaran QRIS |
 | **popsnap-remote** | Server Remote Booth | Booth tersambung KELUAR ke sini (tanpa port masuk) |
 | `cloud-dashboard/` (di repo ini) | Dashboard pusat multi-toko versi awal | Menerima ringkasan angka per toko |
 
-Pengikat antar sistem: token studio (kasir), `KASIR_API_KEY` di galeri = `POPSNAP_GALLERY_KEY` di kasir, dan nomor transaksi `PB-<studio>-<tanggal>-<urut>` sebagai acuan pencocokan transaksi dan link galeri.
+Pengikat antar sistem: token studio (kasir), `KASIR_API_KEY` di galeri = `PAPYRUS_GALLERY_KEY` di kasir, dan nomor transaksi `PB-<studio>-<tanggal>-<urut>` sebagai acuan pencocokan transaksi dan link galeri.
 
 ---
 
@@ -81,7 +81,7 @@ Aturan: setiap layar punya batas waktu supaya booth tidak menggantung; gembok di
 
 ### 5.1 Template dan editor
 - Editor template N-layer: gambar, slot foto, teks, bentuk; urutan layer, align, undo/redo, kertas (2x6, 4x6, 5x7, 6x8, 8x10, A4, custom).
-- Impor / ekspor format dslrBooth dan `.popsnap.json`; impor beberapa folder sekaligus tanpa dobel.
+- Impor / ekspor format dslrBooth dan `.papyrus.json`; impor beberapa folder sekaligus tanpa dobel.
 - Favorit template menentukan apa yang terlihat tamu.
 - Status: **Ada**. Impor elemen dslrBooth selain gambar memakai perkiraan nama atribut (belum ada contoh asli).
 
@@ -123,7 +123,7 @@ Aturan: setiap layar punya batas waktu supaya booth tidak menggantung; gembok di
 
 ### 5.8 Pengaturan, pengguna, dan keamanan
 - Pengaturan bertab (Booth & Event, Tampilan, Pengingat & Izin, Sesi Foto, Kamera, Hasil Akhir, GIF/Live/Video, Cetak) dengan penanda belum disimpan; ekspor / impor pengaturan antar PC (tanpa rahasia).
-- Tampilan: warna, latar, tombol kunci (gembok + PIN), keyboard layar, **logo dan nama aplikasi** (bawaan POPSNAP; logo dimuat di kotak 3:1 agar rapi untuk bentuk apa pun).
+- Tampilan: warna, latar, tombol kunci (gembok + PIN), keyboard layar, **logo dan nama aplikasi** (bawaan PAPYRUS; logo dimuat di kotak 3:1 agar rapi untuk bentuk apa pun).
 - Pengguna, peran, hak akses, ganti password sendiri, batas gagal login, **log aktivitas** (dapat diunduh CSV).
 - Pengamanan: validasi nama file dan id sesi, path tidak boleh keluar folder, pengaturan rahasia tidak diekspor, PIN disimpan ter-hash.
 - Status: **Ada**. Audit keamanan menyeluruh untuk repo ini belum selesai (lihat 8).
@@ -149,7 +149,7 @@ Aturan: setiap layar punya batas waktu supaya booth tidak menggantung; gembok di
 | Ketahanan | Hasil tamu tidak boleh hilang: arsip lokal permanen, antrean unggah dengan percobaan ulang, kunci unggah sesi bertahan setelah restart |
 | Tampilan | Responsif di berbagai ukuran dan rasio layar (landscape, portrait, persegi); unggahan besar dipecah |
 | Keamanan | Hak akses per peran, rahasia tidak dikirim / diekspor, batas percobaan login dan voucher |
-| Kemudahan migrasi | Pustaka `Pictures\POPSNAP` memulihkan pengaturan dan template otomatis di PC baru |
+| Kemudahan migrasi | Pustaka `Pictures\PAPYRUS` memulihkan pengaturan dan template otomatis di PC baru |
 | Bahasa | Antarmuka berbahasa Indonesia |
 
 ---
@@ -157,18 +157,18 @@ Aturan: setiap layar punya batas waktu supaya booth tidak menggantung; gembok di
 ## 7. Arsitektur dan data
 
 ```
-Tamu / Admin --> Frontend React (Vite) <--> Backend Express (port 4000) --> SQLite (db/popsnap.db)
+Tamu / Admin --> Frontend React (Vite) <--> Backend Express (port 4000) --> SQLite (db/papyrus.db)
                                               |-- uploads/ (sementara), output/ (arsip permanen), library/ (cadangan)
                                               |-- kamera: webcam | digiCamControl | gPhoto2 | Canon/Nikon bridge
                                               |-- gallerySync --> popsnap-gallery
                                               |-- cloudSync   --> popsnap-kasir
                                               |-- remoteAgent --> popsnap-remote
-Electron membungkus semuanya jadi POPSNAP.exe (menjalankan backend sendiri)
+Electron membungkus semuanya jadi PAPYRUS.exe (menjalankan backend sendiri)
 ```
 
 Tabel utama SQLite: `templates`, `vouchers`, `sessions`, `payments`, `users`, `store_settings`, `tx_log`, `sticker_categories`, `stickers`, `categories`, `session_files`, `activity_log`, `print_jobs`, `app_settings`. Migrasi skema dilakukan otomatis (`ALTER TABLE` dalam try/catch).
 
-Variabel lingkungan penting (`.env` di folder data): `PORT`, `POPSNAP_DATA`, `POPSNAP_LIBRARY`, `OUTPUT_DIR`, `PUBLIC_HOST`, `POPSNAP_ALLOW_LAN`, `MIDTRANS_SERVER_KEY`, `MIDTRANS_CLIENT_KEY`, `MIDTRANS_IS_PRODUCTION`, `DOKU_BASE_URL`, `CLOUD_SYNC_URL`, `CLOUD_SYNC_API_KEY`.
+Variabel lingkungan penting (`.env` di folder data): `PORT`, `PAPYRUS_DATA`, `PAPYRUS_LIBRARY`, `OUTPUT_DIR`, `PUBLIC_HOST`, `PAPYRUS_ALLOW_LAN`, `MIDTRANS_SERVER_KEY`, `MIDTRANS_CLIENT_KEY`, `MIDTRANS_IS_PRODUCTION`, `DOKU_BASE_URL`, `CLOUD_SYNC_URL`, `CLOUD_SYNC_API_KEY`.
 
 ---
 

@@ -3,7 +3,7 @@
 // walau banyak layar, kamera hilang -> tidak diganggu.
 //   node test/camera-guard.js
 const os = require("os"), fs = require("fs"), path = require("path"), assert = require("assert"), http = require("http");
-process.env.POPSNAP_DATA = fs.mkdtempSync(path.join(os.tmpdir(), "camg-"));
+process.env.PAPYRUS_DATA = fs.mkdtempSync(path.join(os.tmpdir(), "camg-"));
 
 // jam palsu: maju hanya saat pemantau menunggu frame (supaya 30 menit "berjalan" dalam hitungan detik)
 let T = 1_800_000_000_000;

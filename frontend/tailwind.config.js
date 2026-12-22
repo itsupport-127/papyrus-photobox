@@ -7,8 +7,8 @@ export default {
         pop: {
           // Nilai asli ada di CSS variable (lihat src/index.css) supaya warna bisa diganti admin
           // dari Pengaturan > Tampilan tanpa build ulang.
-          pink: "rgb(var(--pop-pink) / <alpha-value>)",     // warna utama (tombol) — default merah PopSnap
-          purple: "rgb(var(--pop-purple) / <alpha-value>)", // warna sekunder (latar) — default biru PopSnap
+          pink: "rgb(var(--pop-pink) / <alpha-value>)",     // warna utama (tombol) — default merah Papyrus
+          purple: "rgb(var(--pop-purple) / <alpha-value>)", // warna sekunder (latar) — default biru Papyrus
           dark: "rgb(var(--pop-dark) / <alpha-value>)",     // warna tinta (teks gelap, modal)
           flash: "#FFD23F",
           "flash-ink": "#3A2E00",

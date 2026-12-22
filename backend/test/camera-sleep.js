@@ -2,7 +2,7 @@
 // "menyala" lagi dari frame lama). Kamera palsu meniru Nikon: STOP -> berhenti kirim frame, lvOn=false.
 //   node test/camera-sleep.js   (±12 dtk waktu nyata: pemantau idle berdetak tiap 3 dtk)
 const os = require("os"), fs = require("fs"), path = require("path"), assert = require("assert"), http = require("http");
-process.env.POPSNAP_DATA = fs.mkdtempSync(path.join(os.tmpdir(), "camsl-"));
+process.env.PAPYRUS_DATA = fs.mkdtempSync(path.join(os.tmpdir(), "camsl-"));
 
 let T = 1_800_000_000_000;
 const realNow = Date.now;

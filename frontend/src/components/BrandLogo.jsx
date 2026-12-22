@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { useBrand } from "../state/brand";
 
-/** Logo aplikasi (bawaan POPSNAP, bisa diganti di Admin). Kalau gambar unggahan hilang / gagal dimuat, kembali ke logo bawaan. */
-// Tata letak semua layar dibuat untuk logo bawaan (805 x 268 = sekitar 3:1). Logo unggahan bisa berbentuk apa saja (persegi, tinggi, lebar),
+/** Logo aplikasi (bawaan PAPYRUS, bisa diganti di Admin). Kalau gambar unggahan hilang / gagal dimuat, kembali ke logo bawaan. */
+// Tata letak semua layar dibuat untuk logo bawaan (2048 x 672 = sekitar 3:1). Logo unggahan bisa berbentuk apa saja (persegi, tinggi, lebar),
 // jadi logo SELALU dimuat di dalam kotak 3:1 (object-fit: contain): posisi & ukuran kotak ikut tata letak layar, isinya diperkecil agar muat
 // dan tidak pernah menabrak judul / tombol di sekitarnya. Logo bawaan persis memenuhi kotaknya (tampilan tidak berubah).
 const RETRY_MS = [2000, 5000, 10000, 30000];
-export const LOGO_ASPECT = "805 / 268";
+export const LOGO_ASPECT = "2048 / 672";
 export default function BrandLogo({ alt, style, ...props }) {
   const b = useBrand();
   const [bad, setBad] = useState(false);

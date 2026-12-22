@@ -1,5 +1,5 @@
 // ==========================================================
-// POPSNAP Backend — Fase 2
+// PAPYRUS Backend — Fase 2
 //
 // Jalan LOKAL di PC booth. Menangani:
 //  - Template CRUD (upload PNG, simpan posisi slot)
@@ -11,7 +11,7 @@
 // (paymentService.js, sessionService.js) tinggal ganti
 // VITE_SIMULATE_PAYMENT=false tanpa ubah UI.
 // ==========================================================
-require("./appLog").install(process.env.POPSNAP_DATA || __dirname); // log ke file per tanggal (alat Log aplikasi di Remote)
+require("./appLog").install(process.env.PAPYRUS_DATA || __dirname); // log ke file per tanggal (alat Log aplikasi di Remote)
 const express = require("express");
 const { AsyncLocalStorage } = require("node:async_hooks");
 const cors = require("cors");
@@ -31,7 +31,7 @@ const settingsStore = require("./settings");
 const testRun = require("./testRun");
 const cloud = require("./cloudSync"); // sinkron riwayat transaksi ke aplikasi kasir
 const doku = require("./doku"); // QRIS DOKU (SNAP)
-const library = require("./library"); // cermin Settings + Templates ke folder Pictures\POPSNAP
+const library = require("./library"); // cermin Settings + Templates ke folder Pictures\PAPYRUS
 const gallery = require("./gallerySync"); // unggah hasil sesi ke POPSNAP Galeri (halaman QR + cloud)
 const { customAlphabet } = require("nanoid");
 // Mode akhir sesi (Admin > Tampilan > Sharing): "preview" = hasil hanya ditampilkan di booth, tanpa QR / link / unggah ke galeri cloud.
@@ -149,11 +149,11 @@ const app = express();
 // dipanggil layar booth di PC ini. Karena itu hanya dilayani untuk permintaan dari PC booth sendiri: perangkat lain di WiFi studio
 // tidak bisa memicu jepret, menebak voucher / PIN, atau mematikan live view. Tidak terpengaruh: tautan unduh tamu (/s, /uploads),
 // admin dari perangkat lain (sudah wajib login), integrasi kasir (API key), dan webhook pembayaran.
-// Butuh akses kiosk dari perangkat lain? Isi POPSNAP_ALLOW_LAN=1 di .env.
+// Butuh akses kiosk dari perangkat lain? Isi PAPYRUS_ALLOW_LAN=1 di .env.
 const LOOPBACK = new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"]);
 const KIOSK_ONLY = ["/api/camera/", "/api/voucher/validate", "/api/discount/", "/api/kiosk/", "/api/session/", "/api/payment/qris", "/api/print/record", "/api/print/unprinted", "/api/print/room", "/api/print/cash", "/api/print/lookup", "/api/print/archive-image", "/api/print/queue"];
 app.use((req, res, next) => {
-  if (process.env.POPSNAP_ALLOW_LAN === "1" || !KIOSK_ONLY.some((p) => req.path.startsWith(p))) return next();
+  if (process.env.PAPYRUS_ALLOW_LAN === "1" || !KIOSK_ONLY.some((p) => req.path.startsWith(p))) return next();
   if (LOOPBACK.has(req.socket.remoteAddress)) return next();
   res.status(403).json({ error: "Hanya bisa diakses dari PC booth ini." });
 });
@@ -213,8 +213,8 @@ function diskInfo() {
     const target = (() => { try { return outputDir(); } catch { return config.dataDir; } })();
     const probe = fs.existsSync(target) ? target : config.dataDir;
     const st = fs.statfsSync(probe);
-    const fake = Number(process.env.POPSNAP_FAKE_FREE_GB); // hanya untuk uji
-    const freeGB = Number.isFinite(fake) && process.env.POPSNAP_FAKE_FREE_GB ? fake : Math.round((Number(st.bavail) * Number(st.bsize)) / 1e8) / 10, totalGB = Math.round((Number(st.blocks) * Number(st.bsize)) / 1e8) / 10;
+    const fake = Number(process.env.PAPYRUS_FAKE_FREE_GB); // hanya untuk uji
+    const freeGB = Number.isFinite(fake) && process.env.PAPYRUS_FAKE_FREE_GB ? fake : Math.round((Number(st.bavail) * Number(st.bsize)) / 1e8) / 10, totalGB = Math.round((Number(st.blocks) * Number(st.bsize)) / 1e8) / 10;
     v = { freeGB, totalGB, level: freeGB < 1 ? "critical" : freeGB < 5 ? "low" : "ok", path: probe };
   } catch { /* statfs tidak tersedia: anggap aman, jangan menghalangi sesi */ }
   diskCache = { at: Date.now(), v };
@@ -500,7 +500,7 @@ function outputDir() {
 function checkWritableDir(dir) {
   try {
     fs.mkdirSync(dir, { recursive: true });
-    const probe = path.join(dir, `.popsnap-test-${nanoid(6)}`);
+    const probe = path.join(dir, `.papyrus-test-${nanoid(6)}`);
     fs.writeFileSync(probe, "ok");
     fs.unlinkSync(probe);
     return null;
@@ -561,7 +561,7 @@ app.post("/api/system/pick-folder", requirePerm("settings.manage"), (req, res) =
   try { if (!start || !path.isAbsolute(start) || !fs.statSync(start).isDirectory()) start = require("os").homedir(); } catch { start = require("os").homedir(); }
   const title = "Pilih folder";
   let cmd, args;
-  const env = { ...process.env, POPSNAP_START: start, POPSNAP_TITLE: title };
+  const env = { ...process.env, PAPYRUS_START: start, PAPYRUS_TITLE: title };
   if (process.platform === "win32") {
     // Dialog "Open" Windows (sama seperti jendela pilih file), dipakai untuk memilih folder: masuk ke folder tujuan lalu klik Open.
     const ps = [
@@ -569,8 +569,8 @@ app.post("/api/system/pick-folder", requirePerm("settings.manage"), (req, res) =
       "Add-Type -AssemblyName System.Windows.Forms",
       "$f = New-Object System.Windows.Forms.Form; $f.TopMost = $true; $f.ShowInTaskbar = $false; $f.StartPosition = 'CenterScreen'; $f.Size = New-Object System.Drawing.Size(0,0); $f.Opacity = 0; $f.Show(); $f.Activate()",
       "$d = New-Object System.Windows.Forms.OpenFileDialog",
-      "$d.Title = $env:POPSNAP_TITLE + ' - masuk ke foldernya lalu klik Open'",
-      "$d.InitialDirectory = $env:POPSNAP_START",
+      "$d.Title = $env:PAPYRUS_TITLE + ' - masuk ke foldernya lalu klik Open'",
+      "$d.InitialDirectory = $env:PAPYRUS_START",
       "$d.ValidateNames = $false; $d.CheckFileExists = $false; $d.CheckPathExists = $true",
       "$d.FileName = 'Pilih folder ini'",
       "if ($d.ShowDialog($f) -eq [System.Windows.Forms.DialogResult]::OK) { [IO.Path]::GetDirectoryName($d.FileName) }",
@@ -601,7 +601,7 @@ app.post("/api/settings/test-export-dir", requirePerm("settings.manage"), (req, 
   if (!dir || !path.isAbsolute(dir)) return res.status(400).json({ ok: false, error: "Isi dengan alamat folder lengkap, misalnya D:\\HASIL atau /home/user/hasil." });
   try {
     fs.mkdirSync(dir, { recursive: true });
-    const probe = path.join(dir, `.popsnap-test-${nanoid(6)}`);
+    const probe = path.join(dir, `.papyrus-test-${nanoid(6)}`);
     fs.writeFileSync(probe, "ok");
     fs.unlinkSync(probe);
     res.json({ ok: true });
@@ -1625,7 +1625,7 @@ app.put("/api/settings", requirePerm("settings.manage", "payment.gateway"), (req
   const before = JSON.parse(JSON.stringify(settingsStore.load()));
   const newDataDir = typeof body.general?.dataDir === "string" ? body.general.dataDir.trim() : null;
   if (newDataDir) {
-    if (!path.isAbsolute(newDataDir)) return res.status(400).json({ error: "Data Directory harus alamat folder lengkap, misalnya D:\\POPSNAP-Foto." });
+    if (!path.isAbsolute(newDataDir)) return res.status(400).json({ error: "Data Directory harus alamat folder lengkap, misalnya D:\\PAPYRUS-Foto." });
     const bad = checkWritableDir(newDataDir);
     if (bad) return res.status(400).json({ error: `Data Directory: ${bad}` });
   }
@@ -1665,7 +1665,7 @@ app.put("/api/presets/:name", requirePerm("settings.manage"), (req, res) => {
   const name = presetName(req.params.name);
   const data = req.body?.data;
   if (!name) return res.status(400).json({ error: "Nama preset kosong." });
-  if (!data || data.format !== "popsnap-settings" || typeof data.settings !== "object") return res.status(400).json({ error: "Isi preset bukan ekspor pengaturan POPSNAP." });
+  if (!data || data.format !== "papyrus-settings" || typeof data.settings !== "object") return res.status(400).json({ error: "Isi preset bukan ekspor pengaturan PAPYRUS." });
   if (JSON.stringify(data).length > PRESET_BYTES) return res.status(413).json({ error: "Preset terlalu besar." });
   const all = loadPresets();
   const isNew = !all[name];
@@ -2638,7 +2638,7 @@ app.post("/api/session/clip", express.raw({ type: () => true, limit: "60mb" }), 
 
 // Halaman unduh /s/<token> (+ files.json, all.zip)
 require("./cameraBridge").mount(app, { settingsStore, remoteTools: (t, f) => require("./remoteAgent").registerTool(t, f), sessionActive: () => require("./remoteAgent").sessionActive(), frontIdle: () => require("./remoteAgent").frontIdle() });
-require("./sharePage").mount(app, { db, backendDir: config.dataDir, getStoreName: () => settingsStore.load().event?.name || db.prepare("SELECT store_name FROM store_settings WHERE id = 1").get()?.store_name || "POPSNAP" });
+require("./sharePage").mount(app, { db, backendDir: config.dataDir, getStoreName: () => settingsStore.load().event?.name || db.prepare("SELECT store_name FROM store_settings WHERE id = 1").get()?.store_name || "PAPYRUS" });
 
 // ---------- PAYMENT (QRIS via Midtrans) ----------
 
@@ -3209,19 +3209,19 @@ setTimeout(cleanupExpiredSessions, 30 * 1000);
 setInterval(cleanupExpiredSessions, 2 * 60 * 60 * 1000);
 
 // ---------- CADANGAN DATABASE HARIAN ----------
-// Salinan konsisten (VACUUM INTO) database sesi, voucher, template, dan pengaturan ke <data>/backups/popsnap-TANGGAL.db, sekali sehari,
+// Salinan konsisten (VACUUM INTO) database sesi, voucher, template, dan pengaturan ke <data>/backups/papyrus-TANGGAL.db, sekali sehari,
 // simpan 14 terakhir. Cadangan inilah yang dipakai kalau database rusak (listrik mati saat menulis) atau salah hapus.
 function backupDb() {
   try {
     const dir = path.join(config.dataDir, "backups");
     fs.mkdirSync(dir, { recursive: true });
-    const name = `popsnap-${new Date().toISOString().slice(0, 10)}.db`;
+    const name = `papyrus-${new Date().toISOString().slice(0, 10)}.db`;
     const file = path.join(dir, name);
     if (!fs.existsSync(file)) {
       db.exec(`VACUUM INTO '${file.replace(/'/g, "''")}'`);
       console.log(`[backup] ${name}`);
     }
-    const all = fs.readdirSync(dir).filter((f) => /^popsnap-\d{4}-\d{2}-\d{2}\.db$/.test(f)).sort();
+    const all = fs.readdirSync(dir).filter((f) => /^papyrus-\d{4}-\d{2}-\d{2}\.db$/.test(f)).sort();
     for (const f of all.slice(0, Math.max(0, all.length - 14))) { try { fs.unlinkSync(path.join(dir, f)); } catch { /* abaikan */ } }
   } catch (err) { console.error("[backup] gagal:", err.message); }
 }
@@ -3244,7 +3244,7 @@ app.use((err, req, res, next) => {
 // Windows CMD: klik / blok teks di jendela (QuickEdit) MEMBEKUKAN proses Node sampai ditekan Enter -> backend "tersendat" bermenit-menit
 // dan render hasil ikut menggantung. Matikan QuickEdit untuk console ini (best-effort; tidak berlaku di exe tanpa jendela CMD).
 function disableConsoleQuickEdit() {
-  if (process.platform !== "win32" || !process.stdin.isTTY || process.env.POPSNAP_KEEP_QUICKEDIT === "1") return;
+  if (process.platform !== "win32" || !process.stdin.isTTY || process.env.PAPYRUS_KEEP_QUICKEDIT === "1") return;
   try {
     const ps = "Add-Type -MemberDefinition '[DllImport(\"kernel32.dll\")] public static extern IntPtr GetStdHandle(int h); [DllImport(\"kernel32.dll\")] public static extern bool GetConsoleMode(IntPtr h, out uint m); [DllImport(\"kernel32.dll\")] public static extern bool SetConsoleMode(IntPtr h, uint m);' -Name K -Namespace W; "
       + "$h=[W.K]::GetStdHandle(-10); $m=[uint32]0; if ([W.K]::GetConsoleMode($h,[ref]$m)) { $m=($m -band (-bnot 0x40)) -bor 0x80; [void][W.K]::SetConsoleMode($h,$m) }";
@@ -3255,7 +3255,7 @@ function disableConsoleQuickEdit() {
 }
 
 app.listen(config.port, () => {
-  console.log(`POPSNAP backend jalan di http://localhost:${config.port}`);
+  console.log(`PAPYRUS backend jalan di http://localhost:${config.port}`);
   disableConsoleQuickEdit();
   console.log(`Alamat LAN buat QR/gambar (dites bisa diakses HP lain di WiFi sama): http://${config.publicHost}:${config.port}`);
   console.log(`Arsip foto permanen tersimpan di: ${outputDir()}`);

@@ -1,7 +1,7 @@
 // ==========================================================
 // Database setup — pakai node:sqlite (bawaan Node.js sendiri,
 // TIDAK butuh compiler/Visual Studio seperti better-sqlite3).
-// File disimpan di backend/db/popsnap.db, jalan lokal di PC booth,
+// File disimpan di backend/db/papyrus.db, jalan lokal di PC booth,
 // gak butuh internet (sesuai keputusan arsitektur "local-first hybrid").
 //
 // Syarat: Node.js versi 22.5 ke atas (kamu pakai v24, jadi aman).
@@ -13,7 +13,7 @@ const fs = require("fs");
 const dbDir = path.join(require("./config").dataDir, "db");
 if (!fs.existsSync(dbDir)) fs.mkdirSync(dbDir, { recursive: true });
 
-const db = new DatabaseSync(path.join(dbDir, "popsnap.db"));
+const db = new DatabaseSync(path.join(dbDir, "papyrus.db"));
 
 db.exec(`
   CREATE TABLE IF NOT EXISTS templates (
@@ -69,7 +69,7 @@ db.exec(`
 `);
 
 // ----------------------------------------------------------
-// Migrasi ringan: kalau file db.popsnap.db kamu dibuat dari versi
+// Migrasi ringan: kalau file db.papyrus.db kamu dibuat dari versi
 // APLIKASI YANG LEBIH LAMA (sebelum kolom `price`/`foreground_url`
 // ditambahkan), `CREATE TABLE IF NOT EXISTS` di atas TIDAK akan
 // menambahkan kolom baru ke tabel yang sudah ada. Kode di bawah

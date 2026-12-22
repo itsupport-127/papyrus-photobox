@@ -1,7 +1,7 @@
 // Uji: ubah harga template massal (PUT /api/templates/prices): izin, validasi, atomik, log aktivitas, batalkan.
 //   node test/template-prices.js
 const os = require("os"), fs = require("fs"), path = require("path"), assert = require("assert"), { spawn } = require("child_process");
-const DATA = fs.mkdtempSync(path.join(os.tmpdir(), "booth-")); process.env.POPSNAP_DATA = DATA;
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), "booth-")); process.env.PAPYRUS_DATA = DATA;
 
 (async () => {
   const db = require("../db");
@@ -9,7 +9,7 @@ const DATA = fs.mkdtempSync(path.join(os.tmpdir(), "booth-")); process.env.POPSN
   ins.run("t1", "Strip A", 25000, 1); ins.run("t2", "Strip B", 30000, 1); ins.run("t3", "Kotak C", 0, 0);
   db.close?.();
   const PORT = 4900 + Math.floor(Math.random() * 90), B = `http://127.0.0.1:${PORT}`;
-  const srv = spawn(process.execPath, [path.join(__dirname, "..", "server.js")], { env: { ...process.env, PORT: String(PORT), POPSNAP_DATA: DATA }, stdio: ["ignore", "pipe", "pipe"] });
+  const srv = spawn(process.execPath, [path.join(__dirname, "..", "server.js")], { env: { ...process.env, PORT: String(PORT), PAPYRUS_DATA: DATA }, stdio: ["ignore", "pipe", "pipe"] });
   let log = ""; srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d));
   for (let i = 0; i < 60; i++) { try { await fetch(B + "/api/health"); break; } catch { await new Promise((r) => setTimeout(r, 250)); } }
   const done = (code) => { srv.kill(); process.exit(code); };

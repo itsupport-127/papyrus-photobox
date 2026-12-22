@@ -7,7 +7,7 @@
 import { authHeader, handleAuthError } from "./authService";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4000";
-const LOCAL_KEY = "popsnap_templates_fallback";
+const LOCAL_KEY = "papyrus_templates_fallback";
 
 export async function listTemplates() {
   try {

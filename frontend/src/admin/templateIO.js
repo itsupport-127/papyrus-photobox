@@ -2,8 +2,8 @@
 // Import / Export / Print Test Copy untuk Template Editor.
 //
 // Ekspor menghasilkan ZIP dengan struktur SAMA seperti dslrBooth (template.xml + preview.png + gambar), plus
-// popsnap.json berisi seluruh layer POPSNAP (foto, teks, bentuk, rotasi...) supaya POPSNAP -> POPSNAP tidak ada yang hilang.
-// Impor menerima: ZIP dslrBooth, ZIP hasil ekspor POPSNAP, dan file .popsnap.json lama.
+// papyrus.json berisi seluruh layer PAPYRUS (foto, teks, bentuk, rotasi...) supaya PAPYRUS -> PAPYRUS tidak ada yang hilang.
+// Impor menerima: ZIP dslrBooth, ZIP hasil ekspor PAPYRUS, dan file .papyrus.json lama.
 // File impor TIDAK dipercaya: setiap field divalidasi / dibatasi sebelum dipakai.
 // ==========================================================
 import appConfig from "../config/appConfig";
@@ -13,7 +13,7 @@ import { PAPERS, DPIS, FONTS } from "./editorKit";
 import { readZip, writeZip } from "./zip";
 import { buildTemplateXml, importDslrTemplate, sniffImage } from "./dslrTemplate";
 
-const FORMAT = "popsnap-template";
+const FORMAT = "papyrus-template";
 const MAX_FILE_CHARS = 80 * 1024 * 1024; // ~60 MB data asli
 const SHAPES = ["rectangle", "rounded", "circle"]; // bentuk slot foto
 const SHAPE_KINDS = [...SHAPES, "star"]; // bentuk layer Shape
@@ -37,14 +37,14 @@ export const exportFileName = (meta) => `${sanitizeName(meta.name)}.zip`;
 
 /**
  * Ekspor template jadi ZIP format dslrBooth. Mengembalikan { blob, filename, notes } — notes = hal yang tidak ikut
- * masuk ke template.xml (hanya ada di popsnap.json).
+ * masuk ke template.xml (hanya ada di papyrus.json).
  */
 export async function buildZipExport(doc, { favorite = false } = {}) {
   const { meta, layers } = doc;
   const files = [];                                   // [{ name, data }]
   const entries = [];                                 // layer gambar untuk template.xml
   const byUrl = new Map();                            // gambar yang sama dipakai banyak layer (hasil Copy) -> satu file
-  const used = new Set(["preview.png", "template.xml", "popsnap.json"]);
+  const used = new Set(["preview.png", "template.xml", "papyrus.json"]);
   const nativeLayers = [];
 
   for (const l of layers) {
@@ -80,7 +80,7 @@ export async function buildZipExport(doc, { favorite = false } = {}) {
     { name: "preview.png", data: previewBytes },
     ...files,
     { name: "template.xml", data: enc.encode(buildTemplateXml({ meta, favorite, entries })) },
-    { name: "popsnap.json", data: enc.encode(JSON.stringify(native)) },
+    { name: "papyrus.json", data: enc.encode(JSON.stringify(native)) },
   ];
 
   const notes = [];
@@ -104,17 +104,17 @@ const num = (v, min, max, d) => (Number.isFinite(Number(v)) ? Math.min(max, Math
 const color = (v, d) => (typeof v === "string" && (/^#[0-9a-fA-F]{6}$/.test(v) || v === "transparent") ? v : d);
 const text = (v, max, d = "") => (typeof v === "string" ? v.slice(0, max) : d);
 
-/** File .popsnap.json (format lama). */
+/** File .papyrus.json (format lama). */
 export function parseImport(raw) {
   if (raw.length > MAX_FILE_CHARS) throw new Error("File terlalu besar (maks. ± 60 MB).");
   let data;
-  try { data = JSON.parse(raw); } catch { throw new Error("File bukan template POPSNAP yang valid (bukan JSON)."); }
-  if (data?.format !== FORMAT || !data.template || !Array.isArray(data.layers)) throw new Error("File ini bukan hasil Export dari Template Editor POPSNAP.");
+  try { data = JSON.parse(raw); } catch { throw new Error("File bukan template PAPYRUS yang valid (bukan JSON)."); }
+  if (data?.format !== FORMAT || !data.template || !Array.isArray(data.layers)) throw new Error("File ini bukan hasil Export dari Template Editor PAPYRUS.");
   return sanitizeImported(data);
 }
 
 /**
- * Titik masuk impor: ZIP (dslrBooth atau POPSNAP) atau JSON lama.
+ * Titik masuk impor: ZIP (dslrBooth atau PAPYRUS) atau JSON lama.
  * @returns {{ meta, layers, favorite, report }}
  */
 export async function parseImportFile(file) {
@@ -123,12 +123,12 @@ export async function parseImportFile(file) {
   if (!isZip) return { ...parseImport(new TextDecoder().decode(buf)), favorite: false, report: [] };
 
   const files = await readZip(buf);
-  const nativeBytes = files.get("popsnap.json");
+  const nativeBytes = files.get("papyrus.json");
   if (nativeBytes) {
-    // ZIP hasil ekspor POPSNAP: pakai popsnap.json (lengkap); gambar diambil dari file di dalam ZIP
+    // ZIP hasil ekspor PAPYRUS: pakai papyrus.json (lengkap); gambar diambil dari file di dalam ZIP
     let data;
-    try { data = JSON.parse(new TextDecoder().decode(nativeBytes)); } catch { throw new Error("popsnap.json di dalam ZIP rusak."); }
-    if (data?.format !== FORMAT || !data.template || !Array.isArray(data.layers)) throw new Error("popsnap.json di dalam ZIP tidak valid.");
+    try { data = JSON.parse(new TextDecoder().decode(nativeBytes)); } catch { throw new Error("papyrus.json di dalam ZIP rusak."); }
+    if (data?.format !== FORMAT || !data.template || !Array.isArray(data.layers)) throw new Error("papyrus.json di dalam ZIP tidak valid.");
     const layers = [];
     for (const l of data.layers) {
       if (l?.type === "image") {

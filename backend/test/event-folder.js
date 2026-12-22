@@ -3,7 +3,7 @@ const os = require("os"), fs = require("fs"), path = require("path"), assert = r
 const ef = require("../eventFolders");
 assert.strictEqual(ef.safeName(" Wedding: \"Budi/Sari\"?. "), "Wedding- -Budi-Sari--");
 assert.ok(!/[\\/:*?"<>|]/.test(ef.safeName('a/b\\c:d*e?f"g<h>i|j')) && ef.safeName("  ...  ") === "");
-const DATA = fs.mkdtempSync(path.join(os.tmpdir(), "booth-ef-")); process.env.POPSNAP_DATA = DATA;
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), "booth-ef-")); process.env.PAPYRUS_DATA = DATA;
 const OUT = path.join(DATA, "output"); process.env.OUTPUT_DIR = OUT;
 (async () => {
   const PORT = 5300 + Math.floor(Math.random() * 100), B = `http://127.0.0.1:${PORT}`;

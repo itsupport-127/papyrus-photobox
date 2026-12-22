@@ -68,7 +68,7 @@ export default function SettingsGeneral({ s, set, pin, setPin, outputDir, only }
       <Card title="KEYBOARD & PIN">
         <Row label="Virtual Keyboard" hint="Mengetik dari keyboard PC SELALU bisa langsung (tanpa mengklik kolom isian) di semua pilihan ini. Keyboard Windows: di aplikasi desktop, keyboard sentuh Windows dibuka otomatis saat kolom kode voucher tampil.">
           <Select value={g.virtualKeyboard} onChange={(v) => set(["general", "virtualKeyboard"], v)} className="max-w-md"
-            options={[["off", "Keyboard fisik / bawaan perangkat (kolom bisa diketuk)"], ["builtin", "Keyboard layar POPSNAP"], ["windows", "Keyboard sentuh Windows"]]} />
+            options={[["off", "Keyboard fisik / bawaan perangkat (kolom bisa diketuk)"], ["builtin", "Keyboard layar PAPYRUS"], ["windows", "Keyboard sentuh Windows"]]} />
         </Row>
         <Row label="Security Pin" hint={`PIN 4–8 angka yang diminta saat keluar dari layar penuh (ikon gembok atau tombol F11). ${g.security.pinSet ? (g.security.pinDefault ? "PIN masih BAWAAN (0808) — segera ganti dengan PIN milikmu." : "PIN sudah terpasang.") : "Belum ada PIN: layar penuh bisa dibuka siapa saja."}`}>
           <div className="flex items-center gap-2">
@@ -100,7 +100,7 @@ export default function SettingsGeneral({ s, set, pin, setPin, outputDir, only }
       <Card title="DIRECTORIES">
         <Row label="Data Directory" hint="Semua foto & media tersimpan di sini (arsip permanen). Berlaku untuk sesi berikutnya — file lama tidak dipindahkan otomatis.">
           <div className="flex gap-2">
-            <input className={inputCls} placeholder={outputDir || "Contoh: D:\\POPSNAP-Foto"} value={g.dataDir ?? ""} onChange={(e) => set(["general", "dataDir"], e.target.value)} />
+            <input className={inputCls} placeholder={outputDir || "Contoh: D:\\PAPYRUS-Foto"} value={g.dataDir ?? ""} onChange={(e) => set(["general", "dataDir"], e.target.value)} />
             <Btn onClick={() => browse("Pilih Data Directory", g.dataDir || outputDir || "", (d) => set(["general", "dataDir"], d))}>Browse</Btn>
             {g.dataDir && <Btn onClick={() => set(["general", "dataDir"], "")}>Bawaan</Btn>}
           </div>

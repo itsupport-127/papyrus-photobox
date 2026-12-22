@@ -35,16 +35,16 @@ export default function useTestRun({ session, dispatch, visibleTemplates, single
   useEffect(() => {
     if (session.state === STATES.WELCOME && !live.current.run) { const p = takePendingRun(); if (p) begin(p); }
     const h = (e) => { if (live.current.session.state === STATES.WELCOME) begin(e.detail); };
-    window.addEventListener("popsnap:testrun", h);
-    return () => window.removeEventListener("popsnap:testrun", h);
+    window.addEventListener("papyrus:testrun", h);
+    return () => window.removeEventListener("papyrus:testrun", h);
   }, [session.state, begin]);
 
   // event dari layar Hasil
   useEffect(() => {
     const onPrint = (e) => { R.current.pr = e.detail; };
     const onErr = (e) => { R.current.resultErr = String(e.detail || "Gagal menyiapkan hasil."); };
-    window.addEventListener("popsnap:print-done", onPrint); window.addEventListener("popsnap:result-error", onErr);
-    return () => { window.removeEventListener("popsnap:print-done", onPrint); window.removeEventListener("popsnap:result-error", onErr); };
+    window.addEventListener("papyrus:print-done", onPrint); window.addEventListener("papyrus:result-error", onErr);
+    return () => { window.removeEventListener("papyrus:print-done", onPrint); window.removeEventListener("papyrus:result-error", onErr); };
   }, []);
 
   const rep = useCallback((key, text, status, detail = "") => {
@@ -190,7 +190,7 @@ export default function useTestRun({ session, dispatch, visibleTemplates, single
             if (o.gallery) rep("gallery", "Unggah ke galeri (ditandai UJICOBA)", "info", "Dikirim di latar belakang; cek di galeri nomor transaksi UJICOBA-…");
             else rep("gallery", "Unggah ke galeri", "skip", "Tidak dipilih.");
             if (!o.print) rep("print", "Cetak", "skip", "Tidak dipilih.");
-            else { setTimeout(() => { if (!c.pr) window.dispatchEvent(new CustomEvent("popsnap:test-print")); }, 6000); cur.acted = "wait-print"; }
+            else { setTimeout(() => { if (!c.pr) window.dispatchEvent(new CustomEvent("papyrus:test-print")); }, 6000); cur.acted = "wait-print"; }
             return;
           }
           if (cur.acted === "wait-print") {

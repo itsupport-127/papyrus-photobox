@@ -1,6 +1,6 @@
 // Uji: Sesi belum selesai (daftar + foto + buat ulang), lama simpan uploads (0 = tak terbatas), antrean cetak.   node test/sesi-belum-selesai.js
 const os = require("os"), fs = require("fs"), path = require("path"), assert = require("assert"), { spawn } = require("child_process");
-const DATA = fs.mkdtempSync(path.join(os.tmpdir(), "booth-sbs-")); process.env.POPSNAP_DATA = DATA;
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), "booth-sbs-")); process.env.PAPYRUS_DATA = DATA;
 const OUT = path.join(DATA, "output"); process.env.OUTPUT_DIR = OUT;
 const today = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })();
 const mk = (id, files, extra = {}) => { const d = path.join(OUT, today, id); for (const [f, c] of Object.entries(files)) { fs.mkdirSync(path.dirname(path.join(d, f)), { recursive: true }); fs.writeFileSync(path.join(d, f), c); } for (const [f, c] of Object.entries(extra)) fs.writeFileSync(path.join(d, f), c); };

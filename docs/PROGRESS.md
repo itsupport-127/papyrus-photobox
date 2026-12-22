@@ -1,4 +1,4 @@
-# POPSNAP Photobox: Log Pengerjaan dan Panduan Migrasi
+# PAPYRUS Photobox: Log Pengerjaan dan Panduan Migrasi
 
 Log ini merangkum seluruh pengerjaan per tanggal (dari riwayat git, 24 Okt - 25 Nov 2026) supaya progres mudah dilihat dan dilanjutkan oleh siapa pun. Dokumen kebutuhan produk ada di `docs/PRD.md`.
 
@@ -21,7 +21,7 @@ Log ini merangkum seluruh pengerjaan per tanggal (dari riwayat git, 24 Okt - 25 
 | Galeri (unggah, antrean, unggah manual) | Selesai |
 | Sinkron kasir + pencocokan transaksi / kode link | Selesai |
 | Remote Booth | Selesai; **[belum teruji alat asli]** end-to-end |
-| Logo dan nama aplikasi dapat diganti | Selesai (bawaan POPSNAP) |
+| Logo dan nama aplikasi dapat diganti | Selesai (bawaan PAPYRUS) |
 | Log aplikasi + log aktivitas | Selesai |
 | Audit keamanan sebelum produksi | **Belum selesai** (kasir sudah, galeri & photobox belum) |
 
@@ -75,7 +75,7 @@ Log ini merangkum seluruh pengerjaan per tanggal (dari riwayat git, 24 Okt - 25 
 
 ### 2 Des 2026: logo bawaan muncul saat autostart (backend belum siap)
 - Penyebab: jendela dibuka 1,5 dtk setelah backend dinyalakan; saat Windows baru login backend lebih lambat, jadi gambar logo unggahan (disajikan backend) gagal dimuat, dan BrandLogo menyimpan status "gagal" selamanya (logo bawaan menetap sampai layar dibuat ulang, mis. setelah login Admin).
-- Perbaikan: (1) BrandLogo mencoba memuat ulang diam-diam (2, 5, 10, lalu tiap 30 dtk) dan memakai logo unggahan begitu berhasil; (2) electron/main.js menunggu /api/settings/public menjawab (maks. 60 dtk) sebelum membuka jendela. Ikon / tooltip tray / nama di luar aplikasi sengaja tetap POPSNAP.
+- Perbaikan: (1) BrandLogo mencoba memuat ulang diam-diam (2, 5, 10, lalu tiap 30 dtk) dan memakai logo unggahan begitu berhasil; (2) electron/main.js menunggu /api/settings/public menjawab (maks. 60 dtk) sebelum membuka jendela. Ikon / tooltip tray / nama di luar aplikasi sengaja tetap PAPYRUS.
 - Tes: backend/test/wait-backend.js; BrandLogo dicoba di Chromium (backend dinyalakan belakangan -> logo pulih tanpa pindah layar). electron/main.js butuh build ulang (build-exe.bat) & belum diuji di PC studio (restart Windows).
 
 ### 2 Des 2026: manajemen stiker (ganti kalau sama, hapus & pindah kategori massal)
@@ -160,7 +160,7 @@ Di dialog "Template Baru", setelah memilih gambar latar, ukuran kertas, orientas
 - Harga GIF / Boomerang / Video tetap di Pengaturan (ditampilkan hanya-baca di menu Harga).
 
 ### 23-25 Nov 2026: merek aplikasi
-- **Logo dan nama aplikasi dapat diganti** di Admin > Pengaturan > Tampilan. Kosong = logo dan nama POPSNAP bawaan. Dipakai di layar booth, login, header admin, dan layar pengingat.
+- **Logo dan nama aplikasi dapat diganti** di Admin > Pengaturan > Tampilan. Kosong = logo dan nama PAPYRUS bawaan. Dipakai di layar booth, login, header admin, dan layar pengingat.
 - **Tata letak logo responsif**: logo selalu dimuat di kotak 3:1 (rasio logo bawaan) dengan `object-fit: contain`, jadi logo persegi / tinggi / lebar tidak menabrak teks di layar landscape, portrait, maupun persegi. Pratinjau di Admin memakai kotak yang sama. File: `BrandLogo.jsx`, `ReminderView.jsx`, `AdminApp.jsx`, `SettingsDisplay.jsx`.
 - Tes `backend/test/brand-settings.js`; tes `session-key-restart.js` (kunci unggah sesi bertahan setelah restart).
 - Dokumen `docs/PRD.md` dan `docs/PROGRESS.md` (log ini) ditambahkan.
@@ -240,26 +240,26 @@ Di dialog "Template Baru", setelah memilih gambar latar, ukuran kertas, orientas
 ### A. Apa yang perlu dipindahkan
 | Data | Lokasi (aplikasi `.exe`) | Perlu? |
 |---|---|---|
-| Database (akun, voucher, transaksi, pengaturan) | `<POPSNAP_DATA>\db\popsnap.db` (folder AppData pengguna) | Ya, kalau mau akun dan riwayat ikut |
-| Berkas `.env` (kunci pembayaran, URL sinkron) | `<POPSNAP_DATA>\.env` | Ya, **rahasia: jangan diunggah ke GitHub** |
-| Hasil foto permanen | `<POPSNAP_DATA>\output` (atau `OUTPUT_DIR`) | Ya, kalau ingin arsip ikut |
-| Pustaka pengaturan + template | `Pictures\POPSNAP\Settings` dan `Templates` | Ya, cara tercepat |
-| Log aplikasi | `<POPSNAP_DATA>\logs` | Tidak wajib |
-| Unggahan sementara | `<POPSNAP_DATA>\uploads` | Tidak (otomatis dibersihkan) |
+| Database (akun, voucher, transaksi, pengaturan) | `<PAPYRUS_DATA>\db\papyrus.db` (folder AppData pengguna) | Ya, kalau mau akun dan riwayat ikut |
+| Berkas `.env` (kunci pembayaran, URL sinkron) | `<PAPYRUS_DATA>\.env` | Ya, **rahasia: jangan diunggah ke GitHub** |
+| Hasil foto permanen | `<PAPYRUS_DATA>\output` (atau `OUTPUT_DIR`) | Ya, kalau ingin arsip ikut |
+| Pustaka pengaturan + template | `Pictures\PAPYRUS\Settings` dan `Templates` | Ya, cara tercepat |
+| Log aplikasi | `<PAPYRUS_DATA>\logs` | Tidak wajib |
+| Unggahan sementara | `<PAPYRUS_DATA>\uploads` | Tidak (otomatis dibersihkan) |
 
 ### B. Langkah pindah ke PC baru
-1. **Di PC lama**: tutup POPSNAP; salin folder `Pictures\POPSNAP`, folder data (minimal `db\`, `.env`, `output\`) ke flashdisk.
-2. **Di PC baru**: pasang `POPSNAP Setup x.x.x.exe` (hasil `build-exe.bat`, tersimpan di `electron\dist\`). Jalankan sekali lalu tutup.
-3. Salin kembali `Pictures\POPSNAP` ke PC baru. Kalau belum ada akun di database baru, **pengaturan dan template dipulihkan otomatis** dari folder itu saat aplikasi pertama kali dibuka. (Kunci pembayaran dan PIN sengaja tidak ada di pustaka.)
-4. Bila ingin akun dan riwayat ikut: tutup aplikasi, salin `db\popsnap.db` dan `.env` ke folder data baru, lalu buka lagi.
+1. **Di PC lama**: tutup PAPYRUS; salin folder `Pictures\PAPYRUS`, folder data (minimal `db\`, `.env`, `output\`) ke flashdisk.
+2. **Di PC baru**: pasang `PAPYRUS Setup x.x.x.exe` (hasil `build-exe.bat`, tersimpan di `electron\dist\`). Jalankan sekali lalu tutup.
+3. Salin kembali `Pictures\PAPYRUS` ke PC baru. Kalau belum ada akun di database baru, **pengaturan dan template dipulihkan otomatis** dari folder itu saat aplikasi pertama kali dibuka. (Kunci pembayaran dan PIN sengaja tidak ada di pustaka.)
+4. Bila ingin akun dan riwayat ikut: tutup aplikasi, salin `db\papyrus.db` dan `.env` ke folder data baru, lalu buka lagi.
 5. Isi ulang hal yang khusus PC: kamera (webcam / digiCamControl / SDK), printer, folder ekspor, PIN, kunci pembayaran bila tidak menyalin `.env`.
 6. Sambungkan sinkron: token studio dan URL galeri di **Admin > Pembayaran** (bagian sinkron kasir dan galeri); cek status sinkron kasir dan galeri.
 7. Jalankan **Admin > Cek Siap Buka** dan satu sesi tes (bayar voucher, foto, QR, cetak).
 
 ### C. Alternatif tanpa menyalin database
 - **Admin > Pengaturan > Ekspor** menyimpan pengaturan ke file JSON; **Impor** di PC baru memuatnya (tanpa rahasia, perangkat kamera, printer, dan folder lokal).
-- **Template Editor > Export / Import** memindahkan template satu per satu (ZIP dslrBooth atau `.popsnap.json`).
-- Tombol **Pulihkan dari folder** di Pengaturan memuat ulang dari `Pictures\POPSNAP` kapan saja.
+- **Template Editor > Export / Import** memindahkan template satu per satu (ZIP dslrBooth atau `.papyrus.json`).
+- Tombol **Pulihkan dari folder** di Pengaturan memuat ulang dari `Pictures\PAPYRUS` kapan saja.
 
 ### D. Menjalankan dari kode (pengembangan)
 ```
@@ -268,7 +268,7 @@ cd frontend && npm install && npm run dev            # web
 cd electron && npm install && npm start              # desktop (butuh frontend sudah di-build untuk produksi)
 cd backend  && for t in test/*.js; do node $t; done  # tes backend
 ```
-Variabel penting: lihat `docs/PRD.md` bagian 7. Ganti port dengan `PORT`, folder data dengan `POPSNAP_DATA`.
+Variabel penting: lihat `docs/PRD.md` bagian 7. Ganti port dengan `PORT`, folder data dengan `PAPYRUS_DATA`.
 
 ### E. Setelah pindah: periksa
 - Nomor transaksi berikutnya melanjutkan urutan (atau sengaja mulai dari awal di PC baru dengan kode studio berbeda).

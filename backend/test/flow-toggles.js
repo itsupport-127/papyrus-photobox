@@ -1,6 +1,6 @@
 // Uji pengaturan alur: stiker / check foto / mirror (default & pilihan tamu) tersaring benar.  node test/flow-toggles.js
 const os = require("os"), fs = require("fs"), path = require("path"), assert = require("assert");
-process.env.POPSNAP_DATA = fs.mkdtempSync(path.join(os.tmpdir(), "booth-flow-"));
+process.env.PAPYRUS_DATA = fs.mkdtempSync(path.join(os.tmpdir(), "booth-flow-"));
 const S = require("../settings");
 let g = S.load().general;
 assert.strictEqual(g.editorStickers, true); assert.strictEqual(g.checkPhotos, true); assert.strictEqual(g.mirrorDefault, "camera"); assert.strictEqual(g.mirrorChoice, true);

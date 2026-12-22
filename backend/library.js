@@ -1,7 +1,7 @@
 // ==========================================================
-// Pustaka POPSNAP (seperti dslrBooth): folder yang bisa dibuka di File Explorer berisi
-//   <Pictures>\POPSNAP\Settings\popsnap-settings.json     seluruh konfigurasi (tanpa kunci pembayaran & PIN)
-//   <Pictures>\POPSNAP\Templates\<nama>__<id>\template.json + files\   tiap template beserta gambar yang dipakainya
+// Pustaka PAPYRUS (seperti dslrBooth): folder yang bisa dibuka di File Explorer berisi
+//   <Pictures>\PAPYRUS\Settings\papyrus-settings.json     seluruh konfigurasi (tanpa kunci pembayaran & PIN)
+//   <Pictures>\PAPYRUS\Templates\<nama>__<id>\template.json + files\   tiap template beserta gambar yang dipakainya
 // Isinya DICERMINKAN otomatis dari database tiap kali pengaturan / template berubah (jeda 3 detik), jadi folder ini
 // selalu terbaru. Database tetap sumber utama; folder dipakai untuk cadangan, salin ke PC lain, dan pemulihan:
 //   - PC / AppData baru (belum ada akun): pengaturan & template dipulihkan otomatis dari folder ini
@@ -16,7 +16,7 @@ const settingsStore = require("./settings");
 
 const root = () => config.libraryDir;
 const dirs = () => ({ settings: path.join(root(), "Settings"), templates: path.join(root(), "Templates") });
-const SETTINGS_FILE = () => path.join(dirs().settings, "popsnap-settings.json");
+const SETTINGS_FILE = () => path.join(dirs().settings, "papyrus-settings.json");
 const safe = (n) => String(n || "template").replace(/[\\/:*?"<>|\x00-\x1f]+/g, "-").replace(/\s+/g, " ").trim().slice(0, 60) || "template";
 const UPLOAD_RE = /\/uploads\/([\w.\-]{1,120})/g;
 const state = { lastOkAt: null, lastError: null };
@@ -32,7 +32,7 @@ function exportSettings() {
   const data = JSON.parse(JSON.stringify(settingsStore.load()));
   delete data.payment; // kunci QRIS / kasir / cloud: jangan ditulis polos di folder Gambar
   if (data.general) delete data.general.security; // hash PIN
-  writeJson(SETTINGS_FILE(), { format: "popsnap-library-settings", version: 1, savedAt: new Date().toISOString(), settings: data });
+  writeJson(SETTINGS_FILE(), { format: "papyrus-library-settings", version: 1, savedAt: new Date().toISOString(), settings: data });
 }
 
 function exportTemplates() {
@@ -44,7 +44,7 @@ function exportTemplates() {
     const name = `${safe(row.name)}__${row.id}`;
     keep.add(name);
     const dir = path.join(base, name);
-    writeJson(path.join(dir, "template.json"), { format: "popsnap-library-template", version: 1, savedAt: new Date().toISOString(), row });
+    writeJson(path.join(dir, "template.json"), { format: "papyrus-library-template", version: 1, savedAt: new Date().toISOString(), row });
     const files = new Set(); let m;
     UPLOAD_RE.lastIndex = 0;
     const text = JSON.stringify(row);
@@ -65,7 +65,7 @@ function exportTemplates() {
     const trash = path.join(base, "_dihapus");
     try { fs.mkdirSync(trash, { recursive: true }); fs.renameSync(path.join(base, d.name), path.join(trash, `${d.name}__${Date.now()}`)); } catch { /* abaikan */ }
   }
-  writeJson(path.join(base, "_kategori.json"), { format: "popsnap-library-categories", version: 1, rows: db.prepare("SELECT * FROM categories").all() });
+  writeJson(path.join(base, "_kategori.json"), { format: "papyrus-library-categories", version: 1, rows: db.prepare("SELECT * FROM categories").all() });
 }
 
 function syncNow() {
@@ -80,7 +80,7 @@ function restoreSettings() {
   const f = SETTINGS_FILE();
   if (!fs.existsSync(f)) return { settings: false };
   const j = JSON.parse(fs.readFileSync(f, "utf8"));
-  if (j?.format !== "popsnap-library-settings" || typeof j.settings !== "object") throw new Error("Berkas pengaturan di folder pustaka tidak dikenali.");
+  if (j?.format !== "papyrus-library-settings" || typeof j.settings !== "object") throw new Error("Berkas pengaturan di folder pustaka tidak dikenali.");
   settingsStore.update(j.settings); // lewat validasi biasa; yang tidak dikenal dibuang
   return { settings: true };
 }
@@ -103,7 +103,7 @@ function restoreTemplates() {
     try {
       const j = JSON.parse(fs.readFileSync(path.join(base, d.name, "template.json"), "utf8"));
       const row = j?.row;
-      if (j?.format !== "popsnap-library-template" || !row?.id || !/^[\w-]{1,64}$/.test(String(row.id))) { skipped++; continue; }
+      if (j?.format !== "papyrus-library-template" || !row?.id || !/^[\w-]{1,64}$/.test(String(row.id))) { skipped++; continue; }
       if (exists.get(row.id)) { skipped++; continue; }
       const filesDir = path.join(base, d.name, "files");
       if (fs.existsSync(filesDir)) for (const f of fs.readdirSync(filesDir)) {

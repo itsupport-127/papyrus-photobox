@@ -1,6 +1,6 @@
 // Uji: ekspor / impor banyak sesi (ZIP).   node test/archive-transfer.js
 const os = require("os"), fs = require("fs"), path = require("path"), assert = require("assert"), { spawn, execSync } = require("child_process");
-const DATA = fs.mkdtempSync(path.join(os.tmpdir(), "booth-arc-")); process.env.POPSNAP_DATA = DATA;
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), "booth-arc-")); process.env.PAPYRUS_DATA = DATA;
 const OUT = path.join(DATA, "output"); process.env.OUTPUT_DIR = OUT;
 const mk = (d, id, files) => { for (const [f, c] of Object.entries(files)) { const p = path.join(OUT, d, id, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, c); const old = new Date(Date.now() - 3600e3); fs.utimesSync(p, old, old); } };
 mk("2026-03-01", "S-A", { "final.png": "PNG-A", "session.gif": "GIF89a-a", "video.mp4": "MP4-A", "raw/shot-1.jpg": "R1", "raw/shot-2.jpg": "R2", "popsnap-share.json": "{}", "tangkapan/foto-1.jpg": "T" });
@@ -47,7 +47,7 @@ mk("2026-03-05", "TEST-1", { "final.png": "X" });
     const dsel = [{ date: "2026-03-06", id: "S-DEL1" }, { date: "2026-03-06", id: "S-DEL2" }, { date: "2026-03-06", id: "S-NONE" }, { date: "../x", id: "S-DEL1" }];
     const d0 = await j("/api/archive/delete", { sessions: dsel }, tok); assert.strictEqual(d0.body.dryRun, true); assert.strictEqual(d0.body.sessions, 1); assert.strictEqual(d0.body.active, 1); assert.strictEqual(d0.body.missing, 2); assert.strictEqual(d0.body.bytes, 6);
     assert.ok(fs.existsSync(path.join(OUT, "2026-03-06", "S-DEL1", "final.png")), "dryRun tidak menghapus");
-    const { DatabaseSync } = require("node:sqlite"); const gdb = new DatabaseSync(path.join(require("./../config").dataDir, "db", "popsnap.db"));
+    const { DatabaseSync } = require("node:sqlite"); const gdb = new DatabaseSync(path.join(require("./../config").dataDir, "db", "papyrus.db"));
     gdb.prepare("INSERT OR REPLACE INTO gallery_sync (session_id, token, mode, state, attempts, last_error, created_at) VALUES ('S-DEL1','tok1','photo','active',5,'gagal',?)").run(Date.now());
     gdb.prepare("INSERT OR REPLACE INTO gallery_sync (session_id, token, mode, state, attempts, last_error, created_at) VALUES ('S-DEL2','tok2','photo','active',5,'gagal',?)").run(Date.now());
     const d1 = await j("/api/archive/delete", { sessions: dsel, confirm: true }, tok); assert.strictEqual(d1.body.sessions, 1);

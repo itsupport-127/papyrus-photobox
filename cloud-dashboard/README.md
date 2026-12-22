@@ -1,4 +1,4 @@
-# POPSNAP Cloud Dashboard — Server Pusat
+# PAPYRUS Cloud Dashboard — Server Pusat
 
 Server terpisah buat kamu (owner/pusat) pantau **semua toko sekaligus** dari 1 tempat.
 

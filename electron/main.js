@@ -48,7 +48,7 @@ let backendRestarts = 0;
 let backendStartedAt = 0;
 
 // ---- Pemantau otomatis ----
-// Log kejadian aplikasi (selain backend.log): <AppData>/POPSNAP/app.log. Dikirim ke IT kalau booth bermasalah.
+// Log kejadian aplikasi (selain backend.log): <AppData>/PAPYRUS/app.log. Dikirim ke IT kalau booth bermasalah.
 function appLog(line) {
   try {
     const f = path.join(app.getPath("userData"), "app.log");
@@ -76,9 +76,9 @@ function startBackend() {
     env: {
       ...process.env,
       ELECTRON_RUN_AS_NODE: "1",
-      POPSNAP_DATA: dataDir,
-      OUTPUT_DIR: process.env.OUTPUT_DIR || path.join(app.getPath("documents"), "POPSNAP-Photos"),
-      POPSNAP_LIBRARY: process.env.POPSNAP_LIBRARY || path.join(app.getPath("pictures"), "POPSNAP"), // folder Settings + Templates (seperti dslrBooth)
+      PAPYRUS_DATA: dataDir,
+      OUTPUT_DIR: process.env.OUTPUT_DIR || path.join(app.getPath("documents"), "PAPYRUS-Photos"),
+      PAPYRUS_LIBRARY: process.env.PAPYRUS_LIBRARY || path.join(app.getPath("pictures"), "PAPYRUS"), // folder Settings + Templates (seperti dslrBooth)
     },
   });
 
@@ -88,12 +88,12 @@ function startBackend() {
   backendStartedAt = startedAt;
   backendProcess.stdout.on("data", (data) => { console.log(`[backend] ${data}`); log(String(data)); });
   backendProcess.stderr.on("data", (data) => { console.error(`[backend] ${data}`); log(String(data)); lastErr = (lastErr + data).slice(-1500); });
-  backendProcess.on("error", (err) => { log(`spawn error: ${err.message}\n`); dialog.showErrorBox("POPSNAP: backend gagal dijalankan", `${err.message}\n\nLog: ${logFile}`); });
+  backendProcess.on("error", (err) => { log(`spawn error: ${err.message}\n`); dialog.showErrorBox("PAPYRUS: backend gagal dijalankan", `${err.message}\n\nLog: ${logFile}`); });
   backendProcess.on("exit", (code) => {
     log(`Proses berhenti, kode: ${code}\n`);
     if (quitting) return;
     if (Date.now() - startedAt < 20000) {
-      dialog.showErrorBox("POPSNAP: backend berhenti saat dinyalakan", `${lastErr.trim() || "Tidak ada pesan error."}\n\nLog lengkap: ${logFile}`);
+      dialog.showErrorBox("PAPYRUS: backend berhenti saat dinyalakan", `${lastErr.trim() || "Tidak ada pesan error."}\n\nLog lengkap: ${logFile}`);
       return;
     }
     // Backend mati di tengah jalan (mis. error tak terduga): nyalakan lagi otomatis supaya booth tidak "mati" (maks 5x berturut-turut;
@@ -191,9 +191,9 @@ function createTray() {
   let img = nativeImage.createFromPath(iconPath);
   if (!img.isEmpty()) img = img.resize({ width: 32, height: 32 });
   tray = new Tray(img);
-  tray.setToolTip("POPSNAP Photobox");
+  tray.setToolTip("PAPYRUS Photobox");
   tray.setContextMenu(Menu.buildFromTemplate([
-    { label: "Tampilkan POPSNAP", click: showWindow },
+    { label: "Tampilkan PAPYRUS", click: showWindow },
     { type: "separator" },
     // Keluar sungguhan dari tray: tanpa PIN (PIN sudah dilalui saat menyembunyikan dari mode booth)
     { label: "Keluar", click: () => { allowClose = true; app.quit(); } },
@@ -261,7 +261,7 @@ function createWindow() {
       mainWindow.hide();
       if (!trayHintShown) {
         trayHintShown = true;
-        try { tray.displayBalloon({ title: "POPSNAP masih berjalan", content: "Klik ikon POPSNAP di dekat jam untuk membuka lagi, atau klik kanan > Keluar." }); } catch { /* bukan Windows */ }
+        try { tray.displayBalloon({ title: "PAPYRUS masih berjalan", content: "Klik ikon PAPYRUS di dekat jam untuk membuka lagi, atau klik kanan > Keluar." }); } catch { /* bukan Windows */ }
       }
     };
     mainWindow.on("close", (e) => {
@@ -269,7 +269,7 @@ function createWindow() {
       e.preventDefault();
       const locked = mainWindow.isFullScreen(); // PIN hanya di mode booth (layar penuh); jendela biasa / maximize biasa = langsung ke tray
       if (!locked) { hideToTray(); return; }
-      guard("PIN untuk menyembunyikan POPSNAP ke tray").then((ok) => { if (ok) hideToTray(); });
+      guard("PIN untuk menyembunyikan PAPYRUS ke tray").then((ok) => { if (ok) hideToTray(); });
     });
     // Keamanan: halaman tidak boleh pindah ke alamat luar / membuka jendela baru
     mainWindow.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
@@ -307,7 +307,7 @@ function createWindow() {
   }
 }
 
-// Hanya satu POPSNAP yang boleh jalan (dua backend akan berebut port 4000 & kamera)
+// Hanya satu PAPYRUS yang boleh jalan (dua backend akan berebut port 4000 & kamera)
 // Windows: jangan anggap jendela "tertutup" (throttle) & matikan pemeriksa ejaan bawaan Windows (penyebab macet saat klik kolom teks)
 app.commandLine.appendSwitch("disable-features", "CalculateNativeWinOcclusion,WinUseBrowserSpellChecker");
 const gotLock = app.requestSingleInstanceLock();
@@ -321,7 +321,7 @@ if (gotLock) app.whenReady().then(() => {
   if (!isDev) createTray();
   startBackend();
   startBackendWatch();
-  appLog(`POPSNAP mulai (v${app.getVersion()})`);
+  appLog(`PAPYRUS mulai (v${app.getVersion()})`);
   // Tunggu backend benar-benar menjawab sebelum window dibuka (bukan sekadar jeda tetap), supaya
   // konsumen gak lihat error "gagal konek backend" / logo bawaan di detik-detik pertama (terutama saat autostart Windows).
   if (isDev) createWindow();
@@ -457,7 +457,7 @@ ipcMain.handle("files:write-chosen", async (_e, filePath, bytes) => {
 // ---------- IPC: DSLR Bridge ----------
 // Frontend manggil ini lewat window.electronAPI (lihat preload.js)
 
-const tempDir = path.join(os.tmpdir(), "popsnap-dslr");
+const tempDir = path.join(os.tmpdir(), "papyrus-dslr");
 if (!fs.existsSync(tempDir)) fs.mkdirSync(tempDir, { recursive: true });
 
 ipcMain.handle("dslr:check-connection", async () => {

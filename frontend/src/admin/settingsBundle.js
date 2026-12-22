@@ -62,7 +62,7 @@ export async function readImportFile(file, onProgress) {
   if (!isZip) return { parsed: JSON.parse(new TextDecoder().decode(buf)), uploaded: 0, failed: 0 };
   const files = await readZip(buf);
   const jsonName = [...files.keys()].find((n) => /(^|\/)pengaturan\.json$/.test(n));
-  if (!jsonName) throw new Error("ZIP ini bukan ekspor pengaturan POPSNAP (tidak ada pengaturan.json).");
+  if (!jsonName) throw new Error("ZIP ini bukan ekspor pengaturan PAPYRUS (tidak ada pengaturan.json).");
   const parsed = JSON.parse(new TextDecoder().decode(files.get(jsonName)));
   if (!parsed || typeof parsed.settings !== "object") throw new Error("Isi pengaturan.json tidak dikenali.");
   const used = collectAssets(parsed);

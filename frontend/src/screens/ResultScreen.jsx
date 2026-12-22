@@ -100,11 +100,11 @@ export default function ResultScreen({ session, dispatch }) {
       setPrintMsg({ t: r.error, err: true }); // cetak gratis / uji coba: tidak mengubah status "belum tercetak" yang sudah ada
     }
     setTimeout(() => setPrintMsg((m) => (m?.keep ? m : null)), 5000); // pesan penting (ada yang dibayar tapi belum tercetak) tetap tampil
-    window.dispatchEvent(new CustomEvent("popsnap:print-done", { detail: { ok: !!r.ok, error: r.error || "" } })); // dibaca Uji coba alur penuh
+    window.dispatchEvent(new CustomEvent("papyrus:print-done", { detail: { ok: !!r.ok, error: r.error || "" } })); // dibaca Uji coba alur penuh
   }
   // Uji coba alur penuh meminta cetak 1 salinan (hanya didengar di layar ini)
-  const testPrintRef = useRef(null); testPrintRef.current = () => { if (finalImage && canPrint) doPrint(1); else window.dispatchEvent(new CustomEvent("popsnap:print-done", { detail: { ok: false, error: canPrint ? "Hasil belum siap dicetak." : "Cetak belum diaktifkan." } })); };
-  useEffect(() => { const h = () => testPrintRef.current?.(); window.addEventListener("popsnap:test-print", h); return () => window.removeEventListener("popsnap:test-print", h); }, []);
+  const testPrintRef = useRef(null); testPrintRef.current = () => { if (finalImage && canPrint) doPrint(1); else window.dispatchEvent(new CustomEvent("papyrus:print-done", { detail: { ok: false, error: canPrint ? "Hasil belum siap dicetak." : "Cetak belum diaktifkan." } })); };
+  useEffect(() => { const h = () => testPrintRef.current?.(); window.addEventListener("papyrus:test-print", h); return () => window.removeEventListener("papyrus:test-print", h); }, []);
   // Add Print: gratis -> langsung cetak; berbayar -> QRIS dulu (dibayar di layar ini), lunas -> cetak otomatis
   const [pay, setPay] = useState(null); // { copies, amount, qrString?, qrImageUrl?, error?, left }
   const payRef = useRef(0);
@@ -303,7 +303,7 @@ export default function ResultScreen({ session, dispatch }) {
         }
       } catch (err) {
         diag("hasil-gagal", err.message || String(err));
-        if (!cancelled) { setError(err.message || tr("Gagal menyiapkan hasil.", { id: "Gagal menyiapkan hasil.", en: "Failed to prepare your result." })); window.dispatchEvent(new CustomEvent("popsnap:result-error", { detail: err.message || "Gagal menyiapkan hasil." })); }
+        if (!cancelled) { setError(err.message || tr("Gagal menyiapkan hasil.", { id: "Gagal menyiapkan hasil.", en: "Failed to prepare your result." })); window.dispatchEvent(new CustomEvent("papyrus:result-error", { detail: err.message || "Gagal menyiapkan hasil." })); }
       } finally { diag("hasil-ringkas", sum); if (!cancelled) setGenDone(true); }
     })();
     return () => { cancelled = true; };

@@ -6,8 +6,8 @@ const path = require("path");
 const { spawnSync } = require("child_process");
 const { DatabaseSync } = require("node:sqlite");
 
-const DATA = fs.mkdtempSync(path.join(os.tmpdir(), "popsnap-rpp-"));
-const run = () => spawnSync(process.execPath, [path.join(__dirname, "..", "reset-pay-pin.js")], { env: { ...process.env, POPSNAP_DATA: DATA }, encoding: "utf8" });
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), "papyrus-rpp-"));
+const run = () => spawnSync(process.execPath, [path.join(__dirname, "..", "reset-pay-pin.js")], { env: { ...process.env, PAPYRUS_DATA: DATA }, encoding: "utf8" });
 
 try {
   // 1. belum ada PIN: tidak mengubah apa pun
@@ -16,7 +16,7 @@ try {
   assert.match(r0.stdout, /belum dibuat/);
 
   // 2. ada PIN + pengaturan lain
-  const dbf = path.join(DATA, "db", "popsnap.db");
+  const dbf = path.join(DATA, "db", "papyrus.db");
   const d = new DatabaseSync(dbf);
   d.prepare("INSERT INTO app_settings (key, value) VALUES ('main', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")
     .run(JSON.stringify({ general: { boothName: "Vintage", security: { payPinHash: "abc", payPinSalt: "def", pinLength: 6 } }, session: { totalShots: 6 } }));

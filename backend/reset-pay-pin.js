@@ -5,11 +5,11 @@
 // (supaya staf tidak bisa membuka menu Pembayaran tanpa PIN): reset hanya bisa
 // dari komputer booth.
 //
-// Cara pakai (di folder backend, aplikasi POPSNAP DITUTUP dulu):
+// Cara pakai (di folder backend, aplikasi PAPYRUS DITUTUP dulu):
 //   node reset-pay-pin.js
 //
-// Folder data aplikasi .exe: set POPSNAP_DATA ke folder data-nya (sama seperti backend),
-// mis. (PowerShell)  $env:POPSNAP_DATA="C:\Users\...\AppData\Roaming\POPSNAP"; node reset-pay-pin.js
+// Folder data aplikasi .exe: set PAPYRUS_DATA ke folder data-nya (sama seperti backend),
+// mis. (PowerShell)  $env:PAPYRUS_DATA="C:\Users\...\AppData\Roaming\PAPYRUS"; node reset-pay-pin.js
 //
 // Yang dihapus HANYA PIN Pembayaran. Pengaturan lain, template, dan histori tetap aman.
 // Setelah itu buka Admin > Pembayaran dan buat PIN baru.

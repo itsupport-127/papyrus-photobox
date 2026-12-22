@@ -94,7 +94,7 @@ function mount(app, { requirePerm, outputDir, db, logActivity, upload }) {
     tokens.delete(String(req.query.token)); // sekali pakai
     const stamp = new Date().toISOString().slice(0, 10);
     res.setHeader("Content-Type", "application/zip");
-    res.setHeader("Content-Disposition", `attachment; filename="popsnap-hasil-sesi-${stamp}.zip"`);
+    res.setHeader("Content-Disposition", `attachment; filename="papyrus-hasil-sesi-${stamp}.zip"`);
     const w = createZipWriter(res);
     try {
       const csv = ["tanggal;id_sesi;event;file"];

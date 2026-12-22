@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import ReminderView, { fmtReminderTimer } from "../../components/ReminderView";
 import { listTemplates } from "../../services/templateService";
 import { API_BASE } from "../../services/settingsService";
-import defaultLogo from "../../assets/logo-popsnap.png";
+import defaultLogo from "../../assets/logo-papyrus.png";
 import { inputCls, NumInput } from "../editorKit";
 import { Btn, Card, Notice } from "../ui";
 import { Check, Color, ImagePicker, Range, Row, Select } from "./controls";
@@ -34,7 +34,7 @@ const abs = (u) => (u ? (u.startsWith("http") ? u : `${API_BASE}${u}`) : "");
 export default function SettingsDisplay({ s, set, setError, only }) {
   const vis = (t) => !only || only.includes(t); // tampilkan hanya kartu yang diminta halaman Pengaturan (pengelompokan baru)
   const d = s.display;
-  const brand = d.brand || { logo: "", name: "POPSNAP" };
+  const brand = d.brand || { logo: "", name: "PAPYRUS" };
   const ss = d.startScreen, cap = d.capture, sh = d.sharing, rm = d.reminder, lk = d.lock;
   const pinSet = s.general.security.pinSet;
   const [templates, setTemplates] = useState([]);
@@ -64,7 +64,7 @@ export default function SettingsDisplay({ s, set, setError, only }) {
 
       {vis("LOGO & NAMA APLIKASI") && (
       <Card title="LOGO & NAMA APLIKASI">
-        <Row label="Logo" hint="Tampil di layar Start, pilih template, pembayaran, sesi foto, login, dan menu admin. Kosong = logo POPSNAP bawaan. Disarankan PNG transparan, lebar sekitar 800 px dengan perbandingan lebar:tinggi 3:1 (seperti kotak pratinjau). Logo dengan bentuk lain (persegi / tinggi) tetap muat utuh dan tidak menabrak teks, tetapi tampil lebih kecil di dalam kotaknya.">
+        <Row label="Logo" hint="Tampil di layar Start, pilih template, pembayaran, sesi foto, login, dan menu admin. Kosong = logo PAPYRUS bawaan. Disarankan PNG transparan, lebar sekitar 800 px dengan perbandingan lebar:tinggi 3:1 (seperti kotak pratinjau). Logo dengan bentuk lain (persegi / tinggi) tetap muat utuh dan tidak menabrak teks, tetapi tampil lebih kecil di dalam kotaknya.">
           <div className="flex items-center gap-3 flex-wrap">
             <div className="w-48 aspect-[805/268] rounded-lg border border-[#C7D0DA] bg-[#4082AE] flex items-center justify-center overflow-hidden" title="Kotak logo (3:1): logo dimuat utuh di dalam kotak ini">
               <img src={brand.logo ? abs(brand.logo) : defaultLogo} alt="" className="max-w-full max-h-full object-contain" />
@@ -72,10 +72,10 @@ export default function SettingsDisplay({ s, set, setError, only }) {
             <ImagePicker value={brand.logo} onChange={(v) => set(["display", "brand", "logo"], v)} onError={setError} />
           </div>
         </Row>
-        <Row label="Nama aplikasi" hint="Judul jendela aplikasi dan teks alternatif logo. Kosong = POPSNAP. Nama ini tidak mengubah nama installer.">
+        <Row label="Nama aplikasi" hint="Judul jendela aplikasi dan teks alternatif logo. Kosong = PAPYRUS. Nama ini tidak mengubah nama installer.">
           <div className="flex items-center gap-2 flex-wrap">
-            <input className={inputCls} maxLength={40} placeholder="POPSNAP" value={brand.name} onChange={(e) => set(["display", "brand", "name"], e.target.value)} />
-            {(brand.logo || (brand.name && brand.name !== "POPSNAP")) && <Btn onClick={() => { set(["display", "brand", "logo"], ""); set(["display", "brand", "name"], "POPSNAP"); }}>Kembalikan ke POPSNAP</Btn>}
+            <input className={inputCls} maxLength={40} placeholder="PAPYRUS" value={brand.name} onChange={(e) => set(["display", "brand", "name"], e.target.value)} />
+            {(brand.logo || (brand.name && brand.name !== "PAPYRUS")) && <Btn onClick={() => { set(["display", "brand", "logo"], ""); set(["display", "brand", "name"], "PAPYRUS"); }}>Kembalikan ke PAPYRUS</Btn>}
           </div>
         </Row>
       </Card>)}

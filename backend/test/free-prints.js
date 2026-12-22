@@ -1,7 +1,7 @@
 // Uji hitungan cetak GRATIS: total tercetak (print_jobs) - lembar dibayar (print_copies), ikut dikirim ke kasir (meta.free_copies).
 //   node test/free-prints.js
 const os = require("os"), fs = require("fs"), path = require("path"), assert = require("assert");
-process.env.POPSNAP_DATA = fs.mkdtempSync(path.join(os.tmpdir(), "booth-free-"));
+process.env.PAPYRUS_DATA = fs.mkdtempSync(path.join(os.tmpdir(), "booth-free-"));
 const db = require("../db"), cloud = require("../cloudSync");
 const job = (sid, copies) => db.prepare("INSERT INTO print_jobs (session_id, printer, copies) VALUES (?, 'P', ?)").run(sid, copies);
 const row = (no) => db.prepare("SELECT * FROM tx_log WHERE order_no = ?").get(no);

@@ -761,7 +761,7 @@ export default function TemplateSlotEditor({ currentUser, onLogout }) {
     // 1) Dialog "Simpan sebagai" DULU (hanya boleh dibuka tepat saat klik), baru pekerjaan berat.
     let target;
     try {
-      target = await chooseSaveTarget(exportFileName(docRef.current.meta), { description: "Template POPSNAP / dslrBooth (ZIP)", mime: "application/zip", ext: ".zip", idKey: "popsnap-templates" });
+      target = await chooseSaveTarget(exportFileName(docRef.current.meta), { description: "Template PAPYRUS / dslrBooth (ZIP)", mime: "application/zip", ext: ".zip", idKey: "papyrus-templates" });
     } catch (err) {
       return alert(err.message || "Tidak bisa membuka dialog simpan.");
     }
@@ -782,7 +782,7 @@ export default function TemplateSlotEditor({ currentUser, onLogout }) {
   // Tombol Import: dialog pilih file bawaan sistem (Chrome/Edge mengingat folder terakhir). Browser tanpa API itu
   // memakai <input type="file"> tersembunyi, yang juga membuka dialog pilih file.
   async function handleImportClick() {
-    const picked = await chooseOpenFile({ description: "Template (ZIP dslrBooth / POPSNAP, atau JSON) — boleh pilih beberapa", accept: { "application/zip": [".zip"], "application/json": [".json"] }, idKey: "popsnap-templates", multiple: true });
+    const picked = await chooseOpenFile({ description: "Template (ZIP dslrBooth / PAPYRUS, atau JSON) — boleh pilih beberapa", accept: { "application/zip": [".zip"], "application/json": [".json"] }, idKey: "papyrus-templates", multiple: true });
     if (picked === undefined) return importInputRef.current.click();
     if (picked?.length) await importFromFiles(picked);
   }
@@ -858,7 +858,7 @@ export default function TemplateSlotEditor({ currentUser, onLogout }) {
       else if (taken.has(base.toLowerCase())) name = copyName(base, taken);
       taken.add(name.toLowerCase());
       if (replaceId) taken.add(`@done:${base.toLowerCase()}`);
-      // Paket POPSNAP: kategori & harga tiap template dipertahankan (kategori yang tidak ada di booth ini -> pakai pilihan di dialog)
+      // Paket PAPYRUS: kategori & harga tiap template dipertahankan (kategori yang tidak ada di booth ini -> pakai pilihan di dialog)
       const cat = keepOwn && categories.some((c) => c.id === parsed.meta.category) ? parsed.meta.category : category;
       const pr = keepOwn && parsed.meta.price != null && Number.isFinite(Number(parsed.meta.price)) ? Math.max(0, Math.round(Number(parsed.meta.price))) : price;
       await finishImport(parsed, { name, category: cat, price: pr, dupHandled: true, replaceId });
@@ -873,7 +873,7 @@ export default function TemplateSlotEditor({ currentUser, onLogout }) {
     if (files.length) importFromFiles(files);
   }
 
-  // Beberapa file sekaligus (ZIP POPSNAP, ZIP dslrBooth, paket "Export Banyak", boleh campur): satu file -> alur lama; banyak -> satu dialog untuk semuanya.
+  // Beberapa file sekaligus (ZIP PAPYRUS, ZIP dslrBooth, paket "Export Banyak", boleh campur): satu file -> alur lama; banyak -> satu dialog untuk semuanya.
   async function importFromFiles(files) {
     if (files.length === 1) return importFromFile(files[0]);
     if (blockedNoSlot()) return;
@@ -1578,7 +1578,7 @@ function BulkImportModal({ ask, categories, onManageCategories, onClose, onAddMo
   useEffect(() => { if (!categories.some((c) => c.id === category) && categories[0]) setCategory(categories[0].id); }, [categories]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <Modal title={ask.keep ? `Impor ${ask.items.length} template dari paket` : `Impor ${ask.items.length} template dari folder`} onClose={onClose} width="w-[520px]">
-      {ask.keep ? <p className="text-[13px] text-[#262A38] mb-2">Paket template POPSNAP. Template dengan nama yang sudah ada tidak menimpa, tapi dibuat sebagai salinan baru, mis. "Nama (2)".</p> : <p className="text-[13px] text-[#262A38] mb-2">Pilih folder induk (mis. Templates) untuk banyak template sekaligus, atau tekan "Tambah folder lain" untuk menggabungkan beberapa folder (di aplikasi booth, dialog folder boleh memilih beberapa folder sekaligus). Template dslrBooth tidak membawa harga dan kategori. Isi satu kali di bawah (berlaku untuk semuanya); harga tiap template bisa diubah lagi sesudahnya.</p>}
+      {ask.keep ? <p className="text-[13px] text-[#262A38] mb-2">Paket template PAPYRUS. Template dengan nama yang sudah ada tidak menimpa, tapi dibuat sebagai salinan baru, mis. "Nama (2)".</p> : <p className="text-[13px] text-[#262A38] mb-2">Pilih folder induk (mis. Templates) untuk banyak template sekaligus, atau tekan "Tambah folder lain" untuk menggabungkan beberapa folder (di aplikasi booth, dialog folder boleh memilih beberapa folder sekaligus). Template dslrBooth tidak membawa harga dan kategori. Isi satu kali di bawah (berlaku untuk semuanya); harga tiap template bisa diubah lagi sesudahnya.</p>}
       <ul className="text-[12px] text-[#55606E] max-h-40 overflow-auto border border-[#E3E8EE] p-2 mb-3 list-disc pl-5">
         {ask.items.map((t, i) => <li key={i}>{t.meta.name} <span className="text-[#8A94A2]">({t.meta.canvasWidth}×{t.meta.canvasHeight}, {t.layers.length} layer)</span></li>)}
       </ul>

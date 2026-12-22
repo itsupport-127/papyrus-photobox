@@ -15,7 +15,7 @@ assert(/Tidak ada kamera/.test(classify([], M).note));
 // dua perangkat sama (antarmuka ganda): ambil yang modelnya terbaca
 assert.strictEqual(pk([{ name: "Nikon", id: "USB\\VID_04B0&PID_0428\\A" }, { name: "Nikon DSC D5300", id: "USB\\VID_04B0&PID_0428&MI_00\\B" }]).model, "D5300");
 // pengaturan + endpoint
-const DATA = fs.mkdtempSync(path.join(os.tmpdir(), "booth-cd-")); process.env.POPSNAP_DATA = DATA; process.env.OUTPUT_DIR = path.join(DATA, "o");
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), "booth-cd-")); process.env.PAPYRUS_DATA = DATA; process.env.OUTPUT_DIR = path.join(DATA, "o");
 (async () => {
   const PORT = 5500 + Math.floor(Math.random() * 100), B = `http://127.0.0.1:${PORT}`;
   const srv = spawn(process.execPath, [path.join(__dirname, "..", "server.js")], { env: { ...process.env, PORT: String(PORT) }, stdio: "ignore" });

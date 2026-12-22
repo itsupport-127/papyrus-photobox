@@ -1,7 +1,7 @@
 // Uji ADD PRINT lepas dari mode pembayaran sesi: cara bayar cetak (qris | cash | both), tunai dikonfirmasi PIN kasir.
 //   node test/print-cash.js
 const os = require("os"), fs = require("fs"), path = require("path"), assert = require("assert"), { spawn } = require("child_process");
-const DATA = fs.mkdtempSync(path.join(os.tmpdir(), "booth-cash-")); process.env.POPSNAP_DATA = DATA;
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), "booth-cash-")); process.env.PAPYRUS_DATA = DATA;
 
 (async () => {
   const settings = require("../settings"), db = require("../db");
@@ -9,14 +9,14 @@ const DATA = fs.mkdtempSync(path.join(os.tmpdir(), "booth-cash-")); process.env.
   settings.update({ payment: { mode: "voucher", qris: { simulate: true } }, printing: { enabled: true, showButton: true, price: 5000, copies: 5, payMethod: "cash", limit: { enabled: true, perEvent: 5000, perSession: 4 } } });
   db.close?.();
   const PORT = 4900 + Math.floor(Math.random() * 90), B = `http://127.0.0.1:${PORT}`;
-  const srv = spawn(process.execPath, [path.join(__dirname, "..", "server.js")], { env: { ...process.env, PORT: String(PORT), POPSNAP_DATA: DATA }, stdio: ["ignore", "pipe", "pipe"] });
+  const srv = spawn(process.execPath, [path.join(__dirname, "..", "server.js")], { env: { ...process.env, PORT: String(PORT), PAPYRUS_DATA: DATA }, stdio: ["ignore", "pipe", "pipe"] });
   let log = ""; srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d));
   const j = async (u, body) => { const r = await fetch(B + u, { method: body ? "POST" : "GET", headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined }); return { status: r.status, body: await r.json().catch(() => ({})) }; };
   for (let i = 0; i < 60; i++) { try { await fetch(B + "/api/health"); break; } catch { await new Promise((r) => setTimeout(r, 250)); } }
   const done = (c) => { srv.kill(); process.exit(c); };
   let TOKEN = "";
   const upd = async (patch) => { const r = await fetch(B + "/api/settings", { method: "PUT", headers: { "Content-Type": "application/json", Authorization: "Bearer " + TOKEN }, body: JSON.stringify(patch) }); assert.strictEqual(r.status, 200, "ubah pengaturan: " + r.status + " " + (await r.text()).slice(0, 200)); };
-  const tx = (id) => { const d = new (require("node:sqlite").DatabaseSync)(path.join(DATA, "db", "popsnap.db")); const r = d.prepare("SELECT method, mode, amount, status, print_copies, print_amount, session_id, is_test FROM tx_log WHERE order_no = ?").get(id); d.close(); return r; };
+  const tx = (id) => { const d = new (require("node:sqlite").DatabaseSync)(path.join(DATA, "db", "papyrus.db")); const r = d.prepare("SELECT method, mode, amount, status, print_copies, print_amount, session_id, is_test FROM tx_log WHERE order_no = ?").get(id); d.close(); return r; };
   try {
     TOKEN = (await (await fetch(B + "/api/auth/setup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: "admin1", password: "Rahasia123!", storeName: "Tes" }) })).json()).token;
     assert(TOKEN, "setup admin gagal");

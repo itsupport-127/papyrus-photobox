@@ -74,7 +74,7 @@ export default function LoginScreen({ onAuthenticated }) {
           <label className="flex flex-col gap-1 text-sm">
             Nama Toko
             <input type="text" value={storeName} onChange={(e) => setStoreName(e.target.value)}
-              placeholder="Misal: POPSNAP Malioboro" className="border-2 border-[#C7D0DA] focus:border-[#4082AE] outline-none rounded-xl px-3 py-2" />
+              placeholder="Misal: PAPYRUS Malioboro" className="border-2 border-[#C7D0DA] focus:border-[#4082AE] outline-none rounded-xl px-3 py-2" />
           </label>
         )}
 

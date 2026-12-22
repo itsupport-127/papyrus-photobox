@@ -1,7 +1,7 @@
 {
-  "name": "popsnap-desktop",
+  "name": "papyrus-desktop",
   "version": "1.0.0",
-  "description": "POPSNAP Photobox - Desktop App",
+  "description": "PAPYRUS Photobox - Desktop App",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
@@ -14,8 +14,8 @@
     "electron-builder": "^26.0.20"
   },
   "build": {
-    "appId": "com.popsnap.photobox",
-    "productName": "POPSNAP",
+    "appId": "com.papyrus.photobox",
+    "productName": "PAPYRUS",
     "files": [
       "main.js",
       "preload.js",
@@ -71,12 +71,12 @@
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "shortcutName": "POPSNAP"
+      "shortcutName": "PAPYRUS"
     },
     "directories": {
       "output": "dist",
       "buildResources": "build"
     }
   },
-  "author": "POPSNAP"
+  "author": "PAPYRUS"
 }

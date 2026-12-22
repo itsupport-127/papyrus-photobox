@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import TemplatePreview from "../components/TemplatePreview";
 import { Icon } from "./editorKit";
 
-const SORT_KEY = "popsnap_template_sort";
+const SORT_KEY = "papyrus_template_sort";
 const SORTS = ["recent", "az", "za"];
 const SORT_LABEL = { recent: "Urutan dibuat (terbaru di atas)", az: "Urut A → Z", za: "Urut Z → A" };
 

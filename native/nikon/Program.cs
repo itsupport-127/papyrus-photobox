@@ -1,6 +1,6 @@
 // ============================================================================
-// popsnap_nikon_bridge — program perantara Nikon (MAID3, kamera seri D) untuk POPSNAP. 64-bit.
-// Protokol SAMA dengan popsnap_canon_bridge:  stdout biner [1B jenis T/F/P][4B panjang little-endian][isi]
+// papyrus_nikon_bridge — program perantara Nikon (MAID3, kamera seri D) untuk PAPYRUS. 64-bit.
+// Protokol SAMA dengan papyrus_canon_bridge:  stdout biner [1B jenis T/F/P][4B panjang little-endian][isi]
 //   T = teks, F = frame live view (JPEG), P = foto hasil jepret (JPEG)
 // Perintah (stdin, per baris): CONNECT | LIVEVIEW_START | LIVEVIEW_STOP | CAPTURE | DISCONNECT | QUIT | LV_BOOST <n>
 //   CAM_INFO: balas teks CAMINFO|{json} (mode, ISO, shutter, aperture, white balance + daftar pilihan; kunci pilihan = indeks daftar kamera)
@@ -19,7 +19,7 @@ using System.Threading;
 using System.Runtime.InteropServices;
 using Nikon;
 
-namespace PopsnapNikon
+namespace PapyrusNikon
 {
     static class Program
     {
@@ -43,7 +43,7 @@ namespace PopsnapNikon
         static bool _boosted;
         static int _origIsoIndex = -1;
         static double _origIsoValue;
-        static string BakPath() { return Path.Combine(_dir, "popsnap_lv_exposure.bak"); }
+        static string BakPath() { return Path.Combine(_dir, "papyrus_lv_exposure.bak"); }
 
         static double NumVal(object o)
         {

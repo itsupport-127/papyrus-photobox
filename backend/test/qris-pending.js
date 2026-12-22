@@ -1,7 +1,7 @@
 // Uji: transaksi QRIS "Menunggu" / "Kedaluwarsa" ikut terkirim ke kasir (kasir yang memutuskan: hanya "paid" dihitung pendapatan).
 //   node test/qris-pending.js
 const os = require("os"), fs = require("fs"), path = require("path"), assert = require("assert"), http = require("http");
-process.env.POPSNAP_DATA = fs.mkdtempSync(path.join(os.tmpdir(), "booth-"));
+process.env.PAPYRUS_DATA = fs.mkdtempSync(path.join(os.tmpdir(), "booth-"));
 const settingsStore = require("../settings");
 const cloud = require("../cloudSync");
 const db = require("../db");

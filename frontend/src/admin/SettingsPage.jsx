@@ -154,9 +154,9 @@ export default function SettingsPage() {
     const n = (storeName || "booth").replace(/[^A-Za-z0-9_-]+/g, "-").slice(0, 30) || "booth";
     const day = new Date().toISOString().slice(0, 10);
     const { exported, assets } = prepareExport(s);
-    if (!assets.length) { downloadJson(exported, `popsnap-pengaturan-${n}-${day}.json`); return; } // tanpa gambar: JSON biasa seperti sebelumnya
+    if (!assets.length) { downloadJson(exported, `papyrus-pengaturan-${n}-${day}.json`); return; } // tanpa gambar: JSON biasa seperti sebelumnya
     let target; // dialog simpan harus dibuka tepat saat klik
-    try { target = await chooseSaveTarget(`popsnap-pengaturan-${n}-${day}.zip`, { description: "Pengaturan POPSNAP + gambar (ZIP)", mime: "application/zip", ext: ".zip", idKey: "popsnap-settings" }); }
+    try { target = await chooseSaveTarget(`papyrus-pengaturan-${n}-${day}.zip`, { description: "Pengaturan PAPYRUS + gambar (ZIP)", mime: "application/zip", ext: ".zip", idKey: "papyrus-settings" }); }
     catch (err) { setError(err.message || "Tidak bisa membuka dialog simpan."); return; }
     if (!target) return;
     try {

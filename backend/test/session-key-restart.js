@@ -5,7 +5,7 @@ const DATA = fs.mkdtempSync(path.join(os.tmpdir(), "booth-")), OUT = path.join(D
 const PORT = 4800 + Math.floor(Math.random() * 100), B = `http://127.0.0.1:${PORT}`;
 let log = "", srv;
 const start = async () => {
-  srv = spawn(process.execPath, [path.join(__dirname, "..", "server.js")], { env: { ...process.env, PORT: String(PORT), POPSNAP_DATA: DATA, OUTPUT_DIR: OUT }, stdio: ["ignore", "pipe", "pipe"] });
+  srv = spawn(process.execPath, [path.join(__dirname, "..", "server.js")], { env: { ...process.env, PORT: String(PORT), PAPYRUS_DATA: DATA, OUTPUT_DIR: OUT }, stdio: ["ignore", "pipe", "pipe"] });
   srv.stdout.on("data", (x) => (log += x)); srv.stderr.on("data", (x) => (log += x));
   for (let i = 0; i < 80; i++) { try { await fetch(B + "/api/health"); return; } catch { await new Promise((r) => setTimeout(r, 250)); } }
   throw new Error("server tidak naik: " + log.slice(-300));

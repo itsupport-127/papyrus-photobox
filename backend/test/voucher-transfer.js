@@ -1,6 +1,6 @@
 // Uji: ekspor / impor voucher CSV.   node test/voucher-transfer.js
 const os = require("os"), fs = require("fs"), path = require("path"), assert = require("assert"), { spawn } = require("child_process");
-const DATA = fs.mkdtempSync(path.join(os.tmpdir(), "booth-vch-")); process.env.POPSNAP_DATA = DATA; process.env.OUTPUT_DIR = path.join(DATA, "output");
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), "booth-vch-")); process.env.PAPYRUS_DATA = DATA; process.env.OUTPUT_DIR = path.join(DATA, "output");
 (async () => {
   const PORT = 5300 + Math.floor(Math.random() * 100), B = `http://127.0.0.1:${PORT}`;
   const srv = spawn(process.execPath, [path.join(__dirname, "..", "server.js")], { env: { ...process.env, PORT: String(PORT) }, stdio: ["ignore", "pipe", "pipe"] }); let LOG = ""; srv.stdout.on("data", (d) => (LOG += d)); srv.stderr.on("data", (d) => (LOG += d));

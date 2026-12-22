@@ -1,11 +1,11 @@
-// Uji: pengaturan merek (logo & nama aplikasi) - bawaan POPSNAP, validasi, kembali ke bawaan, ikut ke layar booth.
-process.env.POPSNAP_DATA = require("fs").mkdtempSync(require("os").tmpdir() + "/brand-");
+// Uji: pengaturan merek (logo & nama aplikasi) - bawaan PAPYRUS, validasi, kembali ke bawaan, ikut ke layar booth.
+process.env.PAPYRUS_DATA = require("fs").mkdtempSync(require("os").tmpdir() + "/brand-");
 const assert = require("assert");
 const settings = require("../settings");
 
 const b0 = settings.load().display.brand;
-assert.deepStrictEqual(b0, { logo: "", name: "POPSNAP" }, "bawaan: logo kosong, nama POPSNAP");
-console.log("ok  bawaan merek = POPSNAP tanpa logo kustom");
+assert.deepStrictEqual(b0, { logo: "", name: "PAPYRUS" }, "bawaan: logo kosong, nama PAPYRUS");
+console.log("ok  bawaan merek = PAPYRUS tanpa logo kustom");
 
 settings.update({ display: { brand: { logo: "/uploads/logo-studio.png", name: "  Studio Emma  " } } });
 let b = settings.load().display.brand;
@@ -27,6 +27,6 @@ assert.strictEqual(b.logo, "/uploads/logo-studio.png", "mengubah pengaturan lain
 
 settings.update({ display: { brand: { logo: "", name: "   " } } });
 b = settings.load().display.brand;
-assert.deepStrictEqual(b, { logo: "", name: "POPSNAP" }, "kosong = kembali ke POPSNAP");
-console.log("ok  kosong = kembali ke logo & nama POPSNAP");
+assert.deepStrictEqual(b, { logo: "", name: "PAPYRUS" }, "kosong = kembali ke PAPYRUS");
+console.log("ok  kosong = kembali ke logo & nama PAPYRUS");
 process.exit(0);

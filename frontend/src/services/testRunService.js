@@ -2,7 +2,7 @@
 import { authHeader } from "./authService";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4000";
-const PENDING_KEY = "popsnap_testrun_pending";
+const PENDING_KEY = "papyrus_testrun_pending";
 
 async function call(path, { method = "GET", body, auth } = {}) {
   const r = await fetch(`${API_BASE}${path}`, { method, headers: { "Content-Type": "application/json", ...(auth ? authHeader() : {}) }, body: body ? JSON.stringify(body) : undefined });

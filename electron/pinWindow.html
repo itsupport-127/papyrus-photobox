@@ -15,8 +15,8 @@ const MAX=8;let pin="",busy=false;const $=(i)=>document.getElementById(i);
 const q=new URLSearchParams(location.search);$("t").textContent=q.get("title")||"Masukkan PIN";
 function draw(){$("d").innerHTML=pin.split("").map(()=>"<i></i>").join("")}
 function msg(t,e){$("m").textContent=t||"";$("m").className=e?"err":""}
-async function go(){if(!pin||busy)return;busy=true;msg("Memeriksa…");const r=await window.popsnapPin.submit(pin);busy=false;if(!r.ok){pin="";draw();msg(r.error||"PIN salah.",true)}}
-function press(k){if(busy)return;if(k==="ok")return go();if(k==="del"){pin=pin.slice(0,-1)}else if(k==="no"){return window.popsnapPin.cancel()}else if(pin.length<MAX){pin+=k}msg("");draw()}
+async function go(){if(!pin||busy)return;busy=true;msg("Memeriksa…");const r=await window.papyrusPin.submit(pin);busy=false;if(!r.ok){pin="";draw();msg(r.error||"PIN salah.",true)}}
+function press(k){if(busy)return;if(k==="ok")return go();if(k==="del"){pin=pin.slice(0,-1)}else if(k==="no"){return window.papyrusPin.cancel()}else if(pin.length<MAX){pin+=k}msg("");draw()}
 const keys=["1","2","3","4","5","6","7","8","9","no","0","ok"];
 $("pad").innerHTML=keys.map(k=>`<button data-k="${k}" class="${k==="ok"?"ok":k==="no"?"no":""}">${k==="ok"?"Buka":k==="no"?"Batal":k}</button>`).join("");
 $("pad").addEventListener("click",(e)=>{const b=e.target.closest("button");if(b)press(b.dataset.k)});

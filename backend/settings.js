@@ -8,7 +8,7 @@ const FLOW_STEPS = ["disclaimer", "template", "payment", "consent", "reminder"];
 const db = require("./db");
 
 const DEFAULTS = {
-  event: { name: "POPSNAP", subtitle: "" },
+  event: { name: "PAPYRUS", subtitle: "" },
 
   // ---- UMUM ----
   general: {
@@ -21,8 +21,8 @@ const DEFAULTS = {
       video: { enabled: false, price: 0 },
       showLabels: true,
     },
-    kbSeeded: false,   // migrasi sekali: pengaturan lama "off" (bawaan lama) dinyalakan ke keyboard layar POPSNAP
-    virtualKeyboard: "builtin", // off = keyboard fisik / bawaan perangkat | builtin = keyboard layar POPSNAP | windows = keyboard sentuh Windows (dibuka otomatis di aplikasi desktop)
+    kbSeeded: false,   // migrasi sekali: pengaturan lama "off" (bawaan lama) dinyalakan ke keyboard layar PAPYRUS
+    virtualKeyboard: "builtin", // off = keyboard fisik / bawaan perangkat | builtin = keyboard layar PAPYRUS | windows = keyboard sentuh Windows (dibuka otomatis di aplikasi desktop)
     security: { pinHash: "", pinSalt: "", pinSeeded: false, pinDefault: false, payPinHash: "", payPinSalt: "" }, // PIN keluar dari layar penuh + PIN menu Pembayaran Admin; disimpan ter-hash
     // Izin sosmed: tamu ditanya setelah bayar (sebelum pengumuman). Jawaban menandai folder sesi (BOLEH / TIDAK) untuk content creator.
     // Urutan langkah setelah tamu menekan Start. Boleh disusun bebas (lihat FLOW_STEPS). "payment" sebelum "template" = bayar dulu
@@ -110,9 +110,9 @@ const DEFAULTS = {
     language: "legacy",     // bahasa layar tamu: legacy = teks lama apa adanya | id | en
     autoFullscreen: true,   // klik Start / tombol layar penuh = masuk layar penuh (seperti F11)
     startFullscreen: true,  // aplikasi desktop (.exe) dibuka dalam layar penuh
-    colors: { background: "#181B23", primary: "#E02843", buttonText: "#FFFFFF", secondary: "#4082AE" }, // tema PopSnap: tinta / merah / putih / biru
-    // Merek di dalam aplikasi: logo (gambar unggahan, "" = logo POPSNAP bawaan) dan nama (judul jendela, teks alternatif logo, header admin)
-    brand: { logo: "", name: "POPSNAP" },
+    colors: { background: "#181B23", primary: "#E02843", buttonText: "#FFFFFF", secondary: "#4082AE" }, // tema Papyrus: tinta / merah / putih / biru
+    // Merek di dalam aplikasi: logo (gambar unggahan, "" = logo PAPYRUS bawaan) dan nama (judul jendela, teks alternatif logo, header admin)
+    brand: { logo: "", name: "PAPYRUS" },
     startScreen: {
       image: "", stretch: "cover", // cover | contain | fill | center
       templateChoice: "favorites", // favorites (hanya template favorit/live yang tampil; sisanya Draft) | single
@@ -132,8 +132,8 @@ const DEFAULTS = {
     },
     sharing: { mode: "qr", hideDone: false, iconsLocation: "right", showLabels: true, offline: "auto", offlineText: "Koneksi internet sedang terputus. Hasil foto akan kami kirim melalui WhatsApp.",
       thanksOn: true, thanksLang: "id", // ucapan di layar akhir; thanksLang: "id" = Indonesia saja, "both" = Indonesia + Inggris
-      thanksTitle: "Terima kasih telah berfoto di Popsnap", thanksText: "Semoga harimu menyenangkan. Sampai jumpa kembali.",
-      thanksTitleEn: "Thank you for taking photos at Popsnap", thanksTextEn: "Have a great day. See you again soon.", offlineTextEn: "Internet connection is down. Your photos will be sent to you via WhatsApp." }, // offline: auto = tanpa QR bila internet mati | force = selalu tanpa QR | off = tetap tampilkan QR
+      thanksTitle: "Terima kasih telah berfoto di Papyrus", thanksText: "Semoga harimu menyenangkan. Sampai jumpa kembali.",
+      thanksTitleEn: "Thank you for taking photos at Papyrus", thanksTextEn: "Have a great day. See you again soon.", offlineTextEn: "Internet connection is down. Your photos will be sent to you via WhatsApp." }, // offline: auto = tanpa QR bila internet mati | force = selalu tanpa QR | off = tetap tampilkan QR
     // Tombol kunci (gembok) -> PIN. Muncul di SEMUA layar booth, bukan hanya layar Start.
     lock: {
       position: "top-right",   // top-left | top-right | bottom-left | bottom-right
@@ -230,7 +230,7 @@ function load() {
   if (stored.display?.startScreen?.unlockOpacity !== undefined && stored.display?.lock === undefined) {
     cache.display.lock.opacity = num(stored.display.startScreen.unlockOpacity, 5, 100, cache.display.lock.opacity);
   }
-  // Migrasi tema: kalau warna tersimpan masih persis palet bawaan LAMA (ungu/pink), ganti ke palet PopSnap baru.
+  // Migrasi tema: kalau warna tersimpan masih persis palet bawaan LAMA (ungu/pink), ganti ke palet Papyrus baru.
   // Warna yang sudah dikustom admin (selain kombinasi bawaan lama) TIDAK disentuh.
   const lc = stored.display?.colors;
   const LEGACY = { background: "#12081F", primary: "#FF3E8E", buttonText: "#FFFFFF", secondary: "#7B2FFF" };
@@ -449,7 +449,7 @@ function update(patch) {
     const br = obj(d.brand), cbr = cd.brand;
     nd.brand = {
       logo: br.logo === undefined ? cbr.logo : upath(br.logo, cbr.logo),
-      name: br.name === undefined ? cbr.name : (str(br.name, 40, cbr.name).trim() || "POPSNAP"), // kosong = kembali ke POPSNAP
+      name: br.name === undefined ? cbr.name : (str(br.name, 40, cbr.name).trim() || "PAPYRUS"), // kosong = kembali ke PAPYRUS
     };
     const ss = obj(d.startScreen), css = cd.startScreen;
     nd.startScreen = {

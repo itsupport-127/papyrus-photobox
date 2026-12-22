@@ -22,7 +22,7 @@ export default function SettingsCamera({ s, set, only }) {
   const videoRef = useRef(null);
   const streamRef = useRef(null);
 
-  function exportCamera() { downloadJson(buildCameraExport(s), `popsnap-kamera-${new Date().toISOString().slice(0, 10)}.json`); setProfMsg({ ok: "Berkas profil kamera diunduh." }); }
+  function exportCamera() { downloadJson(buildCameraExport(s), `papyrus-kamera-${new Date().toISOString().slice(0, 10)}.json`); setProfMsg({ ok: "Berkas profil kamera diunduh." }); }
   async function importCamera(e) {
     const f = e.target.files?.[0]; e.target.value = "";
     if (!f) return;
@@ -194,7 +194,7 @@ export default function SettingsCamera({ s, set, only }) {
       </Card>)}
 
       {vis("KAMERA DSLR / MIRRORLESS") && c.mode === "dslr" && (
-        <Card title="KAMERA DSLR / MIRRORLESS" hint="Kamera seperti Canon EOS & Nikon muncul di Windows sebagai 'Portable Devices', jadi tidak terbaca browser. POPSNAP memakai digiCamControl (gratis) sebagai penghubung.">
+        <Card title="KAMERA DSLR / MIRRORLESS" hint="Kamera seperti Canon EOS & Nikon muncul di Windows sebagai 'Portable Devices', jadi tidak terbaca browser. PAPYRUS memakai digiCamControl (gratis) sebagai penghubung.">
           <Row label="Penghubung kamera" hint="digiCamControl = aplikasi gratis terpisah. Canon / Nikon / Sony SDK = program perantara resmi pabrikan, sudah ikut terpasang di aplikasi. Pilih lalu Simpan.">
             <Select value={d.driver ?? "auto"} onChange={(v) => set(["camera", "dslr", "driver"], v)} options={[["auto", "Otomatis (deteksi kamera)"], ["digicam", "digiCamControl"], ["canon", "Canon SDK (EDSDK)"], ["nikon", "Nikon SDK"], ["sony", "Sony SDK (Camera Remote)"]]} className="max-w-xs" />
             {(d.driver ?? "auto") === "auto" && (
@@ -246,7 +246,7 @@ export default function SettingsCamera({ s, set, only }) {
             {shot?.error && <div className="mt-2"><Notice tone="warn">{shot.error}</Notice></div>}
             {shot?.image && <img src={shot.image} alt="hasil tes jepret" className="mt-2 max-w-[360px] max-h-[240px] border border-[#C7D0DA]" />}
           </Row>
-          <Row label="Uji live view" hint="Menampilkan live view kamera lewat POPSNAP. Jendela live view digiCamControl akan terbuka di layar PC — geser ke monitor lain / minimalkan.">
+          <Row label="Uji live view" hint="Menampilkan live view kamera lewat PAPYRUS. Jendela live view digiCamControl akan terbuka di layar PC — geser ke monitor lain / minimalkan.">
             {!lvTest ? <Btn onClick={() => setLvTest(true)}>Nyalakan live view</Btn> : (
               <div>
                 {lvSrc ? pvBox(dslrCam) : <div className="bg-black w-[360px] h-[240px] flex items-center justify-center text-white/70 text-[12px]">Menunggu live view…</div>}
@@ -283,7 +283,7 @@ export default function SettingsCamera({ s, set, only }) {
           <Select value={lv.filterId || ""} onChange={(v) => set(["camera", "liveView", "filterId"], v)} options={[["", "Tanpa filter"], ...(s.editor?.filters ?? DEFAULT_FILTERS).filter((f) => f.enabled !== false && !f.lut?.url).map((f) => [f.id, f.label])]} className="max-w-xs" />
         </Row>
         <Row label="Samakan dengan foto"><Check checked={lv.autoBright !== false} onChange={(v) => set(["camera", "liveView", "autoBright"], v)} label="Otomatis cocokkan kecerahan live view dengan hasil jepret" hint="Dihitung dari perbandingan foto dengan live view tiap kali jepret (berlaku untuk semua kamera, termasuk yang memakai flash/strobo). Makin sering jepret makin pas." /></Row>
-        <Row label="Auto Exposure (Canon/Nikon)"><div className="flex items-center gap-3 flex-wrap"><Check checked={lv.canonAutoExposure !== false} onChange={(v) => set(["camera", "liveView", "canonAutoExposure"], v)} label="Terangkan live view di kamera (seperti Canon Auto Exposure di dslrBooth)" /><div className="w-20"><NumInput value={lv.canonBoost ?? 3} min={0} onCommit={(v) => set(["camera", "liveView", "canonBoost"], Math.round(Math.min(6, v)))} /></div><span className="text-[12px] text-[#55606E]">stop (0–6; 3 = 8x lebih terang)</span></div><div className="text-[12px] text-[#55606E] mt-1">Catatan: menaikkan ISO membuat live view berbintik. Kalau bisa, tambah cahaya studio dan matikan opsi ini. Selama live view, kamera menaikkan ISO / memperlambat shutter sementara supaya preview terang walau setelan foto untuk flash. Sebelum jepret setelan asli kamera dikembalikan otomatis, jadi hasil foto tidak berubah. Canon: mode Manual (M), ISO angka (bukan Auto); Nikon: hanya ISO yang dinaikkan (maks 6400), jadi pakai 2–3 stop. Perlu build ulang popsnap_canon_bridge.exe / popsnap_nikon_bridge.exe.</div></Row>
+        <Row label="Auto Exposure (Canon/Nikon)"><div className="flex items-center gap-3 flex-wrap"><Check checked={lv.canonAutoExposure !== false} onChange={(v) => set(["camera", "liveView", "canonAutoExposure"], v)} label="Terangkan live view di kamera (seperti Canon Auto Exposure di dslrBooth)" /><div className="w-20"><NumInput value={lv.canonBoost ?? 3} min={0} onCommit={(v) => set(["camera", "liveView", "canonBoost"], Math.round(Math.min(6, v)))} /></div><span className="text-[12px] text-[#55606E]">stop (0–6; 3 = 8x lebih terang)</span></div><div className="text-[12px] text-[#55606E] mt-1">Catatan: menaikkan ISO membuat live view berbintik. Kalau bisa, tambah cahaya studio dan matikan opsi ini. Selama live view, kamera menaikkan ISO / memperlambat shutter sementara supaya preview terang walau setelan foto untuk flash. Sebelum jepret setelan asli kamera dikembalikan otomatis, jadi hasil foto tidak berubah. Canon: mode Manual (M), ISO angka (bukan Auto); Nikon: hanya ISO yang dinaikkan (maks 6400), jadi pakai 2–3 stop. Perlu build ulang papyrus_canon_bridge.exe / papyrus_nikon_bridge.exe.</div></Row>
         <Row label="Area template"><Check checked={lv.guide !== false} onChange={(v) => set(["camera", "liveView", "guide"], v)} label="Gelapkan bagian kamera yang tidak masuk ke slot foto template" hint="Bagian terang = yang akan tercetak di template; bagian gelap = terpotong." /></Row>
         <Row label="Rotation" hint="Untuk kamera yang dipasang miring/portrait. Berlaku juga ke hasil foto.">
           <Select value={String(lv.rotation)} onChange={(v) => set(["camera", "liveView", "rotation"], Number(v))} options={[["0", "0 derajat"], ["90", "90 derajat"], ["180", "180 derajat"], ["270", "270 derajat"]]} className="max-w-xs" />

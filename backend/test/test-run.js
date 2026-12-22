@@ -1,7 +1,7 @@
 // Uji: uji coba alur penuh (/api/test-run/*): izin, QRIS hanya sandbox, laporan langkah, sesi TEST- tidak masuk kasir/galeri (kecuali dipilih), nomor UJICOBA-.
 //   node test/test-run.js
 const os = require("os"), fs = require("fs"), path = require("path"), assert = require("assert"), { spawn } = require("child_process");
-const DATA = fs.mkdtempSync(path.join(os.tmpdir(), "booth-")); process.env.POPSNAP_DATA = DATA;
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), "booth-")); process.env.PAPYRUS_DATA = DATA;
 
 (async () => {
   const db = require("../db");
@@ -9,7 +9,7 @@ const DATA = fs.mkdtempSync(path.join(os.tmpdir(), "booth-")); process.env.POPSN
   ins.run("t1", "Strip A", 25000, 1); ins.run("t2", "Strip B", 30000, 1); ins.run("t3", "Kotak C", 0, 0);
   db.close?.();
   const PORT = 4900 + Math.floor(Math.random() * 90), B = `http://127.0.0.1:${PORT}`;
-  const srv = spawn(process.execPath, [path.join(__dirname, "..", "server.js")], { env: { ...process.env, PORT: String(PORT), POPSNAP_DATA: DATA }, stdio: ["ignore", "pipe", "pipe"] });
+  const srv = spawn(process.execPath, [path.join(__dirname, "..", "server.js")], { env: { ...process.env, PORT: String(PORT), PAPYRUS_DATA: DATA }, stdio: ["ignore", "pipe", "pipe"] });
   let log = ""; srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d));
   for (let i = 0; i < 60; i++) { try { await fetch(B + "/api/health"); break; } catch { await new Promise((r) => setTimeout(r, 250)); } }
   const done = (code) => { srv.kill(); process.exit(code); };
@@ -41,7 +41,7 @@ const DATA = fs.mkdtempSync(path.join(os.tmpdir(), "booth-")); process.env.POPSN
     const sid = `TEST-${run.id}-1a2b3c4d`;
     const f = await post("/api/session/finish", { sessionId: sid, finalImage: PNG, finalJpeg: PNG, paymentMethod: "free", socialConsent: 1 }, J);
     assert.strictEqual(f.status, 200, JSON.stringify(f.body)); assert.strictEqual(f.body.sessionId, sid);
-    const d2 = new (require("node:sqlite").DatabaseSync)(path.join(DATA, "db", "popsnap.db"));
+    const d2 = new (require("node:sqlite").DatabaseSync)(path.join(DATA, "db", "papyrus.db"));
     const q = (sql, ...a) => d2.prepare(sql).all(...a);
     assert.strictEqual(q("SELECT id FROM sessions WHERE id = ?", sid).length, 1, "sesi uji tersimpan di arsip lokal");
     assert.strictEqual(q("SELECT * FROM gallery_sync WHERE session_id = ?", sid).length, 0, "tidak diantre ke galeri (tidak dipilih)");
@@ -53,7 +53,7 @@ const DATA = fs.mkdtempSync(path.join(os.tmpdir(), "booth-")); process.env.POPSN
     d2.close();
 
     // nomor transaksi galeri untuk sesi uji
-    const tx = require("child_process").execFileSync(process.execPath, ["-e", `process.stdout.write(String(require("./gallerySync").txNoFor(${JSON.stringify(sid)})))`], { cwd: path.join(__dirname, ".."), env: { ...process.env, POPSNAP_DATA: DATA } }).toString().trim().split("\n").pop();
+    const tx = require("child_process").execFileSync(process.execPath, ["-e", `process.stdout.write(String(require("./gallerySync").txNoFor(${JSON.stringify(sid)})))`], { cwd: path.join(__dirname, ".."), env: { ...process.env, PAPYRUS_DATA: DATA } }).toString().trim().split("\n").pop();
     assert.strictEqual(tx, "UJICOBA-1A2B3C4D");
 
     // selesai

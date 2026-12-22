@@ -1,10 +1,10 @@
 // Uji PIN khusus menu Pembayaran: kunci dijaga SERVER (423 tanpa token), batas percobaan, ganti/hapus PIN, token per akun.
 //   node test/payment-pin.js
 const os = require("os"), fs = require("fs"), path = require("path"), assert = require("assert"), { spawn } = require("child_process");
-const DATA = fs.mkdtempSync(path.join(os.tmpdir(), "booth-")); process.env.POPSNAP_DATA = DATA;
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), "booth-")); process.env.PAPYRUS_DATA = DATA;
 (async () => {
   const PORT = 4900 + Math.floor(Math.random() * 90), B = `http://127.0.0.1:${PORT}`;
-  const srv = spawn(process.execPath, [path.join(__dirname, "..", "server.js")], { env: { ...process.env, PORT: String(PORT), POPSNAP_DATA: DATA }, stdio: ["ignore", "pipe", "pipe"] });
+  const srv = spawn(process.execPath, [path.join(__dirname, "..", "server.js")], { env: { ...process.env, PORT: String(PORT), PAPYRUS_DATA: DATA }, stdio: ["ignore", "pipe", "pipe"] });
   let log = ""; srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d));
   for (let i = 0; i < 60; i++) { try { await fetch(B + "/api/health"); break; } catch { await new Promise((r) => setTimeout(r, 250)); } }
   const done = (c) => { srv.kill(); process.exit(c); };
@@ -37,7 +37,7 @@ const DATA = fs.mkdtempSync(path.join(os.tmpdir(), "booth-")); process.env.POPSN
     assert.strictEqual((await call("POST", "/api/payment-pin/verify", { pin: "pinku-123" })).status, 429, "setelah 5x salah: ditahan walau PIN benar");
     // (reset percobaan: mulai server baru dengan data sama)
     srv.kill(); await new Promise((r) => setTimeout(r, 500));
-    const srv2 = spawn(process.execPath, [path.join(__dirname, "..", "server.js")], { env: { ...process.env, PORT: String(PORT), POPSNAP_DATA: DATA }, stdio: ["ignore", "pipe", "pipe"] });
+    const srv2 = spawn(process.execPath, [path.join(__dirname, "..", "server.js")], { env: { ...process.env, PORT: String(PORT), PAPYRUS_DATA: DATA }, stdio: ["ignore", "pipe", "pipe"] });
     for (let i = 0; i < 60; i++) { try { await fetch(B + "/api/health"); break; } catch { await new Promise((r) => setTimeout(r, 250)); } }
     const done2 = (c) => { srv2.kill(); process.exit(c); };
     try {

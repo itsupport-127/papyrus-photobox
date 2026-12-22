@@ -1,10 +1,10 @@
-// Merek di dalam aplikasi: logo + nama. Bawaan: logo POPSNAP. Diatur di Admin > Tampilan > Logo & nama aplikasi.
+// Merek di dalam aplikasi: logo + nama. Bawaan: logo PAPYRUS. Diatur di Admin > Tampilan > Logo & nama aplikasi.
 // Disimpan ringkas di localStorage supaya logo langsung benar saat aplikasi dibuka (tanpa berkedip logo bawaan dulu).
 import { useSyncExternalStore } from "react";
-import defaultLogo from "../assets/logo-popsnap.png";
+import defaultLogo from "../assets/logo-papyrus.png";
 
-const KEY = "popsnap.brand";
-const DEFAULT_NAME = "POPSNAP";
+const KEY = "papyrus.brand";
+const DEFAULT_NAME = "PAPYRUS";
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4000";
 const clean = (b) => ({ logo: typeof b?.logo === "string" ? b.logo : "", name: (typeof b?.name === "string" ? b.name.trim() : "") || DEFAULT_NAME });
 

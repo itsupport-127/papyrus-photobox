@@ -83,7 +83,7 @@ export async function downloadVoucherCsv() {
   if (handleAuthError(res.status)) return;
   if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `Gagal mengekspor (${res.status})`);
   const url = URL.createObjectURL(await res.blob());
-  const a = document.createElement("a"); a.href = url; a.download = `popsnap-voucher-${new Date().toISOString().slice(0, 10)}.csv`; document.body.appendChild(a); a.click(); a.remove();
+  const a = document.createElement("a"); a.href = url; a.download = `papyrus-voucher-${new Date().toISOString().slice(0, 10)}.csv`; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 /** dryRun true = hanya cek isi CSV (tidak menyimpan); false = simpan. */

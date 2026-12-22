@@ -1,9 +1,9 @@
 @echo off
-title POPSNAP - Stop
+title PAPYRUS - Stop
 color 0C
 
 echo ===================================
-echo   Menghentikan semua proses POPSNAP
+echo   Menghentikan semua proses PAPYRUS
 echo ===================================
 echo.
 

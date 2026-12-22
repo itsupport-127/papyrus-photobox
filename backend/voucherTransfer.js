@@ -44,7 +44,7 @@ function mount(app, { requirePerm, db, logActivity }) {
     const lines = [COLS.join(";")]; // titik koma: dibuka rapi di Excel berbahasa Indonesia (pemisah daftar ";"); impor mengenali koma & titik koma
     for (const r of rows) lines.push(COLS.map((c) => cell(c === "status" ? status(r) : r[c])).join(";"));
     logActivity(req.user, "voucher.export", `${rows.length} voucher`, null, req);
-    res.set({ "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="popsnap-voucher-${new Date().toISOString().slice(0, 10)}.csv"` });
+    res.set({ "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="papyrus-voucher-${new Date().toISOString().slice(0, 10)}.csv"` });
     res.send("\uFEFF" + lines.join("\r\n") + "\r\n");
   });
 

@@ -3,8 +3,8 @@
 // ==========================================================
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4000";
-const TOKEN_KEY = "popsnap_auth_token";
-const USER_KEY = "popsnap_auth_user";
+const TOKEN_KEY = "papyrus_auth_token";
+const USER_KEY = "papyrus_auth_user";
 
 export async function getAuthStatus() {
   const res = await fetch(`${API_BASE}/api/auth/status`);
@@ -60,7 +60,7 @@ export function authHeader() {
 }
 
 // Kunci sementara menu Pembayaran (PIN Pembayaran). Disimpan di sessionStorage (per tab) dan dikirim ke server di setiap permintaan Admin.
-const PAY_UNLOCK_KEY = "popsnap.payUnlock";
+const PAY_UNLOCK_KEY = "papyrus.payUnlock";
 export function getPayUnlock() { try { return sessionStorage.getItem(PAY_UNLOCK_KEY) || ""; } catch { return ""; } }
 export function setPayUnlock(token) { try { token ? sessionStorage.setItem(PAY_UNLOCK_KEY, token) : sessionStorage.removeItem(PAY_UNLOCK_KEY); } catch { /* abaikan */ } }
 

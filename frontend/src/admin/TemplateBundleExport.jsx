@@ -21,7 +21,7 @@ export default function TemplateBundleExport({ templates, toDoc, onClose, onToas
     const chosen = templates.filter((t) => sel.has(t.id));
     if (!chosen.length) return;
     let target; // dialog "Simpan sebagai" harus dibuka tepat saat klik
-    try { target = await chooseSaveTarget(`popsnap-template-paket-${new Date().toISOString().slice(0, 10)}.zip`, { description: "Paket template POPSNAP (ZIP)", mime: "application/zip", ext: ".zip", idKey: "popsnap-templates" }); }
+    try { target = await chooseSaveTarget(`papyrus-template-paket-${new Date().toISOString().slice(0, 10)}.zip`, { description: "Paket template PAPYRUS (ZIP)", mime: "application/zip", ext: ".zip", idKey: "papyrus-templates" }); }
     catch (e) { setMsg(e.message || "Tidak bisa membuka dialog simpan."); return; }
     if (!target) return;
     setBusy(true); setProblems([]); setRest([]);
@@ -43,7 +43,7 @@ export default function TemplateBundleExport({ templates, toDoc, onClose, onToas
         if (cur.length && (size + e.data.length > PART_LIMIT || cur.length >= PART_COUNT)) { parts.push([]); size = 0; }
         parts[parts.length - 1].push(e); size += e.data.length;
       }
-      const blobs = parts.filter((p) => p.length).map((p) => writeZip([{ name: "_paket.json", data: new TextEncoder().encode(JSON.stringify({ format: "popsnap-template-bundle", version: 1, exportedAt: new Date().toISOString(), count: p.length })) }, ...p]));
+      const blobs = parts.filter((p) => p.length).map((p) => writeZip([{ name: "_paket.json", data: new TextEncoder().encode(JSON.stringify({ format: "papyrus-template-bundle", version: 1, exportedAt: new Date().toISOString(), count: p.length })) }, ...p]));
       if (!blobs.length) throw new Error("Tidak ada template yang bisa dimasukkan ke paket.");
       setMsg("Menyimpan file…");
       const saved = await target.write(blobs[0]);
@@ -56,7 +56,7 @@ export default function TemplateBundleExport({ templates, toDoc, onClose, onToas
 
   async function saveRest(r) {
     try {
-      const tg = await chooseSaveTarget(`popsnap-template-paket-${new Date().toISOString().slice(0, 10)}-bagian-${r.n}.zip`, { description: "Paket template POPSNAP (ZIP)", mime: "application/zip", ext: ".zip", idKey: "popsnap-templates" });
+      const tg = await chooseSaveTarget(`papyrus-template-paket-${new Date().toISOString().slice(0, 10)}-bagian-${r.n}.zip`, { description: "Paket template PAPYRUS (ZIP)", mime: "application/zip", ext: ".zip", idKey: "papyrus-templates" });
       if (!tg) return;
       const s = await tg.write(r.blob);
       setRest((o) => o.filter((x) => x.n !== r.n));

@@ -3,7 +3,7 @@
 //
 // Kenapa lewat backend: browser (Chrome/Edge/Firefox) TIDAK bisa membuka DSLR — di Windows DSLR muncul di
 // "Portable Devices" (PTP), bukan webcam. digiCamControl yang bicara ke kamera lewat USB, lalu menyediakan
-// web server lokal (default http://localhost:5513). Backend POPSNAP meneruskan live view & jepretan ke layar booth,
+// web server lokal (default http://localhost:5513). Backend PAPYRUS meneruskan live view & jepretan ke layar booth,
 // jadi jalan sama persis di Chrome maupun aplikasi .exe.
 //
 //   GET  /api/camera/dslr/status        -> { online, cameras:[nama], raw, error? }
@@ -301,7 +301,7 @@ function mount(app, { settingsStore, remoteTools, sessionActive, frontIdle }) {
     let b = null;
     try { if (c.driver !== "digicam") { b = sdkBridge.get(c.driver, c.model); await b.ensure(c.model, c.zModel); } }
     catch (err) { gone(); return res.status(503).json({ error: err.message }); }
-    res.writeHead(200, { "Content-Type": "multipart/x-mixed-replace; boundary=popsnapframe", "Cache-Control": "no-store", Connection: "keep-alive" });
+    res.writeHead(200, { "Content-Type": "multipart/x-mixed-replace; boundary=papyrusframe", "Cache-Control": "no-store", Connection: "keep-alive" });
     try { res.socket?.setNoDelay(true); } catch { /* abaikan */ }
     const startedAt = Date.now();
     guard.retry(); // layar baru: boleh mencoba lagi hanya kalau sudah menyerah cukup lama (cegah loop lewat layar yang buka-ulang aliran)
@@ -321,7 +321,7 @@ function mount(app, { settingsStore, remoteTools, sessionActive, frontIdle }) {
       if (res.writableNeedDrain) return;                    // klien lambat: lewati frame ini
       lastSent = now; lastPutAt = now;
       fpsN++; if (now - fpsT >= 1000) { fps = Math.round((fpsN * 1000) / (now - fpsT) * 10) / 10; fpsN = 0; fpsT = now; }
-      res.write(Buffer.concat([Buffer.from(`--popsnapframe\r\nContent-Type: image/jpeg\r\nContent-Length: ${buf.length}\r\n\r\n`), buf, TAIL]));
+      res.write(Buffer.concat([Buffer.from(`--papyrusframe\r\nContent-Type: image/jpeg\r\nContent-Length: ${buf.length}\r\n\r\n`), buf, TAIL]));
     };
     let lastStart = 0, lastProfile = 0, viewBump = 0; // viewBump: kapan terakhir kali booth sendiri sibuk mengatur kamera / menyalakan live view (bukan kamera macet)
     while (alive) {
@@ -503,7 +503,7 @@ function mount(app, { settingsStore, remoteTools, sessionActive, frontIdle }) {
     const c = cfg();
     if (c.driver === "digicam") return { err: "Setelan kamera hanya untuk mode Canon / Nikon langsung (bukan digiCamControl)." };
     const b = sdkBridge.get(c.driver, c.model);
-    if (!b.native) return { err: "Setelan kamera butuh program perantara popsnap_canon_bridge.exe / popsnap_nikon_bridge.exe terbaru (belum ada di backend\\sdk)." };
+    if (!b.native) return { err: "Setelan kamera butuh program perantara papyrus_canon_bridge.exe / papyrus_nikon_bridge.exe terbaru (belum ada di backend\\sdk)." };
     return { b, c };
   };
   app.get("/api/camera/exposure", requirePerm("settings.manage"), async (req, res) => {

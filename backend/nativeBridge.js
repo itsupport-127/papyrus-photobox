@@ -1,5 +1,5 @@
 // ==========================================================
-// nativeBridge — penghubung ke popsnap_canon_bridge.exe (program perantara buatan POPSNAP sendiri, 32-bit).
+// nativeBridge — penghubung ke papyrus_canon_bridge.exe (program perantara buatan PAPYRUS sendiri, 32-bit).
 // Frame live view & foto datang LANGSUNG lewat pipa (tanpa file di disk) sebagai paket biner:
 //   [1 byte jenis][4 byte panjang little-endian][isi]   jenis: T = teks, F = frame live view (JPEG), P = foto (JPEG)
 // Antarmukanya sama dengan SdkBridge (ensure/status/liveFrame/readFrameIfNew/capture/send/stop), jadi bisa saling menggantikan.
@@ -10,10 +10,10 @@ const path = require("path");
 const config = require("./config");
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const EXE_BY_BRAND = { canon: "popsnap_canon_bridge.exe", nikon: "popsnap_nikon_bridge.exe" };
+const EXE_BY_BRAND = { canon: "papyrus_canon_bridge.exe", nikon: "papyrus_nikon_bridge.exe" };
 const EXE = EXE_BY_BRAND.canon; // (kompatibel dengan pemakai lama)
 
-// Sama seperti SdkBridge: salin bundel (backend/sdk/<brand>) ke %AppData%\POPSNAP\sdk bila perlu (folder instalasi tak bisa ditulisi).
+// Sama seperti SdkBridge: salin bundel (backend/sdk/<brand>) ke %AppData%\PAPYRUS\sdk bila perlu (folder instalasi tak bisa ditulisi).
 // Canon: exe + DLL satu folder (sdk/canon). Nikon: exe di sdk/nikon, file md3/DLL per model di sdk/nikon/<MODEL> (diberikan sebagai argumen).
 // Hasil: { dir: folder exe, arg: folder model (Nikon) }  atau null bila belum ada.
 function findDir(brand, model) {
@@ -174,8 +174,8 @@ class NativeBridge {
     else if (/^CAMINFO\|/.test(line)) { try { this.camInfoData = JSON.parse(line.slice(8)); } catch { this.camInfoData = { error: "Balasan kamera tidak terbaca" }; } for (const w of this.camWaiters.splice(0)) w(this.camInfoData); }
     else if (/^CAMSET_OK\|/.test(line)) { this.camSetResult = { ok: true, prop: line.slice(10) }; for (const w of this.setWaiters.splice(0)) w(this.camSetResult); }
     else if (/^CAMSET_FAILED\|/.test(line)) { const [, prop, ...why] = line.split("|"); this.camSetResult = { ok: false, prop, error: why.join("|") || "Ditolak kamera" }; for (const w of this.setWaiters.splice(0)) w(this.camSetResult); }
-    else if (/^ERROR\|Perintah tidak dikenal: CAM_/.test(line)) { this.camOld = true; for (const w of this.camWaiters.splice(0)) w({ error: "Program perantara kamera masih versi lama. Build ulang popsnap_" + this.brand + "_bridge.exe dan salin ke backend\\sdk." }); }
-    else if (/^ERROR\|Perintah tidak dikenal: LV_BOOST/.test(line)) this.log("(exe Canon lama: belum mendukung Canon Auto Exposure, build ulang popsnap_canon_bridge.exe)");
+    else if (/^ERROR\|Perintah tidak dikenal: CAM_/.test(line)) { this.camOld = true; for (const w of this.camWaiters.splice(0)) w({ error: "Program perantara kamera masih versi lama. Build ulang papyrus_" + this.brand + "_bridge.exe dan salin ke backend\\sdk." }); }
+    else if (/^ERROR\|Perintah tidak dikenal: LV_BOOST/.test(line)) this.log("(exe Canon lama: belum mendukung Canon Auto Exposure, build ulang papyrus_canon_bridge.exe)");
     else if (/^ERROR\|/.test(line)) this.error = line.slice(6);
   }
 

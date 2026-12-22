@@ -1,9 +1,9 @@
-import { START_BUTTON_SVG } from "../assets/startButtonArt";
+import startBtnUrl from "../assets/welcome/start-button.png";
 import React, { useEffect, useState } from "react";
 import { useKiosk } from "../hooks/useKiosk";
 import LiveView from "../components/LiveView";
 import useCamera from "../hooks/useCamera";
-import WelcomeDecor from "../components/WelcomeDecor";
+import WelcomeDecor, { WELCOME_BG } from "../components/WelcomeDecor";
 import BrandLogo from "../components/BrandLogo";
 import useShape from "../hooks/useShape";
 import StartPrint from "../components/StartPrint";
@@ -36,7 +36,7 @@ export default function WelcomeScreen({ dispatch, settings, camera, singleTempla
   const d = settings?.display;
   const ss = d?.startScreen;
   const modes = settings?.general?.modes;
-  const title = settings?.event?.name || "POPSNAP";
+  const title = settings?.event?.name || "PAPYRUS";
   const subtitle = settings?.event?.subtitle ?? "";
   const storage = useStorage();
   const pr = settings?.printing;
@@ -80,14 +80,14 @@ export default function WelcomeScreen({ dispatch, settings, camera, singleTempla
   }[camera.status];
 
   const extraModes = enabled.filter((m) => m.id !== "photo");
-  const showTitle = title && title.trim().toUpperCase() !== "POPSNAP"; // logo sudah memuat nama merek
+  const showTitle = title && title.trim().toUpperCase() !== "PAPYRUS"; // logo sudah memuat nama merek
 
   const shape = useShape(); // portrait: kanvas 1080x1800, square: 1200x1200, landscape: 1728x1117
   const P = (l, p, q = l) => (shape === "portrait" ? p : shape === "square" ? q : l);
   const U = (n) => `calc(var(--u) * ${n})`; // 1 = 1px pada kanvas desain (landscape 1728x1117 / portrait 1080x1800)
 
   return (
-    <div className="kiosk-screen strip-screen h-full w-full overflow-hidden" data-shape={shape} style={customBg ? { background: customBg } : undefined}>
+    <div className="kiosk-screen strip-screen h-full w-full overflow-hidden" data-shape={shape} style={{ background: customBg || WELCOME_BG }}>
       {!customBg && <WelcomeDecor />}
       {liveBg && <StartLiveView />}
 
@@ -112,18 +112,18 @@ export default function WelcomeScreen({ dispatch, settings, camera, singleTempla
       {printOpen && <StartPrint onClose={() => setPrintOpen(false)} />}
 
       <div className="strip-stage">
-        <BrandLogo alt={title} draggable={false} className="select-none" style={{ left: U(P(463, 110, 200)), top: U(P(394, 600, 330)), width: U(P(802, 860, 800)), height: "auto" }} />
-        {showTitle && <p className="eyebrow !text-base text-center" style={{ left: 0, width: "100%", top: U(P(655, 900, 600)) }}>{title}</p>}
-        {subtitle && <p className="text-center font-semibold italic text-white/90 drop-shadow" style={{ left: 0, width: "100%", top: U(showTitle ? P(690, 945, 640) : P(665, 920, 610)), fontSize: U(P(30, 44, 38)) }}>{subtitle}</p>}
+        <BrandLogo alt={title} draggable={false} className="select-none" style={{ left: U(P(544, 110, 200)), top: U(P(369, 600, 330)), width: U(P(644, 860, 800)), height: "auto" }} />
+        {showTitle && <p className="eyebrow !text-base text-center" style={{ left: 0, width: "100%", top: U(P(590, 900, 600)), color: "#7A2E2A" }}>{title}</p>}
+        {subtitle && <p className="text-center font-semibold italic" style={{ left: 0, width: "100%", top: U(showTitle ? P(618, 945, 640) : P(596, 920, 610)), color: "#7A2E2A", fontSize: U(P(26, 44, 38)) }}>{subtitle}</p>}
 
         {/* Tombol START: seni asli dari desain (bintik, bayangan, huruf) — tombolnya tetap <button> sungguhan */}
         <button onClick={() => start("photo")} disabled={!ready} aria-label={tr("Mulai", { id: "Mulai", en: "Start" })} className="start-art disabled:opacity-50 disabled:pointer-events-none"
-          style={{ left: U(P(682, 280, 340)), top: U(P(805, 1060, 730)), width: U(P(364, 520, 520)), height: U(P(97, 138, 138)) }}>
-          <span dangerouslySetInnerHTML={{ __html: START_BUTTON_SVG }} style={{ position: "absolute", left: U(P(-6, -8, -8)), top: U(P(-4, -6, -6)), width: U(P(378, 540, 540)), height: U(P(111, 158, 158)), pointerEvents: "none", display: "block", willChange: "transform" }} />
+          style={{ left: U(P(642, 280, 340)), top: U(P(657, 1060, 730)), width: U(P(444, 520, 520)), height: U(P(156, 183, 183)) }}>
+          <img src={startBtnUrl} alt="" draggable={false} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none", display: "block", willChange: "transform" }} />
         </button>
 
         {diskFull && (
-          <p className="text-center font-bold italic text-white drop-shadow" style={{ left: U(60), width: U(P(1728, 1080, 1200) - 120), top: U(P(extraModes.length ? 1020 : 925, extraModes.length ? 1400 : 1320, 895)), fontSize: U(P(30, 40, 36)), margin: 0 }}>{tr("Booth sedang tidak dapat digunakan. Silakan hubungi CS.", { id: "Booth sedang tidak dapat digunakan. Silakan hubungi CS.", en: "This booth is temporarily unavailable. Please contact our staff." })}</p>
+          <p className="text-center font-bold italic"  style={{ left: U(60), width: U(P(1728, 1080, 1200) - 120), top: U(P(extraModes.length ? 1020 : 925, extraModes.length ? 1400 : 1320, 895)), color: "#8C1D1A", fontSize: U(P(30, 40, 36)), margin: 0 }}>{tr("Booth sedang tidak dapat digunakan. Silakan hubungi CS.", { id: "Booth sedang tidak dapat digunakan. Silakan hubungi CS.", en: "This booth is temporarily unavailable. Please contact our staff." })}</p>
         )}
 
         {extraModes.length > 0 && (

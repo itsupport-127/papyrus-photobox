@@ -1,7 +1,7 @@
 // Uji Event: tanda event otomatis di sesi/transaksi/voucher, batas cetak per event sejak mulai, hentikan voucher (kecuali dari kasir/POS).
 //   node test/events.js
 const os = require("os"), fs = require("fs"), path = require("path"), assert = require("assert");
-process.env.POPSNAP_DATA = fs.mkdtempSync(path.join(os.tmpdir(), "booth-ev-"));
+process.env.PAPYRUS_DATA = fs.mkdtempSync(path.join(os.tmpdir(), "booth-ev-"));
 const db = require("../db"), ev = require("../events"), cloud = require("../cloudSync");
 const one = (sql, ...a) => db.prepare(sql).get(...a);
 

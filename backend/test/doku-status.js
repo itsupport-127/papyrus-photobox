@@ -1,6 +1,6 @@
 // Uji: pembacaan status DOKU qr-mpm-query (00 lunas; 05/06 batal; paidTime terisi = lunas; lainnya pending).  node test/doku-status.js
 const os = require("os"), fs = require("fs"), path = require("path"), assert = require("assert"), http = require("http"), crypto = require("crypto");
-process.env.POPSNAP_DATA = fs.mkdtempSync(path.join(os.tmpdir(), "booth-"));
+process.env.PAPYRUS_DATA = fs.mkdtempSync(path.join(os.tmpdir(), "booth-"));
 const { privateKey } = crypto.generateKeyPairSync("rsa", { modulusLength: 2048, privateKeyEncoding: { type: "pkcs8", format: "pem" }, publicKeyEncoding: { type: "spki", format: "pem" } });
 let reply = {};
 const srv = http.createServer((req, res) => {

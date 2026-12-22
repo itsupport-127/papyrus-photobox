@@ -63,7 +63,7 @@ native/**/.vs/
 *.zip
 *.7z
 *.blockmap
-popsnap-update*.zip
+papyrus-update*.zip
 
 # ===== Log & cache =====
 *.log

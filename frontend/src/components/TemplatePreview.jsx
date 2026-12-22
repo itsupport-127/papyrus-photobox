@@ -126,7 +126,7 @@ export function LayerContent({ layer, canvasWidth, canvasHeight, photoUrl, filte
         </>
       );
     }
-    const sc = slotColor(layer.photoOrder); // warna per nomor foto (palet PopSnap)
+    const sc = slotColor(layer.photoOrder); // warna per nomor foto (palet Papyrus)
     return (
       <>
         <div style={{

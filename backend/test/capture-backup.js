@@ -1,11 +1,11 @@
 // Uji salinan pengaman foto: tiap jepretan langsung ada di folder sesi (tangkapan/), tetap ada walau render/finish tidak pernah terjadi,
 // dan dirapikan setelah foto mentah lengkap tersimpan.   node test/capture-backup.js
 const os = require("os"), fs = require("fs"), path = require("path"), assert = require("assert"), { spawn } = require("child_process");
-const DATA = fs.mkdtempSync(path.join(os.tmpdir(), "booth-cap-")); process.env.POPSNAP_DATA = DATA;
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), "booth-cap-")); process.env.PAPYRUS_DATA = DATA;
 const PX = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=";
 (async () => {
   const PORT = 4900 + Math.floor(Math.random() * 90), B = `http://127.0.0.1:${PORT}`;
-  const srv = spawn(process.execPath, [path.join(__dirname, "..", "server.js")], { env: { ...process.env, PORT: String(PORT), POPSNAP_DATA: DATA, OUTPUT_DIR: path.join(DATA, "out"), POPSNAP_LIBRARY: path.join(DATA, "lib") }, stdio: "ignore" });
+  const srv = spawn(process.execPath, [path.join(__dirname, "..", "server.js")], { env: { ...process.env, PORT: String(PORT), PAPYRUS_DATA: DATA, OUTPUT_DIR: path.join(DATA, "out"), PAPYRUS_LIBRARY: path.join(DATA, "lib") }, stdio: "ignore" });
   for (let i = 0; i < 60; i++) { try { await fetch(B + "/api/health"); break; } catch { await new Promise((r) => setTimeout(r, 250)); } }
   const done = (c) => { srv.kill(); process.exit(c); };
   const post = (p, b) => fetch(B + p, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).then(async (r) => ({ status: r.status, body: await r.json().catch(() => ({})) }));

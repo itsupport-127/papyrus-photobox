@@ -26,12 +26,12 @@ export const fmtReminderTimer = (sec) => `${String(Math.floor(sec / 60)).padStar
 
 /**
  * Tampilan layar pengingat (dipakai layar booth DAN pratinjau di Admin) — desain "Scan Here / pengingat".
- * Tanpa gambar latar unggahan admin: latar bertekstur + dekorasi + logo PopSnap bawaan.
+ * Tanpa gambar latar unggahan admin: latar bertekstur + dekorasi + logo Papyrus bawaan.
  * `timerText` = isi pil hitung mundur (opsional), `hint` = tulisan kecil di bawahnya (opsional).
  */
 export default function ReminderView({ reminder, items, vars, timerText, hint, className = "" }) {
   const custom = !!reminder.backgroundImage;
-  const brandLogo = useBrand().logo; // logo aplikasi (bawaan POPSNAP / unggahan admin), dipakai kalau layar pengingat tidak punya logo sendiri
+  const brandLogo = useBrand().logo; // logo aplikasi (bawaan PAPYRUS / unggahan admin), dipakai kalau layar pengingat tidak punya logo sendiri
   // Bentuk diukur dari WADAH (bukan layar) supaya pratinjau admin juga benar
   const ref = useRef(null);
   const [shape, setShape] = useState("landscape");

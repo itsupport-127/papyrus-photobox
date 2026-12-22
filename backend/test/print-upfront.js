@@ -1,7 +1,7 @@
 // Uji MODE PRINT DI DEPAN: QRIS menagih sesi + (jumlah cetak x harga cetak) sekali bayar; batas pilihan dihitung server; diskon hanya ke sesi.
 //   node test/print-upfront.js
 const os = require("os"), fs = require("fs"), path = require("path"), http = require("http"), assert = require("assert"), { spawn } = require("child_process");
-const DATA = fs.mkdtempSync(path.join(os.tmpdir(), "booth-")); process.env.POPSNAP_DATA = DATA;
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), "booth-")); process.env.PAPYRUS_DATA = DATA;
 
 (async () => {
   const posted = {}; // transaksi terakhir yang diterima kasir tiruan, per nomor
@@ -23,14 +23,14 @@ const DATA = fs.mkdtempSync(path.join(os.tmpdir(), "booth-")); process.env.POPSN
   db.prepare("INSERT INTO templates (id, name, category, background_url, canvas_width, canvas_height, price) VALUES ('t35', 'Tes 35rb', 'PhotoBox', '/x.png', 1200, 1800, 35000)").run();
   db.close?.();
   const PORT = 4700 + Math.floor(Math.random() * 200), B = `http://127.0.0.1:${PORT}`;
-  const srv = spawn(process.execPath, [path.join(__dirname, "..", "server.js")], { env: { ...process.env, PORT: String(PORT), POPSNAP_DATA: DATA }, stdio: ["ignore", "pipe", "pipe"] });
+  const srv = spawn(process.execPath, [path.join(__dirname, "..", "server.js")], { env: { ...process.env, PORT: String(PORT), PAPYRUS_DATA: DATA }, stdio: ["ignore", "pipe", "pipe"] });
   let log = ""; srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d));
   const j = async (u, body, method) => { const r = await fetch(B + u, { method: method || (body ? "POST" : "GET"), headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined }); return { status: r.status, body: await r.json().catch(() => ({})) }; };
   for (let i = 0; i < 60; i++) { try { await fetch(B + "/api/health"); break; } catch { await new Promise((r) => setTimeout(r, 250)); } }
   const done = (c) => { srv.kill(); kasir.close(); process.exit(c); };
   let TOKEN = "";
   const upd = async (patch) => { const r = await fetch(B + "/api/settings", { method: "PUT", headers: { "Content-Type": "application/json", Authorization: "Bearer " + TOKEN }, body: JSON.stringify(patch) }); assert.strictEqual(r.status, 200, "ubah pengaturan: " + r.status + " " + (await r.text()).slice(0, 200)); };
-  const txName = (orderId) => { const d = new (require("node:sqlite").DatabaseSync)(path.join(DATA, "db", "popsnap.db")); const r = d.prepare("SELECT template_name, amount, gross_amount, discount, print_copies, print_amount, mode, is_test FROM tx_log WHERE order_no = ?").get(orderId); d.close(); return r; };
+  const txName = (orderId) => { const d = new (require("node:sqlite").DatabaseSync)(path.join(DATA, "db", "papyrus.db")); const r = d.prepare("SELECT template_name, amount, gross_amount, discount, print_copies, print_amount, mode, is_test FROM tx_log WHERE order_no = ?").get(orderId); d.close(); return r; };
   try {
     TOKEN = (await (await fetch(B + "/api/auth/setup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: "admin1", password: "Rahasia123!", storeName: "T" }) })).json()).token;
     // 1) tanpa cetak: harga sesi saja
@@ -92,7 +92,7 @@ const DATA = fs.mkdtempSync(path.join(os.tmpdir(), "booth-")); process.env.POPSN
     const before = (await j("/api/print/room?sessionId=S-baru")).body.max;
     assert.strictEqual((await j("/api/print/unprinted", { sessionId: "S-baru", copies: 2, reason: "quota" })).status, 200);
     assert.strictEqual((await j("/api/print/unprinted", { sessionId: "S-baru", copies: 99, reason: "ngawur" })).status, 200);
-    { const d = new (require("node:sqlite").DatabaseSync)(path.join(DATA, "db", "popsnap.db")); const rows = d.prepare("SELECT target, detail FROM activity_log WHERE action = 'print.unprinted' ORDER BY id").all(); d.close();
+    { const d = new (require("node:sqlite").DatabaseSync)(path.join(DATA, "db", "papyrus.db")); const rows = d.prepare("SELECT target, detail FROM activity_log WHERE action = 'print.unprinted' ORDER BY id").all(); d.close();
       assert.strictEqual(rows.length, 2); assert(rows[0].detail.includes("batas cetak tercapai") && rows[0].detail.includes("2"), rows[0].detail); assert(rows[1].detail.includes("9") && rows[1].detail.includes("printer gagal"), "nilai ngawur dibatasi: " + rows[1].detail); }
     assert.strictEqual((await j("/api/print/room?sessionId=S-baru")).body.max, before, "catatan tidak mengubah jatah cetak");
     console.log("ok  print-upfront: total sesi+cetak sekali bayar, batas dari server, diskon hanya ke sesi, ditolak bila nonaktif, Add Print lama tetap");

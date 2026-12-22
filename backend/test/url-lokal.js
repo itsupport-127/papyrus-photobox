@@ -1,6 +1,6 @@
 // Gambar /uploads/ untuk PC booth sendiri memakai "localhost" (tahan WiFi mati); untuk perangkat lain tetap IP LAN.
 const os = require("os"), fs = require("fs"), path = require("path"), assert = require("assert"), { spawn } = require("child_process");
-const DATA = fs.mkdtempSync(path.join(os.tmpdir(), "booth-url-")); process.env.POPSNAP_DATA = DATA; process.env.OUTPUT_DIR = path.join(DATA, "output");
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), "booth-url-")); process.env.PAPYRUS_DATA = DATA; process.env.OUTPUT_DIR = path.join(DATA, "output");
 (async () => {
   const PORT = 5600 + Math.floor(Math.random() * 100), B = `http://127.0.0.1:${PORT}`;
   const srv = spawn(process.execPath, [path.join(__dirname, "..", "server.js")], { env: { ...process.env, PORT: String(PORT), PUBLIC_HOST: "192.168.77.5" }, stdio: "ignore" });

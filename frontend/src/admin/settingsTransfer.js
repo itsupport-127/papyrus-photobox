@@ -1,6 +1,6 @@
 // Salin pengaturan antar PC booth. Yang TIDAK ikut (khusus PC / rahasia): pembayaran (kunci QRIS, kasir, cloud), PIN & keamanan,
 // folder data / ekspor, perangkat kamera (webcam / DSLR) dan nama printer, serta daftar filter (punya halaman sendiri).
-const FORMAT = "popsnap-settings";
+const FORMAT = "papyrus-settings";
 const SECTIONS = ["event", "general", "printing", "camera", "display", "gif", "result", "animated", "boomerang", "video", "session"];
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -22,7 +22,7 @@ export function buildCameraExport(s) {
 
 /** Gabungkan hasil impor ke pengaturan saat ini (hanya kunci yang sudah ada; yang khusus-PC tetap milik PC ini). Mengembalikan { next, changed }. */
 export function applyImport(current, parsed) {
-  if (!parsed || parsed.format !== FORMAT || typeof parsed.settings !== "object") throw new Error("Berkas ini bukan ekspor pengaturan POPSNAP.");
+  if (!parsed || parsed.format !== FORMAT || typeof parsed.settings !== "object") throw new Error("Berkas ini bukan ekspor pengaturan PAPYRUS.");
   const next = clone(current);
   let changed = 0;
   const merge = (dst, src, parent = "") => {
