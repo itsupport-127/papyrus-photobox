@@ -7,6 +7,9 @@ const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4000";
 // Ikon untuk kategori yang belum punya ikon (buatan admin): bingkai foto sederhana, gaya garis putih seperti ikon lain
 const FALLBACK = '<g fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"><rect x="62" y="60" width="143" height="190" rx="14"/><circle cx="110" cy="112" r="15"/><path d="M62 215 L112 165 L150 198 L205 140"/></g>';
 
+// Warna ikon desain Papyrus: garis krem di atas kartu merah
+const recolor = (h) => h.replace(/#EA5669/gi, "#C12128").replace(/#fff(fff)?\b|\bwhite\b/gi, "#F2EADE");
+
 /**
  * Ikon kartu tipe template. Menutupi seluruh kartu (koordinat = ukuran kartu di desain),
  * jadi posisinya persis seperti di desain dan ikut membesar/mengecil bersama kartu.
@@ -22,7 +25,7 @@ export default function GroupIcon({ category }) {
         src={`${API_BASE}${icon.slice(7)}`}
         alt=""
         draggable={false}
-        style={iconWhite ? { filter: "brightness(0) invert(1)" } : undefined}
+        style={iconWhite ? { filter: "brightness(0) invert(1) sepia(.12)" } : undefined}
       />
     );
   }
@@ -33,7 +36,7 @@ export default function GroupIcon({ category }) {
       viewBox="0 0 267.371 365.432"
       fill="none"
       aria-hidden="true"
-      dangerouslySetInnerHTML={{ __html: preset ?? TYPE_ICONS[id] ?? FALLBACK }}
+      dangerouslySetInnerHTML={{ __html: recolor(preset ?? TYPE_ICONS[id] ?? FALLBACK) }}
     />
   );
 }

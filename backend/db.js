@@ -180,7 +180,7 @@ db.exec(`CREATE TABLE IF NOT EXISTS categories (
 )`);
 if (db.prepare("SELECT COUNT(*) c FROM categories").get().c === 0) {
   const seed = db.prepare("INSERT INTO categories (id, label, sort) VALUES (?, ?, ?)");
-  [["strip2", "2 Photo Strips"], ["print4r", "1 4R"], ["custom", "Custom"], ["personalize", "Personalize Template"]]
+  [["strip2", "Photostrip"], ["print4r", "4R"], ["custom", "Custom"], ["personalize", "Celebration Package"]]
     .forEach(([id, label], i) => seed.run(id, label, i));
 }
 // Ikon kartu: null = ikon bawaan | "preset:<nama>" = ikon dari galeri | "upload:/uploads/<file>" = gambar unggahan admin
@@ -188,7 +188,12 @@ if (db.prepare("SELECT COUNT(*) c FROM categories").get().c === 0) {
 // Kolom baru -> kategori bawaan "2 Photo Strips" diisi sekali dengan teks yang dulu tertulis permanen di aplikasi.
 const hadSubtitle = db.prepare("PRAGMA table_info(categories)").all().some((c) => c.name === "subtitle");
 ensureColumn("categories", "subtitle", "TEXT");
-if (!hadSubtitle) db.prepare("UPDATE categories SET subtitle = ? WHERE id = 'strip2' AND subtitle IS NULL").run("you will get 2× photo strips");
+if (!hadSubtitle) {
+  // Keterangan bawaan tiap kategori (tab merah di layar daftar template); admin bisa mengubahnya di Kelola Kategori
+  const sub = db.prepare("UPDATE categories SET subtitle = ? WHERE id = ? AND subtitle IS NULL");
+  sub.run("you will get 2x photo strips", "strip2"); sub.run("you will get 1x 4R", "print4r");
+  sub.run("you will get 1x Custom Template", "custom"); sub.run("you will get 1x Celebration Package Template", "personalize");
+}
 // Cara "Deteksi slot dari gambar" mengisi nomor foto untuk template di kategori ini: auto (tanya bila ada lubang kembar) | twin (kiri-kanan sama) | all (tiap lubang foto sendiri)
 ensureColumn("categories", "slot_fill", "TEXT");
 ensureColumn("categories", "icon", "TEXT");

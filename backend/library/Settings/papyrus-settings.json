@@ -1,7 +1,7 @@
 {
   "format": "papyrus-library-settings",
   "version": 1,
-  "savedAt": "2026-12-16T10:08:11.380Z",
+  "savedAt": "2026-12-23T05:16:21.707Z",
   "settings": {
     "event": {
       "name": "PAPYRUS",
@@ -88,17 +88,17 @@
       },
       "auto": false,
       "autoCopies": 1,
-      "showButton": true,
-      "upfront": false,
       "price": 0,
+      "startButton": false,
       "lookupMode": "limited",
       "lookupDays": 7,
-      "startButton": false,
       "payMethod": "qris",
+      "showButton": true,
+      "upfront": false,
       "both": false,
       "autorotate": true,
-      "paper": "auto",
       "fit": "fill",
+      "paper": "auto",
       "limit": {
         "enabled": false,
         "perEvent": 5000,
@@ -110,18 +110,13 @@
     },
     "camera": {
       "mode": "webcam",
-      "autoTrigger": true,
-      "resolution": 2,
-      "videoDeviceId": "",
-      "audioDeviceId": "",
-      "dslr": {
-        "host": "http://localhost:5513",
-        "camera": "",
-        "driver": "auto",
-        "model": "",
-        "zModel": ""
-      },
       "orientation": "auto",
+      "autoTrigger": true,
+      "photoLight": {
+        "auto": false,
+        "target": 120,
+        "maxPct": 40
+      },
       "liveSource": "camera",
       "exposureSchedule": {
         "enabled": false,
@@ -132,16 +127,21 @@
         "live": {},
         "photo": {}
       },
-      "photoLight": {
-        "auto": false,
-        "target": 120,
-        "maxPct": 40
+      "resolution": 2,
+      "videoDeviceId": "",
+      "audioDeviceId": "",
+      "dslr": {
+        "host": "http://localhost:5513",
+        "camera": "",
+        "driver": "auto",
+        "model": "",
+        "zModel": ""
       },
       "liveView": {
-        "clipRotation": 0,
         "enabled": true,
         "mirror": true,
         "rotation": 0,
+        "clipRotation": 0,
         "displayOnStart": false,
         "guide": true,
         "fitTemplate": false,
@@ -171,6 +171,7 @@
         {
           "id": "bw",
           "label": "Black & White",
+          "category": "",
           "enabled": true,
           "p": {
             "brightness": 100,
@@ -185,6 +186,7 @@
         {
           "id": "f1",
           "label": "Filter 1",
+          "category": "",
           "enabled": true,
           "p": {
             "brightness": 105,
@@ -199,6 +201,7 @@
         {
           "id": "f2",
           "label": "Filter 2",
+          "category": "",
           "enabled": true,
           "p": {
             "brightness": 100,
@@ -213,6 +216,7 @@
         {
           "id": "f3",
           "label": "Filter 3",
+          "category": "",
           "enabled": true,
           "p": {
             "brightness": 90,
@@ -227,6 +231,7 @@
         {
           "id": "f4",
           "label": "Filter 4",
+          "category": "",
           "enabled": true,
           "p": {
             "brightness": 110,
@@ -241,6 +246,7 @@
       ]
     },
     "display": {
+      "language": "legacy",
       "autoFullscreen": true,
       "startFullscreen": true,
       "colors": {
@@ -258,13 +264,14 @@
         "stretch": "cover",
         "templateChoice": "favorites",
         "singleTemplateId": "",
+        "templateShowAll": true,
         "unlockOpacity": 30,
         "triggerKeys": true
       },
       "capture": {
+        "manualTrigger": true,
         "manualScope": "all",
         "captureHint": "pulse",
-        "manualTrigger": true,
         "autoSequence": true,
         "countdownFirst": 5,
         "countdownOthers": 3,

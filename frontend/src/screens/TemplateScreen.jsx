@@ -3,7 +3,8 @@ import TemplateGallery from "../components/TemplateGallery";
 import { useTr } from "../i18n";
 import TemplatePreview from "../components/TemplatePreview";
 import useCategories from "../hooks/useCategories";
-import TemplateDecor from "../components/TemplateDecor";
+import PapyDecor, { PAPY_BG } from "../components/PapyDecor";
+import WelcomeDecor, { WELCOME_BG } from "../components/WelcomeDecor";
 import BrandLogo from "../components/BrandLogo";
 import StepBadge from "../components/StepBadge";
 import useShape from "../hooks/useShape";
@@ -37,8 +38,8 @@ export default function TemplateScreen({ session, dispatch, templatesByCategory 
     const withItems = categories.filter((c) => (templatesByCategory?.[c.id] ?? []).length > 0);
     const cats = withItems.length ? withItems : categories;
     return (
-      <div className="kiosk-screen h-full w-full flex flex-col items-center justify-center overflow-y-auto p-4" style={{ gap: "clamp(20px, 3.7vh, 48px)" }}>
-        <TemplateDecor />
+      <div className="kiosk-screen h-full w-full flex flex-col items-center justify-center overflow-y-auto p-4" style={{ gap: "clamp(20px, 3.7vh, 48px)", background: PAPY_BG }}>
+        <PapyDecor />
         <h2 className="sr-only">{tr("Pilih Kelompok Template", { id: "Pilih Kelompok Template", en: "Choose a template group" })}</h2>
         <div className="type-row" style={cats.length === 1 ? { gridTemplateColumns: "var(--cw)" } : undefined}>
           {cats.map((cat) => (
@@ -48,12 +49,12 @@ export default function TemplateScreen({ session, dispatch, templatesByCategory 
               className="type-card"
             >
               <GroupIcon category={cat} />
-              <span className="type-card__label">{cat.label}</span>
+              <span className="type-card__label" style={cat.label.length > 18 ? { fontSize: "calc(var(--cw) * 0.07)" } : cat.label.length > 13 ? { fontSize: "calc(var(--cw) * 0.085)" } : undefined}>{cat.label}</span>
             </button>
           ))}
         </div>
         {showAllOn && cats.some((c) => (templatesByCategory?.[c.id] ?? []).length > 2 || cats.length > 1) && (
-          <button type="button" onClick={() => setGalleryOpen(true)} className="strip-btn-lite">{tr("LIHAT SEMUA TEMPLATE", { id: "LIHAT SEMUA TEMPLATE", en: "VIEW ALL TEMPLATES" })}</button>
+          <button type="button" onClick={() => setGalleryOpen(true)} className="papy-btn papy-btn--lite">{tr("LIHAT SEMUA TEMPLATE", { id: "LIHAT SEMUA TEMPLATE", en: "VIEW ALL TEMPLATES" })}</button>
         )}
         {galleryOpen && (
           <TemplateGallery
@@ -86,13 +87,13 @@ function TemplateList({ session, dispatch, templates, category }) {
   const portrait = shape === "portrait";
   // Tata letak per bentuk layar (satuan desain: landscape 1728x1117, portrait 1080x1800, square 1200x1200)
   const L = shape === "square"
-    ? { logo: { left: 470, top: 60, width: 240 }, panel: { left: 50, top: 250, width: 1100, height: 760 }, tray: { left: 68, top: 268, width: 1064, height: 724, r: 85 },
-        pad: { l: 60, t: 120, gap: 50 }, cardH: 540, cardMaxW: 1e9, price: 26, tabs: { left: 50, width: 1100, top: 230 }, back: { left: 68, top: 1060 }, next: { left: 940, top: 1060 }, empty: 30 }
+    ? { logo: { left: 494, top: 40, width: 212 }, panel: { left: 60, top: 200, width: 1080, height: 800 }, tray: { left: 132, top: 280, width: 936, height: 644 },
+        pad: { l: 30, gap: 50 }, cardH: 520, cardMaxW: 1e9, price: 26, tabs: { center: 600, max: 1000, top: 172 }, back: { left: 68, top: 1060 }, next: { left: 884, top: 1060 }, empty: 30 }
     : portrait
-    ? { logo: { left: 410, top: 80, width: 260 }, panel: { left: 60, top: 330, width: 960, height: 1230 }, tray: { left: 78, top: 348, width: 924, height: 1194, r: 85 },
-        pad: { l: 66, t: 150, gap: 56 }, cardH: 760, cardMaxW: 640, price: 30, tabs: { left: 60, width: 960, top: 310 }, back: { left: 78, top: 1630 }, next: { left: 810, top: 1630 }, empty: 34 }
-    : { logo: { left: 129, top: 98, width: 212 }, panel: { left: 116, top: 294, width: 1496, height: 596 }, tray: { left: 134, top: 312, width: 1460, height: 560, r: 85 },
-        pad: { l: 93, t: 86, gap: 61 }, cardH: 407, cardMaxW: 1e9, price: 22, tabs: { left: 116, width: 1496, top: 274 }, back: { left: 134, top: 955 }, next: { left: 1402, top: 955 }, empty: 28 }; // keterangan diisi admin di Kelola Kategori; kosong = hanya pil judul
+    ? { logo: { left: 434, top: 70, width: 212 }, panel: { left: 50, top: 340, width: 980, height: 1180 }, tray: { left: 124, top: 420, width: 832, height: 1024 },
+        pad: { l: 30, gap: 56 }, cardH: 760, cardMaxW: 640, price: 30, tabs: { center: 540, max: 940, top: 310 }, back: { left: 78, top: 1620 }, next: { left: 754, top: 1620 }, empty: 34 }
+    : { logo: { left: 758, top: 101, width: 212 }, panel: { left: 107, top: 254, width: 1538, height: 628 }, tray: { left: 180, top: 326, width: 1392, height: 486 },
+        pad: { l: 29, gap: 61 }, cardH: 368, cardMaxW: 1e9, price: 22, tabs: { center: 864, max: 1400, top: 235 }, back: { left: 107, top: 918 }, next: { left: 1397, top: 918 }, empty: 28 }; // keterangan diisi admin di Kelola Kategori; kosong = hanya pil judul
 
   // Geser dengan mouse (layar sentuh sudah bisa swipe) + roda mouse jadi geser horizontal
   const onPointerDown = (e) => {
@@ -112,13 +113,13 @@ function TemplateList({ session, dispatch, templates, category }) {
   };
 
   return (
-    <div className="kiosk-screen strip-screen h-full w-full overflow-hidden" data-shape={shape}>
-      <TemplateDecor />
+    <div className="kiosk-screen strip-screen h-full w-full overflow-hidden" data-shape={shape} style={{ background: WELCOME_BG }}>
+      <WelcomeDecor />
       <div className="strip-stage">
         <BrandLogo draggable={false} className="strip-logo" style={{ left: U(L.logo.left), top: U(L.logo.top), width: U(L.logo.width) }} />
 
-        <div className="strip-panel" style={{ left: U(L.panel.left), top: U(L.panel.top), width: U(L.panel.width), height: U(L.panel.height) }} />
-        <div className="strip-tray" style={{ left: U(L.tray.left), top: U(L.tray.top), width: U(L.tray.width), height: U(L.tray.height), borderRadius: U(L.tray.r) }}>
+        <div className="papy-panel" style={{ left: U(L.panel.left), top: U(L.panel.top), width: U(L.panel.width), height: U(L.panel.height) }} />
+        <div className="papy-tray" style={{ left: U(L.tray.left), top: U(L.tray.top), width: U(L.tray.width), height: U(L.tray.height) }}>
           {templates.length === 0 ? (
             <p className="strip-empty" style={{ fontSize: U(L.empty) }}>{tr("Belum ada template di kelompok ini. Upload PNG template lewat admin panel.", { id: "Belum ada template di kelompok ini. Upload PNG template lewat admin panel.", en: "No templates in this group yet. Upload template PNGs from the admin panel." })}</p>
           ) : (
@@ -154,13 +155,15 @@ function TemplateList({ session, dispatch, templates, category }) {
           )}
         </div>
 
-        <div className="strip-tabs" style={{ left: U(L.tabs.left), width: U(L.tabs.width), top: U(L.tabs.top), height: U(57) }}>
-          <span className="strip-tab strip-tab--title" style={{ height: U(57), padding: `0 ${U(32)}`, fontSize: U(28) }}>{category?.label}</span>
-          {hint && <span className="strip-tab strip-tab--sub" style={{ height: U(45), marginLeft: U(-104), padding: `0 ${U(21)} 0 ${U(120)}`, fontSize: U(26) }}>{hint}</span>}
+        <div className="papy-tab" style={{ left: U(L.tabs.center), maxWidth: U(L.tabs.max), top: U(L.tabs.top), minHeight: U(61), borderRadius: U(16), fontSize: U(30) }}>
+          <span>
+            <span className="papy-tab__title">{category?.label}</span>
+            {hint && <><span className="papy-tab__bar"> | </span><span className="papy-tab__hint">{hint}</span></>}
+          </span>
         </div>
 
         {showAllOn && templates.length > 2 && (
-          <button onClick={() => setGalleryOpen(true)} className="strip-btn" style={{ left: U(L.panel.left + L.panel.width / 2 - 170), top: U(L.back.top), width: U(340), height: U(63), fontSize: U(26) }}>{tr("LIHAT SEMUA", { id: "LIHAT SEMUA", en: "VIEW ALL" })}</button>
+          <button onClick={() => setGalleryOpen(true)} className="papy-btn" style={{ left: U(L.panel.left + L.panel.width / 2 - 170), top: U(L.back.top), width: U(340), height: U(87), fontSize: U(28) }}>{tr("LIHAT SEMUA", { id: "LIHAT SEMUA", en: "VIEW ALL" })}</button>
         )}
         {galleryOpen && (
           <TemplateGallery
@@ -171,9 +174,9 @@ function TemplateList({ session, dispatch, templates, category }) {
             onPick={(tpl) => { setGalleryOpen(false); dispatch({ type: "SELECT_TEMPLATE", payload: { template: tpl } }); }}
           />
         )}
-        <button onClick={() => dispatch({ type: "BACK_TO_CATEGORY" })} className="strip-btn" style={{ left: U(L.back.left), top: U(L.back.top), width: U(192), height: U(63), fontSize: U(30) }}>{tr("BACK", { id: "KEMBALI", en: "BACK" })}</button>
+        <button onClick={() => dispatch({ type: "BACK_TO_CATEGORY" })} className="papy-btn" style={{ left: U(L.back.left), top: U(L.back.top), width: U(248), height: U(87), fontSize: U(34) }}>{tr("BACK", { id: "KEMBALI", en: "BACK" })}</button>
         {selectedTemplate && (
-          <button onClick={() => dispatch({ type: "TEMPLATE_DONE" })} className="strip-btn strip-btn--next" style={{ left: U(L.next.left), top: U(L.next.top), width: U(192), height: U(63), fontSize: U(30) }}>{tr("NEXT →", { id: "LANJUT →", en: "NEXT →" })}</button>
+          <button onClick={() => dispatch({ type: "TEMPLATE_DONE" })} className="papy-btn" style={{ left: U(L.next.left), top: U(L.next.top), width: U(248), height: U(87), fontSize: U(34) }}>{tr("NEXT →", { id: "LANJUT →", en: "NEXT →" })}</button>
         )}
       </div>
     </div>

@@ -15,7 +15,7 @@
       "id": "print4r",
       "label": "1 4R",
       "sort": 1,
-      "subtitle": null,
+      "subtitle": "you will get 1x 4R",
       "slot_fill": null,
       "icon": null,
       "icon_white": 1
@@ -24,16 +24,16 @@
       "id": "custom",
       "label": "Custom",
       "sort": 2,
-      "subtitle": null,
+      "subtitle": "you will get 1x Custom Template",
       "slot_fill": null,
       "icon": null,
       "icon_white": 1
     },
     {
       "id": "personalize",
-      "label": "Personalize Template",
+      "label": "Celebration Package",
       "sort": 3,
-      "subtitle": null,
+      "subtitle": "you will get 1x Celebration Package Template",
       "slot_fill": null,
       "icon": null,
       "icon_white": 1

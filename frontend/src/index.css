@@ -87,7 +87,7 @@ html, body, #root {
     --cw: min(15.45vw, 27vh);
     position: relative; z-index: 10;
     display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
-    gap: calc(var(--cw) * 0.187);
+    gap: calc(var(--cw) * 0.273);
   }
   @media (max-width: 899px), (max-aspect-ratio: 20/21) {
     .type-row { --cw: min(36vw, 26vh); display: grid; grid-template-columns: repeat(2, var(--cw)); gap: calc(var(--cw) * 0.18); }
@@ -96,25 +96,21 @@ html, body, #root {
   @media (min-aspect-ratio: 20/21) and (max-aspect-ratio: 23/20) { .type-row { --cw: min(30vw, 34vh); } }
   .type-card {
     position: relative; flex: none; width: var(--cw); aspect-ratio: 267.371 / 365.432; padding: 0;
-    background: var(--red); color: #fff; border: 1px solid #000;
-    border-radius: calc(var(--cw) * 0.2656);
-    box-shadow: var(--pop-shadow); transition: transform .15s ease;
+    background: #C12128; color: #F2EADE; border: 0; border-radius: calc(var(--cw) * 0.012);
+    box-shadow: 0 calc(var(--cw) * 0.03) calc(var(--cw) * 0.06) rgba(60, 10, 10, .35); transition: transform .15s ease;
   }
   .type-card:active { transform: scale(.97); }
-  .type-card::before, .pay-card::before { /* bintik pink halus seperti di desain */
-    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='267' height='365' viewBox='0 0 267 365'><filter id='n' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='0.4545 0.5263' numOctaves='3' seed='887' stitchTiles='stitch'/><feColorMatrix type='luminanceToAlpha'/><feComponentTransfer><feFuncA type='discrete' tableValues='1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0'/></feComponentTransfer><feComposite in2='SourceGraphic' operator='arithmetic' k1='0' k2='1' k3='0' k4='0' result='a'/><feFlood flood-color='rgb(255,180,180)' flood-opacity='0.53' result='f'/><feComposite in='f' in2='a' operator='in'/></filter><rect width='100%25' height='100%25' fill='black' filter='url(%23n)'/></svg>") center / cover no-repeat;
-  }
+  .type-card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(120% 90% at 30% 15%, rgba(255,255,255,.10), rgba(0,0,0,.10)); }
   .type-card__upload { /* ikon unggahan admin: di area ikon yang sama dengan ikon desain (14%-74% tinggi kartu) */
     position: absolute; left: 18%; top: 14%; width: 64%; height: 59.7%; object-fit: contain; pointer-events: none;
   }
   .type-card__icon { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   .type-card__label {
     position: absolute; left: 8.5%; width: 83.9%; bottom: 5.6%; box-sizing: border-box;
-    min-height: calc(var(--cw) * 0.1682); padding: calc(var(--cw) * 0.03) calc(var(--cw) * 0.04);
+    min-height: calc(var(--cw) * 0.17); padding: calc(var(--cw) * 0.03) calc(var(--cw) * 0.02);
     display: flex; align-items: center; justify-content: center; text-align: center;
-    background: rgba(0, 0, 0, 0.1); border: 1px solid #FFC3C3; border-radius: 9999px;
-    font-size: calc(var(--cw) * 0.0849); font-weight: 700; font-style: italic; line-height: 1.2;
+    border-top: 1px solid rgba(242, 234, 222, .75); border-bottom: 1px solid rgba(242, 234, 222, .75);
+    font-family: "Instrument Serif", Georgia, serif; font-size: calc(var(--cw) * 0.1); font-weight: 400; line-height: 1.1; letter-spacing: .01em;
   }
 
   /* Layar daftar template (desain "Photostrip"): semua ukuran dalam satuan --u = 1px kanvas desain 1728x1117 */
@@ -368,3 +364,30 @@ textarea:not([readonly]) {
 /* Tombol "Lihat semua template" di layar pilih kelompok */
 .strip-btn-lite { position: relative; z-index: 1; background: var(--red); color: rgb(var(--pop-on-pink)); border: 1px solid #000; border-radius: 9999px; font-weight: 800; font-style: italic; letter-spacing: .02em; padding: .7em 2em; font-size: clamp(14px, 2.4vh, 28px); box-shadow: 0 3px 2px rgba(0,0,0,.25); transition: transform .12s ease; }
 .strip-btn-lite:active { transform: scale(.96); }
+
+/* ---- Layar Pilih Template gaya Papyrus ---- */
+@font-face { font-family: "Instrument Serif"; font-style: normal; font-weight: 400; font-display: swap; src: url("./assets/fonts/instrument-serif-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Instrument Serif"; font-style: italic; font-weight: 400; font-display: swap; src: url("./assets/fonts/instrument-serif-latin-400-italic.woff2") format("woff2"); }
+.papy-panel {
+  --frame: url("./assets/papy/frame-land.png");
+  box-sizing: border-box;
+  background: var(--frame) center / 100% 100% no-repeat, linear-gradient(#F2EADE, #F2EADE) center / calc(100% - var(--u) * 80) calc(100% - var(--u) * 80) no-repeat;
+  filter: drop-shadow(0 calc(var(--u) * 4) calc(var(--u) * 6) rgba(60, 10, 10, .25));
+}
+.strip-screen[data-shape="portrait"] .papy-panel { --frame: url("./assets/papy/frame-port.png"); }
+.strip-screen[data-shape="square"] .papy-panel { --frame: url("./assets/papy/frame-sq.png"); }
+.papy-tray { overflow: hidden; background: transparent; }
+.papy-tab {
+  position: absolute; z-index: 3; transform: translateX(-50%); width: max-content; box-sizing: border-box; padding: calc(var(--u) * 12) calc(var(--u) * 30);
+  display: flex; align-items: center; justify-content: center; text-align: center; text-wrap: balance;
+  background: #C12128; color: #F2EADE; font-family: "Instrument Serif", Georgia, serif; line-height: 1.15;
+  box-shadow: 0 calc(var(--u) * 4) calc(var(--u) * 8) rgba(60, 10, 10, .3);
+}
+.papy-tab__hint { font-style: italic; }
+.papy-btn {
+  position: absolute; z-index: 3; border: 0; background: transparent url("./assets/papy/btn.png") center / 100% 100% no-repeat; color: #F2EADE;
+  font-family: "Instrument Serif", Georgia, serif; letter-spacing: .03em; line-height: 1; white-space: nowrap; cursor: pointer; transition: transform .12s ease;
+  filter: drop-shadow(0 calc(var(--u) * 3) calc(var(--u) * 4) rgba(60, 10, 10, .3));
+}
+.papy-btn:active { transform: scale(.96); }
+.papy-btn--lite { position: relative; width: clamp(300px, 26vw, 460px); aspect-ratio: 791 / 154; font-size: clamp(13px, 1.9vh, 24px); padding: 0 12%; display: flex; align-items: center; justify-content: center; }
