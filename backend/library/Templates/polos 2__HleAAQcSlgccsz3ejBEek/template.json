@@ -1,0 +1,24 @@
+{
+  "format": "papyrus-library-template",
+  "version": 1,
+  "savedAt": "2026-12-23T08:42:10.252Z",
+  "row": {
+    "id": "HleAAQcSlgccsz3ejBEek",
+    "name": "polos 2",
+    "category": "strip2",
+    "background_url": "",
+    "foreground_url": null,
+    "canvas_width": 1200,
+    "canvas_height": 1800,
+    "slots": "[]",
+    "price": 0,
+    "created_at": "2026-12-23 08:37:59",
+    "layers": "[{\"id\":\"9e48b8e0-32e3-4fdd-8399-4e7ce885d204\",\"xPct\":6.5,\"yPct\":4.111111111111112,\"widthPct\":37.166666666666664,\"heightPct\":26.944444444444443,\"rotation\":0,\"opacity\":1,\"visible\":true,\"locked\":false,\"name\":\"Photo 1\",\"strokeColor\":\"#000000\",\"strokeWidth\":0,\"shadow\":{\"enabled\":false,\"color\":\"#000000\",\"angle\":-45,\"distance\":10,\"spread\":20},\"type\":\"photo-slot\",\"photoOrder\":1,\"shapeKind\":\"rectangle\"},{\"id\":\"1ccad154-1ae2-420c-bc5f-7fb81889f0fe\",\"xPct\":56.49999999999999,\"yPct\":4.111111111111112,\"widthPct\":37,\"heightPct\":26.944444444444443,\"rotation\":0,\"opacity\":1,\"visible\":true,\"locked\":false,\"name\":\"Photo 1\",\"strokeColor\":\"#000000\",\"strokeWidth\":0,\"shadow\":{\"enabled\":false,\"color\":\"#000000\",\"angle\":-45,\"distance\":10,\"spread\":20},\"type\":\"photo-slot\",\"photoOrder\":1,\"shapeKind\":\"rectangle\"},{\"id\":\"fa625660-0424-45c9-b9c8-e3938a95cc7b\",\"xPct\":6.5,\"yPct\":31.77777777777778,\"widthPct\":37.166666666666664,\"heightPct\":26.944444444444443,\"rotation\":0,\"opacity\":1,\"visible\":true,\"locked\":false,\"name\":\"Photo 2\",\"strokeColor\":\"#000000\",\"strokeWidth\":0,\"shadow\":{\"enabled\":false,\"color\":\"#000000\",\"angle\":-45,\"distance\":10,\"spread\":20},\"type\":\"photo-slot\",\"photoOrder\":2,\"shapeKind\":\"rectangle\"},{\"id\":\"b80b469c-4f9f-4851-93c3-4d781c6f2cc8\",\"xPct\":56.49999999999999,\"yPct\":31.77777777777778,\"widthPct\":37,\"heightPct\":26.944444444444443,\"rotation\":0,\"opacity\":1,\"visible\":true,\"locked\":false,\"name\":\"Photo 2\",\"strokeColor\":\"#000000\",\"strokeWidth\":0,\"shadow\":{\"enabled\":false,\"color\":\"#000000\",\"angle\":-45,\"distance\":10,\"spread\":20},\"type\":\"photo-slot\",\"photoOrder\":2,\"shapeKind\":\"rectangle\"},{\"id\":\"c1d50a14-1c5c-4ba5-bccc-5e3ffd1b8555\",\"xPct\":6.5,\"yPct\":59.333333333333336,\"widthPct\":37.166666666666664,\"heightPct\":27.055555555555554,\"rotation\":0,\"opacity\":1,\"visible\":true,\"locked\":false,\"name\":\"Photo 3\",\"strokeColor\":\"#000000\",\"strokeWidth\":0,\"shadow\":{\"enabled\":false,\"color\":\"#000000\",\"angle\":-45,\"distance\":10,\"spread\":20},\"type\":\"photo-slot\",\"photoOrder\":3,\"shapeKind\":\"rectangle\"},{\"id\":\"4219a017-0a5b-4528-84da-0c0c1f23da3c\",\"xPct\":56.49999999999999,\"yPct\":59.333333333333336,\"widthPct\":37,\"heightPct\":27.055555555555554,\"rotation\":0,\"opacity\":1,\"visible\":true,\"locked\":false,\"name\":\"Photo 3\",\"strokeColor\":\"#000000\",\"strokeWidth\":0,\"shadow\":{\"enabled\":false,\"color\":\"#000000\",\"angle\":-45,\"distance\":10,\"spread\":20},\"type\":\"photo-slot\",\"photoOrder\":3,\"shapeKind\":\"rectangle\"},{\"id\":\"799f57ac-8f29-4b18-a9f0-c65aec8e9a48\",\"xPct\":0,\"yPct\":0,\"widthPct\":100,\"heightPct\":100,\"rotation\":0,\"opacity\":1,\"visible\":true,\"locked\":false,\"name\":\"Template polos christmas papyrus-20\",\"strokeColor\":\"#000000\",\"strokeWidth\":0,\"shadow\":{\"enabled\":false,\"color\":\"#000000\",\"angle\":-45,\"distance\":10,\"spread\":20},\"type\":\"image\",\"fileName\":\"Template polos christmas papyrus-21.png\",\"lockAspect\":false,\"imageUrl\":\"/uploads/f151b57c115001c60aee675fd40be5ff.png\"}]",
+    "background_color": "#FFFFFF",
+    "paper_size": "4x6",
+    "orientation": "portrait",
+    "dpi": 300,
+    "favorite": 1,
+    "animated": 0
+  }
+}

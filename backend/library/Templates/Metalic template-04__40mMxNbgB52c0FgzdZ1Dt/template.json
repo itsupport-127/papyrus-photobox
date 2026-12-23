@@ -1,0 +1,24 @@
+{
+  "format": "papyrus-library-template",
+  "version": 1,
+  "savedAt": "2026-12-23T08:42:10.282Z",
+  "row": {
+    "id": "40mMxNbgB52c0FgzdZ1Dt",
+    "name": "Metalic template-04",
+    "category": "print4r",
+    "background_url": "",
+    "foreground_url": null,
+    "canvas_width": 1200,
+    "canvas_height": 1800,
+    "slots": "[]",
+    "price": 0,
+    "created_at": "2026-12-23 08:38:05",
+    "layers": "[{\"visible\":true,\"locked\":false,\"id\":\"ba4c5bf2-1a57-435b-89b0-be2b5153ed0a\",\"xPct\":20.75,\"yPct\":16.88888888888889,\"widthPct\":59.08333333333333,\"heightPct\":43.72222222222222,\"rotation\":0,\"opacity\":1,\"name\":\"Photo 1\",\"strokeColor\":\"#000000\",\"strokeWidth\":0,\"shadow\":{\"enabled\":false,\"color\":\"#000000\",\"angle\":-45,\"distance\":10,\"spread\":20},\"type\":\"photo-slot\",\"photoOrder\":1,\"shapeKind\":\"rectangle\"},{\"visible\":true,\"locked\":false,\"id\":\"09d5b434-3afe-4a19-9017-b6d9330f4761\",\"xPct\":11.083333333333334,\"yPct\":61.88888888888889,\"widthPct\":25.25,\"heightPct\":20.166666666666664,\"rotation\":0,\"opacity\":1,\"name\":\"Photo 2\",\"strokeColor\":\"#000000\",\"strokeWidth\":0,\"shadow\":{\"enabled\":false,\"color\":\"#000000\",\"angle\":-45,\"distance\":10,\"spread\":20},\"type\":\"photo-slot\",\"photoOrder\":2,\"shapeKind\":\"rectangle\"},{\"visible\":true,\"locked\":false,\"id\":\"b4bf0959-59ad-4ac7-b2f8-41dcd40b7cce\",\"xPct\":37.583333333333336,\"yPct\":61.88888888888889,\"widthPct\":25.25,\"heightPct\":20.166666666666664,\"rotation\":0,\"opacity\":1,\"name\":\"Photo 3\",\"strokeColor\":\"#000000\",\"strokeWidth\":0,\"shadow\":{\"enabled\":false,\"color\":\"#000000\",\"angle\":-45,\"distance\":10,\"spread\":20},\"type\":\"photo-slot\",\"photoOrder\":3,\"shapeKind\":\"rectangle\"},{\"visible\":true,\"locked\":false,\"id\":\"55fcc71b-ee42-45e4-a8ec-ec5dd99ede5f\",\"xPct\":63.916666666666664,\"yPct\":61.88888888888889,\"widthPct\":25.25,\"heightPct\":20.166666666666664,\"rotation\":0,\"opacity\":1,\"name\":\"Photo 4\",\"strokeColor\":\"#000000\",\"strokeWidth\":0,\"shadow\":{\"enabled\":false,\"color\":\"#000000\",\"angle\":-45,\"distance\":10,\"spread\":20},\"type\":\"photo-slot\",\"photoOrder\":4,\"shapeKind\":\"rectangle\"},{\"visible\":true,\"locked\":false,\"id\":\"75225e64-76a5-40d0-b743-4008516241c0\",\"xPct\":0,\"yPct\":0,\"widthPct\":100,\"heightPct\":100,\"rotation\":0,\"opacity\":1,\"name\":\"Background\",\"strokeColor\":\"#000000\",\"strokeWidth\":0,\"shadow\":{\"enabled\":false,\"color\":\"#000000\",\"angle\":-45,\"distance\":10,\"spread\":20},\"type\":\"image\",\"fileName\":\"Background.png\",\"lockAspect\":false,\"imageUrl\":\"/uploads/af6ad46d93bdd0cfcad7b06ac6a14330.png\"}]",
+    "background_color": "#FFFFFF",
+    "paper_size": "4x6",
+    "orientation": "portrait",
+    "dpi": 300,
+    "favorite": 1,
+    "animated": 0
+  }
+}

@@ -296,12 +296,12 @@ html, body, #root {
   .step-badge {
     position: fixed; top: 16px; right: 76px; z-index: 50;
     width: 76px; height: 76px; border-radius: 50%;
-    background: var(--flash); color: var(--flash-ink);
+    background: #F2EADE; color: #C12128;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    box-shadow: var(--pop-shadow); border: 3px solid var(--ink);
+    box-shadow: 0 4px 10px rgba(60, 10, 10, .35); border: 3px solid #C12128;
   }
-  .step-badge__num { font-family: Fredoka, sans-serif; font-weight: 800; font-size: 1.4rem; line-height: 1; }
-  .step-badge__timer { font-family: "Space Mono", monospace; font-size: .75rem; margin-top: 2px; }
+  .step-badge__num { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; font-size: 1.9rem; line-height: 1; }
+  .step-badge__timer { font-family: "Space Mono", monospace; font-weight: 700; font-size: .75rem; margin-top: 2px; }
 
   /* Bingkai film (lubang film di kiri-kanan) untuk kamera */
   .film-holes { position: absolute; top: 0; bottom: 0; width: 16px; z-index: 2; pointer-events: none; opacity: .85;
@@ -391,3 +391,23 @@ textarea:not([readonly]) {
 }
 .papy-btn:active { transform: scale(.96); }
 .papy-btn--lite { position: relative; width: clamp(300px, 26vw, 460px); aspect-ratio: 791 / 154; font-size: clamp(13px, 1.9vh, 24px); padding: 0 12%; display: flex; align-items: center; justify-content: center; }
+
+/* ---- Layar Pilih Pembayaran gaya Papyrus ---- */
+.papy-stamp {
+  position: absolute; z-index: 3; margin: 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding: 0 5%;
+  background: url("./assets/papy/btn.png") center / 100% 100% no-repeat; color: #F2EADE; white-space: nowrap;
+  font-family: "Instrument Serif", Georgia, serif; font-weight: 400; line-height: 1;
+  filter: drop-shadow(0 calc(var(--u) * 3) calc(var(--u) * 4) rgba(60, 10, 10, .3));
+}
+.papy-pay-price { position: absolute; z-index: 3; margin: 0; text-align: center; color: #7A2E2A; font-family: "Instrument Serif", Georgia, serif; font-style: italic; }
+.papy-pay-card {
+  position: absolute; z-index: 3; padding: 0; background: #C12128; color: #F2EADE; border: 0; border-radius: 0;
+  box-shadow: 0 calc(var(--u) * 8) calc(var(--u) * 18) rgba(60, 10, 10, .35); transition: transform .15s ease;
+}
+.papy-pay-card:active { transform: scale(.97); }
+.papy-pay-card__icon { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.papy-pay-card__label {
+  position: absolute; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+  border-top: max(1px, calc(var(--u) * 2)) solid #EAE5D3; border-bottom: max(1px, calc(var(--u) * 2)) solid #EAE5D3;
+  font-family: "Instrument Serif", Georgia, serif; font-weight: 400; line-height: 1; letter-spacing: .01em; white-space: nowrap;
+}

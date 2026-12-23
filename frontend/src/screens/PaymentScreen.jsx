@@ -12,6 +12,8 @@ import useCodeEntry, { extractCode, CODE_MAX } from "../hooks/useCodeEntry";
 import StepBadge from "../components/StepBadge";
 import StripNotice from "../components/StripNotice";
 import TemplateDecor from "../components/TemplateDecor";
+import PapyDecor, { PAPY_BG } from "../components/PapyDecor";
+import { PAPY_PAY_ICONS } from "../components/papyPayIcons";
 import { PAYMENT_ICONS } from "../components/paymentIcons";
 import BrandLogo from "../components/BrandLogo";
 import { useTr } from "../i18n";
@@ -316,43 +318,41 @@ const U = (n) => `calc(var(--u) * ${n})`;
 function PaymentSelect({ priceText, remaining, onBack, onQr, onVoucher, qrOffline }) {
   const tr = useTr();
   const shape = useShape();
-  const portrait = shape === "portrait";
-  const k = portrait ? 1.13 : 1; // kartu metode lebih besar di layar tegak
-  const cards = [
-    { key: "qr", label: "QR", icon: PAYMENT_ICONS.qr, left: { portrait: 105, square: 181, landscape: 422 }[shape], onClick: onQr },
-    { key: "voucher", label: "Voucher", icon: PAYMENT_ICONS.voucher, left: { portrait: 545, square: 640, landscape: 909 }[shape], onClick: onVoucher },
-  ];
+  const CW = 346.594, CH = 475.106; // kartu desain Papyrus
   const L = shape === "square"
-    ? { logo: { left: 470, top: 70, width: 260 }, title: { left: 200, top: 250, width: 800, fs: 56 }, price: { left: 200, top: 360, width: 800 }, cardTop: 470, back: { left: 70, top: 1100 } }
-    : portrait
-    ? { logo: { left: 410, top: 90, width: 260 }, title: { left: 90, top: 400, width: 900, fs: 60 }, price: { left: 90, top: 512, width: 900 }, cardTop: 640, back: { left: 78, top: 1630 } }
-    : { logo: { left: 129, top: 98, width: 212 }, title: { left: 481, top: 213, width: 767, fs: 64 }, price: { left: 481, top: 322, width: 767 }, cardTop: 392, back: { left: 134, top: 955 } };
+    ? { logo: { left: 70, top: 58, width: 144 }, stamp: { left: 265, top: 170 }, price: { top: 306 }, cards: [213, 640], cardTop: 400, back: { left: 70, top: 1000 } }
+    : shape === "portrait"
+    ? { logo: { left: 90, top: 200, width: 170 }, stamp: { left: 205, top: 420 }, price: { top: 560 }, cards: [153, 580], cardTop: 660, back: { left: 78, top: 1600 } }
+    : { logo: { left: 110, top: 163, width: 144 }, stamp: { left: 551, top: 195 }, price: { top: 330 }, cards: [452, 930.26], cardTop: 376, back: { left: 107, top: 872 } };
+  const cards = [
+    { key: "qr", label: "QRIS", icon: PAPY_PAY_ICONS.qr, left: L.cards[0], onClick: onQr },
+    { key: "voucher", label: "VOUCHER", icon: PAPY_PAY_ICONS.voucher, left: L.cards[1], onClick: onVoucher },
+  ];
   return (
-    <div className="kiosk-screen strip-screen h-full w-full overflow-hidden" data-shape={shape}>
-      <TemplateDecor />
+    <div className="kiosk-screen strip-screen h-full w-full overflow-hidden" data-shape={shape} style={{ background: PAPY_BG }}>
+      <PapyDecor />
       <StepBadge step={4} time={`${remaining}s`} />
       <div className="strip-stage">
         <BrandLogo draggable={false} className="strip-logo" style={{ left: U(L.logo.left), top: U(L.logo.top), width: U(L.logo.width) }} />
 
-        <h2 className="pay-title" style={{ left: U(L.title.left), top: U(L.title.top), width: U(L.title.width), height: U(96), fontSize: U(L.title.fs) }}>{tr("Select your payment", { id: "Pilih pembayaranmu", en: "Select your payment" })}</h2>
-        {priceText && <p className="pay-price" style={{ left: U(L.price.left), top: U(L.price.top), width: U(L.price.width), fontSize: U(30) }}>{priceText}</p>}
+        <h2 className="papy-stamp" style={{ left: U(L.stamp.left), top: U(L.stamp.top), width: U(670), height: U(130), fontSize: U(70) }}>{tr("Select your payment", { id: "Pilih pembayaranmu", en: "Select your payment" })}</h2>
+        {priceText && <p className="papy-pay-price" style={{ left: U(L.stamp.left), top: U(L.price.top), width: U(670), fontSize: U(26) }}>{priceText}</p>}
 
         {cards.map((c) => (
-          <button key={c.key} onClick={c.onClick} disabled={qrOffline && c.key === "qr"} className="pay-card" style={{ ...(qrOffline && c.key === "qr" ? { opacity: 0.4, filter: "grayscale(.6)" } : null), left: U(c.left), top: U(L.cardTop), width: U(379 * k), height: U(518 * k), borderRadius: U(71 * k) }}>
-            <svg className="pay-card__icon" viewBox="0 0 379 518" fill="none" aria-hidden="true" dangerouslySetInnerHTML={{ __html: c.icon }} />
-            <span className="pay-card__label" style={{ left: U(32 * k), bottom: U(28.7 * k), width: U(318.3 * k), height: U(64.2 * k), fontSize: U(41 * k) }}>{c.label}</span>
+          <button key={c.key} onClick={c.onClick} disabled={qrOffline && c.key === "qr"} className="papy-pay-card" style={{ ...(qrOffline && c.key === "qr" ? { opacity: 0.4, filter: "grayscale(.6)" } : null), left: U(c.left), top: U(L.cardTop), width: U(CW), height: U(CH) }}>
+            <svg className="papy-pay-card__icon" viewBox={`0 0 ${CW} ${CH}`} fill="none" aria-hidden="true" dangerouslySetInnerHTML={{ __html: c.icon }} />
+            <span className="papy-pay-card__label" style={{ left: U(17), bottom: U(23), width: U(312.8), height: U(86), fontSize: U(66) }}>{c.label}</span>
           </button>
         ))}
 
-        {qrOffline && <p className="pay-price" style={{ left: U(L.price.left), top: U(L.cardTop + 518 * k + 36), width: U(L.price.width), fontSize: U(30), lineHeight: 1.3 }}>{tr("QRIS cashless tidak dapat digunakan saat ini.", { id: "QRIS cashless tidak dapat digunakan saat ini.", en: "Cashless QRIS is unavailable right now." })}<br />{tr("Silakan hubungi CS untuk bantuan pembayaran.", { id: "Silakan hubungi CS untuk bantuan pembayaran.", en: "Please contact staff for payment help." })}</p>}
+        {qrOffline && <p className="papy-pay-price" style={{ left: U(L.stamp.left - 100), top: U(L.cardTop + CH + 24), width: U(870), fontSize: U(28), lineHeight: 1.3 }}>{tr("QRIS cashless tidak dapat digunakan saat ini.", { id: "QRIS cashless tidak dapat digunakan saat ini.", en: "Cashless QRIS is unavailable right now." })}<br />{tr("Silakan hubungi CS untuk bantuan pembayaran.", { id: "Silakan hubungi CS untuk bantuan pembayaran.", en: "Please contact staff for payment help." })}</p>}
 
-        <button onClick={onBack} className="strip-btn" style={{ left: U(L.back.left), top: U(L.back.top), width: U(192), height: U(63), fontSize: U(30) }}>{tr("BACK", { id: "KEMBALI", en: "BACK" })}</button>
+        <button onClick={onBack} className="papy-btn" style={{ left: U(L.back.left), top: U(L.back.top), width: U(248), height: U(87), fontSize: U(34) }}>{tr("BACK", { id: "KEMBALI", en: "BACK" })}</button>
       </div>
     </div>
   );
 }
 
-/** Mode print di depan: tamu memilih jumlah cetak SEBELUM memilih cara bayar. 0 = tanpa cetak tambahan. Total = harga sesi + cetak. */
 function PrintChoice({ baseText, basePrice, unitPrice, max, remaining, onBack, onNext }) {
   const tr = useTr();
   const shape = useShape();
