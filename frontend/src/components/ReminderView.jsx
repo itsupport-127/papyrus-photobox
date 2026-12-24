@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { shapeOf } from "../hooks/useShape";
-import TemplateDecor from "./TemplateDecor";
-import { useBrand } from "../state/brand";
+import PapyDecor, { PAPY_BG } from "./PapyDecor";
+import BrandLogo from "./BrandLogo";
 
 /** Isi teks pengingat: {shots}, {retakes}, {frames}, {seconds} diganti angka sebenarnya. */
 export function fillReminder(text, vars) {
@@ -25,14 +25,13 @@ const U = (n) => `calc(var(--u) * ${n})`;
 export const fmtReminderTimer = (sec) => `${String(Math.floor(sec / 60)).padStart(2, "0")}.${String(sec % 60).padStart(2, "0")}`;
 
 /**
- * Tampilan layar pengingat (dipakai layar booth DAN pratinjau di Admin) — desain "Scan Here / pengingat".
- * Tanpa gambar latar unggahan admin: latar bertekstur + dekorasi + logo Papyrus bawaan.
- * `timerText` = isi pil hitung mundur (opsional), `hint` = tulisan kecil di bawahnya (opsional).
+ * Tampilan layar pengingat (dipakai layar booth DAN pratinjau di Admin) — desain Papyrus "informasi":
+ * kain kotak-kotak + renda merah, tiap pengingat = kotak krem berbingkai merah (judul serif + teks miring), tombol NEXT.
+ * `timerText` = pil hitung mundur (opsional), `onNext` = ketuk NEXT (tanpa ini tombol hanya tampil, mis. di pratinjau admin).
+ * Warna panel/teks dari admin dipakai hanya kalau sudah diubah dari bawaan lama (kuning/hitam); selain itu warna tema Papyrus.
  */
-export default function ReminderView({ reminder, items, vars, timerText, hint, className = "" }) {
+export default function ReminderView({ reminder, items, vars, timerText, onNext, className = "" }) {
   const custom = !!reminder.backgroundImage;
-  const brandLogo = useBrand().logo; // logo aplikasi (bawaan PAPYRUS / unggahan admin), dipakai kalau layar pengingat tidak punya logo sendiri
-  // Bentuk diukur dari WADAH (bukan layar) supaya pratinjau admin juga benar
   const ref = useRef(null);
   const [shape, setShape] = useState("landscape");
   useEffect(() => {
@@ -46,34 +45,44 @@ export default function ReminderView({ reminder, items, vars, timerText, hint, c
   }, []);
   const portrait = shape === "portrait";
   const SW = portrait ? 1080 : shape === "square" ? 1200 : 1728, SH = portrait ? 1800 : shape === "square" ? 1200 : 1117;
-  const L = shape === "square"
-    ? { logo: { left: 470, top: 90, width: 260 }, panel: { left: 100, top: 590, width: 1000 }, pillMin: 130, title: 38, sub: 27, timer: { left: 520, top: 950 }, hint: { left: 150, width: 900, top: 1040 } }
-    : portrait
-    ? { logo: { left: 410, top: 90, width: 260 }, panel: { left: 90, top: 820, width: 900 }, pillMin: 150, title: 38, sub: 27, timer: { left: 460, top: 1240 }, hint: { left: 90, width: 900, top: 1330 } }
-    : { logo: { left: 129, top: 98, width: 212 }, panel: { left: 237, top: 570, width: 1254 }, pillMin: 106, title: 41, sub: 28, timer: { left: 783, top: 888 }, hint: { left: 437, width: 854, top: 960 } };
+  const L = {
+    landscape: { logo: { left: 110, top: 163, width: 144 }, panel: { left: 224, width: 1281, top: 120, h: 880 }, title: 67, sub: 31, row: 138, timer: { left: 1470, top: 140 }, next: { left: 1364, top: 872 } },
+    square: { logo: { left: 70, top: 58, width: 144 }, panel: { left: 100, width: 1000, top: 150, h: 800 }, title: 48, sub: 24, row: 130, timer: { left: 1000, top: 150 }, next: { left: 882, top: 1000 } },
+    portrait: { logo: { left: 90, top: 200, width: 170 }, panel: { left: 90, width: 900, top: 330, h: 1180 }, title: 44, sub: 24, row: 130, timer: { left: 820, top: 150 }, next: { left: 754, top: 1600 } },
+  }[shape];
+  const oldDefault = (c, d) => !c || String(c).toUpperCase() === d;
+  const panelBg = oldDefault(reminder.panelColor, "#FDB62B") ? "#EAE5D3" : reminder.panelColor;
+  const titleColor = oldDefault(reminder.textColor, "#111111") ? "#C12128" : reminder.textColor;
+  const subColor = oldDefault(reminder.textColor, "#111111") ? "#A3201F" : reminder.textColor;
+  const SERIF = '"Instrument Serif", Georgia, serif';
   return (
     <div
       ref={ref}
       className={`relative w-full h-full overflow-hidden ${className}`}
-      style={{ containerType: "size", background: custom ? `url(${reminder.backgroundImage}) center/cover no-repeat` : undefined }}
+      style={{ containerType: "size", background: custom ? `url(${reminder.backgroundImage}) center/cover no-repeat` : PAPY_BG }}
     >
-      {!custom && <TemplateDecor />}
+      {!custom && <PapyDecor />}
       <div className="rem-stage" style={{ "--sw": SW, "--sh": SH, "--u": `min(calc(100cqw / ${SW}), calc(100cqh / ${SH}))` }}>
         {(reminder.logoImage || !custom) && (
-          <img src={reminder.logoImage || brandLogo} alt="" draggable={false} className="rem-logo" style={{ left: U(L.logo.left), top: U(L.logo.top), width: U(L.logo.width), height: reminder.logoImage ? U(70) : U(Math.round(L.logo.width * 268 / 805)), objectFit: "contain" }} />
+          reminder.logoImage
+            ? <img src={reminder.logoImage} alt="" draggable={false} className="rem-logo" style={{ left: U(L.logo.left), top: U(L.logo.top), width: U(L.logo.width), height: U(70), objectFit: "contain" }} />
+            : <BrandLogo draggable={false} className="strip-logo" style={{ left: U(L.logo.left), top: U(L.logo.top), width: U(L.logo.width) }} />
         )}
 
-        <div className="rem-panel" style={{ left: U(L.panel.left), top: U(L.panel.top), width: U(L.panel.width), background: reminder.panelColor, color: reminder.textColor, padding: `${U(18)} ${U(22)} ${U(25)}`, gap: U(16.5) }}>
-          {items.map((it, i) => (
-            <div key={i} className="rem-pill" style={{ minHeight: U(L.pillMin), color: reminder.textColor, padding: `${U(8)} ${U(40)}` }}>
-              <p className="rem-pill__title" style={{ fontSize: U(L.title) }}>{fillReminder(it.text, vars)}</p>
-              {it.sub && <p className="rem-pill__sub" style={{ fontSize: U(L.sub) }}>{fillReminder(it.sub, vars)}</p>}
-            </div>
-          ))}
+        <div style={{ left: U(L.panel.left), top: U(L.panel.top), width: U(L.panel.width), height: U(L.panel.h), display: "flex", alignItems: "center", pointerEvents: "none" }}>
+          <div style={{ width: "100%", boxSizing: "border-box", background: "#C12128", padding: U(12), display: "flex", flexDirection: "column", gap: U(10), boxShadow: `0 ${U(6)} ${U(14)} rgba(60,10,10,.28)` }}>
+            {items.map((it, i) => (
+              <div key={i} style={{ background: panelBg, minHeight: U(L.row), boxSizing: "border-box", padding: `${U(8)} ${U(30)}`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center" }}>
+                <p style={{ margin: 0, fontFamily: SERIF, fontWeight: 400, lineHeight: 1.02, color: titleColor, fontSize: U(L.title) }}>{fillReminder(it.text, vars)}</p>
+                {it.sub && <p style={{ margin: `${U(4)} 0 0`, fontFamily: SERIF, fontStyle: "italic", fontWeight: 400, lineHeight: 1.1, color: subColor, fontSize: U(L.sub) }}>{fillReminder(it.sub, vars)}</p>}
+              </div>
+            ))}
+          </div>
         </div>
 
-        {timerText && <div className="pay-timer rem-timer" role="timer" style={{ left: U(L.timer.left), top: U(L.timer.top), width: U(161), height: U(56), fontSize: U(40) }}>{timerText}</div>}
-        {hint && <p className="rem-hint" style={{ left: U(L.hint.left), width: U(L.hint.width), top: U(L.hint.top), fontSize: U(26) }}>{hint}</p>}
+        {timerText && <div className="pay-timer rem-timer" role="timer" style={{ left: U(L.timer.left), top: U(L.timer.top), width: U(161), height: U(56), fontSize: U(38) }}>{timerText}</div>}
+        <button type="button" className="papy-btn" onClick={onNext ? (e) => { e.stopPropagation(); onNext(); } : undefined} tabIndex={onNext ? 0 : -1}
+          style={{ left: U(L.next.left), top: U(L.next.top), width: U(248), height: U(87), fontSize: U(34), pointerEvents: onNext ? "auto" : "none" }}>NEXT</button>
       </div>
     </div>
   );

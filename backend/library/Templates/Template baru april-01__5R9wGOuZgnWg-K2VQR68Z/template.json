@@ -1,7 +1,7 @@
 {
   "format": "papyrus-library-template",
   "version": 1,
-  "savedAt": "2026-12-23T08:42:10.273Z",
+  "savedAt": "2026-12-24T03:56:37.326Z",
   "row": {
     "id": "5R9wGOuZgnWg-K2VQR68Z",
     "name": "Template baru april-01",
@@ -11,7 +11,7 @@
     "canvas_width": 1200,
     "canvas_height": 1800,
     "slots": "[]",
-    "price": 0,
+    "price": 35000,
     "created_at": "2026-12-23 08:38:02",
     "layers": "[{\"visible\":true,\"locked\":false,\"id\":\"a69d5dea-60cb-4547-a4b1-7653514939d5\",\"xPct\":15.916666666666668,\"yPct\":21.11111111111111,\"widthPct\":68.16666666666666,\"heightPct\":48.833333333333336,\"rotation\":0,\"opacity\":1,\"name\":\"Photo 1\",\"strokeColor\":\"#000000\",\"strokeWidth\":0,\"shadow\":{\"enabled\":false,\"color\":\"#000000\",\"angle\":-45,\"distance\":10,\"spread\":20},\"type\":\"photo-slot\",\"photoOrder\":1,\"shapeKind\":\"rectangle\"},{\"visible\":true,\"locked\":false,\"id\":\"3be538e7-b78b-4004-b901-914382d7f7e4\",\"xPct\":15.916666666666668,\"yPct\":74.66666666666667,\"widthPct\":21.666666666666668,\"heightPct\":19.27777777777778,\"rotation\":0,\"opacity\":1,\"name\":\"Photo 2\",\"strokeColor\":\"#000000\",\"strokeWidth\":0,\"shadow\":{\"enabled\":false,\"color\":\"#000000\",\"angle\":-45,\"distance\":10,\"spread\":20},\"type\":\"photo-slot\",\"photoOrder\":2,\"shapeKind\":\"rectangle\"},{\"visible\":true,\"locked\":false,\"id\":\"5ed5b6f4-dae0-403d-b5f7-332b3bff9cf6\",\"xPct\":39.25,\"yPct\":74.66666666666667,\"widthPct\":21.5,\"heightPct\":19.27777777777778,\"rotation\":0,\"opacity\":1,\"name\":\"Photo 3\",\"strokeColor\":\"#000000\",\"strokeWidth\":0,\"shadow\":{\"enabled\":false,\"color\":\"#000000\",\"angle\":-45,\"distance\":10,\"spread\":20},\"type\":\"photo-slot\",\"photoOrder\":3,\"shapeKind\":\"rectangle\"},{\"visible\":true,\"locked\":false,\"id\":\"acf256c1-2e6a-40af-8562-2f7344240418\",\"xPct\":62.416666666666664,\"yPct\":74.66666666666667,\"widthPct\":21.666666666666668,\"heightPct\":19.27777777777778,\"rotation\":0,\"opacity\":1,\"name\":\"Photo 4\",\"strokeColor\":\"#000000\",\"strokeWidth\":0,\"shadow\":{\"enabled\":false,\"color\":\"#000000\",\"angle\":-45,\"distance\":10,\"spread\":20},\"type\":\"photo-slot\",\"photoOrder\":4,\"shapeKind\":\"rectangle\"},{\"visible\":true,\"locked\":false,\"id\":\"7763ab8e-cd17-417b-9c99-baef8b08e99a\",\"xPct\":0,\"yPct\":0,\"widthPct\":100,\"heightPct\":100,\"rotation\":0,\"opacity\":1,\"name\":\"Background\",\"strokeColor\":\"#000000\",\"strokeWidth\":0,\"shadow\":{\"enabled\":false,\"color\":\"#000000\",\"angle\":-45,\"distance\":10,\"spread\":20},\"type\":\"image\",\"fileName\":\"Background.png\",\"lockAspect\":false,\"imageUrl\":\"/uploads/6a996612fb3ce94339dd590cf522f7ed.png\"}]",
     "background_color": "#FFFFFF",

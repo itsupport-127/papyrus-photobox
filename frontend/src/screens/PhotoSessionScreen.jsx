@@ -5,8 +5,14 @@ import useCamera from "../hooks/useCamera";
 import useShotSequence from "../hooks/useShotSequence";
 import LiveView from "../components/LiveView";
 import CountdownOverlay from "../components/CountdownOverlay";
-import SesiDecor from "../components/SesiDecor";
-import { Camera } from "lucide-react";
+import PapyDecor from "../components/PapyDecor";
+import WelcomeDecor, { WELCOME_BG } from "../components/WelcomeDecor";
+import camAUrl from "../assets/papy/cam-a.png";
+import camBUrl from "../assets/papy/cam-b.png";
+import rvLandUrl from "../assets/papy/rv-land.png";
+import rvPortUrl from "../assets/papy/rv-port.png";
+import rvSqUrl from "../assets/papy/rv-sq.png";
+import { Camera, Timer } from "lucide-react";
 import { useTr } from "../i18n";
 
 // Rata-rata kecerahan (0-255) sebuah gambar kecil — untuk menyamakan live view dengan hasil jepret
@@ -186,7 +192,7 @@ export default function PhotoSessionScreen({ session, dispatch }) {
   const fillArea = frameMode === "screen" && shape !== "landscape";
 
   // Kotak kamera: muat di area desain 1275x850, rasio mengikuti crop
-  const FW = V(1275, 960, 1000), FH = V(830, 1000, 580); // tinggi dikurangi supaya ada jarak dari tombol potret & logo di atas
+  const FW = V(1090, 960, 1000), FH = V(621, 1000, 580); // tinggi dikurangi supaya ada jarak dari tombol potret & logo di atas
   const fit = (ar, maxW, maxH) => (ar >= maxW / maxH ? { w: maxW, h: maxW / ar } : { w: maxH * ar, h: maxH });
 
   // Foto per posisi (saat retake berjalan, posisi yang diulang tampil kosong, sisanya tidak bergeser)
@@ -195,7 +201,7 @@ export default function PhotoSessionScreen({ session, dispatch }) {
   const canRetake = retakesLeft > 0 && retakeAt == null && !busyPhase;
 
   // Thumbnail kiri/kanan layar (pratinjau hasil): separuh kiri, separuh kanan
-  const GAP = 14;
+  const GAP = V(10, 14, 14);
   // Landscape: dua kolom (kiri/kanan) berisi separuh-separuh. Portrait: dua baris di bawah kamera.
   const rows = Math.ceil(totalShots / 2);
   // Bentuk thumbnail (Admin > Kamera): hanya tampilan pratinjau, tidak mengubah foto / hasil akhir
@@ -212,12 +218,12 @@ export default function PhotoSessionScreen({ session, dispatch }) {
   const kindOf = (p) => slotFor(p)?.shapeKind || "rect";
   const slotARat = (p) => slotARof(slotFor(p)) || aspect || 1.5;
   const arFor = (p) => (thumbMode === "frame" || thumbMode === "whole" ? photoAR : slotARat(p));
-  const tileMaxW = stacked ? (FW - (Math.ceil(totalShots / 2) - 1) * GAP) / Math.ceil(totalShots / 2) : 170;
-  const tileMaxH = stacked ? V(0, 190, 125) : (FH - (rows - 1) * GAP) / rows;
+  const tileMaxW = stacked ? (FW - (Math.ceil(totalShots / 2) - 1) * GAP) / Math.ceil(totalShots / 2) : 130;
+  const tileMaxH = stacked ? V(0, 190, 125) : Math.min(220, (712 - (rows - 1) * GAP) / rows);
   const tileFor = (p) => fit(arFor(p), tileMaxW, tileMaxH);
   // Ukuran dasar tata letak = kotak terbesar (supaya blok kamera + thumbnail tidak bergeser antar sesi / mode)
   const tile = Array.from({ length: Math.max(1, totalShots) }, (_, p) => tileFor(p)).reduce((m, t) => ({ w: Math.max(m.w, t.w), h: Math.max(m.h, t.h) }), { w: 0, h: 0 });
-  const blockGap = V(0, 60, 40), regionTop = V(0, 110, 90), regionH = V(0, 1450, 930);
+  const blockGap = V(0, 105, 85), regionTop = V(0, 110, 90), regionH = V(0, 1450, 930);
   // Penuhi area layar: kotak kamera memakai sisa tinggi di atas dua baris thumbnail
   const areaH = stacked ? Math.max(300, regionH - blockGap - (2 * tile.h + GAP) - 40) : FH;
   // Penanda area template di live view mengikuti slot untuk foto BERIKUTNYA (slot bisa berbeda-beda rasionya)
@@ -239,9 +245,9 @@ export default function PhotoSessionScreen({ session, dispatch }) {
         style={{ width: U(t.w), height: U(t.h), ...emptyShape }}
       >
         {shot
-          ? <ShotThumb src={shot} mode={thumbMode} kind={kindOf(p)} slotAR={slotARat(p)} boxAR={t.w / t.h} mirror={mirror} U={U} onPhotoAR={setShotAR}
+          ? <ShotThumb rim="#C12128" src={shot} mode={thumbMode} kind={kindOf(p)} slotAR={slotARat(p)} boxAR={t.w / t.h} mirror={mirror} U={U} onPhotoAR={setShotAR}
               retake={canRetake && !(shaped && kindOf(p) === "star") ? <span className="sess-tile__retake" style={{ fontSize: U(20), height: U(34) }}>{tr("↺ Retake", { id: "↺ Ulang", en: "↺ Retake" })}</span> : null} />
-          : <span style={{ fontSize: U(34) }}>{p + 1}</span>}
+          : <span style={{ fontSize: U(46), fontFamily: '"Instrument Serif", Georgia, serif', fontWeight: 400, fontStyle: "normal" }}>{p + 1}</span>}
         {shot && <span className="sess-tile__num" style={{ fontSize: U(20), width: U(34), height: U(34), zIndex: 2 }}>{p + 1}</span>}
       </button>
     );
@@ -280,25 +286,28 @@ export default function PhotoSessionScreen({ session, dispatch }) {
   // Pratinjau akhir: ukuran tile
   const rvCols = portrait ? 2 : shape === "square" ? (totalShots <= 4 ? 2 : 3) : Math.ceil(totalShots / 2); // persegi: kolom lebih sedikit supaya foto tidak mungil
   const rvRows = Math.ceil(totalShots / rvCols);
-  const RV = { landscape: { px: 227, py: 110, pw: FW, ph: 840, tx: 245, ty: 128, tw: FW - 36, th: 804, ttl: { left: 552, top: 40 }, next: { left: 1534, top: 968 } },
-    portrait: { px: 60, py: 200, pw: 960, ph: 1330, tx: 78, ty: 218, tw: 924, th: 1294, ttl: { left: 228, top: 120 }, next: { left: 832, top: 1716 } },
-    square: { px: 100, py: 120, pw: 1000, ph: 960, tx: 118, ty: 138, tw: 964, th: 924, ttl: { left: 288, top: 36 }, next: { left: 338, top: 1111 } } }[shape];
+  const RVF = 55; // tebal bingkai renda (px desain)
+  const RVP = { landscape: { px: 133, py: 118, pw: 1462, ph: 877, next: { left: 1458, top: 1020 } },
+    portrait: { px: 60, py: 200, pw: 960, ph: 1330, next: { left: 832, top: 1716 } },
+    square: { px: 100, py: 120, pw: 1000, ph: 960, next: { left: 338, top: 1111 } } }[shape];
+  const RV = { ...RVP, tx: RVP.px + RVF, ty: RVP.py + RVF, tw: RVP.pw - 2 * RVF, th: RVP.ph - 2 * RVF, ttl: { left: (portrait ? 540 : shape === "square" ? 600 : 864) - 196, top: RVP.py - 30 } };
+  const rvFrameUrl = { landscape: rvLandUrl, portrait: rvPortUrl, square: rvSqUrl }[shape];
   const sqRv = shape === "square" && reviewing; // pratinjau akhir di layar persegi: baris bawah dirapatkan (Take | NEXT | Mirror | Retake) agar tidak saling menimpa
-  const rvMaxW = (RV.tw - 120 - (rvCols - 1) * 30) / rvCols, rvMaxH = (RV.th - 120 - (rvRows - 1) * 34) / rvRows - 54;
+  const rvMaxW = (RV.tw - 120 - (rvCols - 1) * V(100, 30, 30)) / rvCols, rvMaxH = (RV.th - 120 - (rvRows - 1) * 34) / rvRows - 54;
   const rvTileFor = (p) => fit(arFor(p), rvMaxW, rvMaxH);
   const rvTile = Array.from({ length: Math.max(1, totalShots) }, (_, p) => rvTileFor(p)).reduce((m, t) => ({ w: Math.max(m.w, t.w), h: Math.max(m.h, t.h) }), { w: 0, h: 0 });
 
   return (
-    <div className="kiosk-screen strip-screen h-full w-full overflow-hidden" data-shape={shape}>
+    <div className="kiosk-screen strip-screen h-full w-full overflow-hidden" data-shape={shape} style={{ background: WELCOME_BG }}>
       {/* Dekorasi tertutup kamera saat penuh layar: disembunyikan agar render lebih ringan */}
-      <div className="absolute inset-0" style={{ visibility: fullscreen ? "hidden" : "visible" }}><SesiDecor /></div>
+      <div className="absolute inset-0" style={{ visibility: fullscreen ? "hidden" : "visible" }}><WelcomeDecor /></div>
 
       {/* Wadah kamera TUNGGAL: di bingkai desain saat menunggu, melebar penuh layar saat dipotret (video tidak ikut dimuat ulang) */}
       <div
         className={`sess-live ${fullscreen ? "is-full" : ""} ${fitTpl ? "is-fit" : ""}`}
         onClick={tap}
         style={{
-          "--ar": boxAspect, "--fw": U(frame.w), "--fh": U(frame.h), "--yoff": U(stacked ? V(0, 900, 600) - frameCenterY : 50),
+          "--ar": boxAspect, "--fw": U(frame.w), "--fh": U(frame.h), "--yoff": U(stacked ? V(0, 900, 600) - frameCenterY : 3),
           visibility: reviewing ? "hidden" : "visible",
           cursor: canTap && waiting ? "pointer" : "default",
         }}
@@ -310,7 +319,7 @@ export default function PhotoSessionScreen({ session, dispatch }) {
         {seq.phase === "await" && <p className={`sess-hint sess-hint--big${TXT_HINT ? ` ${TXT_HINT}` : ""}`}>{tr("Ketuk layar untuk ambil foto", { id: "Ketuk layar untuk ambil foto", en: "Tap the screen to take a photo" })}</p>}
         {seq.phase === "flash" && (
           <div className="sess-flash absolute inset-0 flex items-center justify-center">
-            {cap.sayCheeseImage ? <img src={cap.sayCheeseImage} alt="" className="max-h-full max-w-full object-contain" /> : <Camera aria-hidden="true" strokeWidth={1.6} color="#111" style={{ width: "min(22vw, 34vh)", height: "min(22vw, 34vh)" }} />}
+            {cap.sayCheeseImage ? <img src={cap.sayCheeseImage} alt="" className="max-h-full max-w-full object-contain" /> : <Camera aria-hidden="true" strokeWidth={1.6} color="#C12128" style={{ width: "min(22vw, 34vh)", height: "min(22vw, 34vh)" }} />}
           </div>
         )}
         {seq.phase === "review" && seq.lastPhoto && (
@@ -343,8 +352,8 @@ export default function PhotoSessionScreen({ session, dispatch }) {
             {retakesLeft > 0 && (
               <button
                 onClick={(e) => { e.stopPropagation(); handleRetake(session.shots.length - 1); }}
-                className="strip-btn"
-                style={{ position: "absolute", left: "50%", bottom: U(28), transform: "translateX(-50%)", width: U(300), height: U(64), fontSize: U(28) }}
+                className="sess-red"
+                style={{ position: "absolute", left: "50%", bottom: U(150), transform: "translateX(-50%)", width: U(300), height: U(64), fontSize: U(36) }}
               >{tr("↺ RETAKE", { id: "↺ ULANG", en: "↺ RETAKE" })}</button>
             )}
           </div>
@@ -357,30 +366,37 @@ export default function PhotoSessionScreen({ session, dispatch }) {
         )}
       </div>
 
+      {fullscreen && <div aria-hidden="true" className="sess-fullrim"><PapyDecor /></div>}
+      {!fullscreen && !reviewing && (
+        <div aria-hidden="true" className="sess-camframe" style={{ "--fw": U(frame.w), "--fh": U(frame.h), "--yoff": U(stacked ? V(0, 900, 600) - frameCenterY : 3), backgroundImage: `url(${boxAspect >= 1.45 ? camAUrl : camBUrl})` }} />
+      )}
+
       <div className="strip-stage sess-stage">
         {/* Pratinjau akhir semua foto: retake yang mana saja */}
         {reviewing && (
           <>
-            <div className="pay-title" style={{ left: U(RV.ttl.left), top: U(RV.ttl.top), width: U(624), height: U(76), fontSize: U(38) }}>{tr("Check your photos", { id: "Periksa foto Anda", en: "Check your photos" })}</div>
-            <div className="strip-panel" style={{ left: U(RV.px), top: U(RV.py), width: U(RV.pw), height: U(RV.ph) }} />
-            <div className="strip-tray" style={{ left: U(RV.tx), top: U(RV.ty), width: U(RV.tw), height: U(RV.th), borderRadius: U(85) }}>
-              <div className="sess-review" style={{ "--cols": rvCols, gap: `${U(34)} ${U(30)}`, padding: `${U(60)} ${U(60)}` }}>
+            <div className="sess-title" style={{ left: U(RV.ttl.left), top: U(RV.ttl.top), width: U(392), height: U(84), fontSize: U(56) }}>{tr("Check your photos", { id: "Periksa foto Anda", en: "Check your photos" })}</div>
+            <div className="sess-rvframe" style={{ left: U(RV.px), top: U(RV.py), width: U(RV.pw), height: U(RV.ph), backgroundImage: `url(${rvFrameUrl})` }} />
+            <div className="sess-rvtray" style={{ left: U(RV.tx), top: U(RV.ty), width: U(RV.tw), height: U(RV.th) }}>
+              <div className="sess-review" style={{ "--cols": rvCols, gap: `${U(34)} ${U(V(100, 30, 30))}`, padding: `${U(60)} ${U(60)}` }}>
                 {Array.from({ length: totalShots }, (_, p) => (
-                  <div key={p} className="sess-review__item" style={{ width: U(rvTile.w) }}>
-                    <div className={`sess-review__shot ${shaped ? "is-shaped" : ""}`} style={{ width: U(rvTileFor(p).w), height: U(rvTileFor(p).h), margin: "0 auto", cursor: session.shots[p] ? "zoom-in" : "default" }}
+                  <div key={p} className="sess-review__item" style={{ width: U(rvTile.w), position: "relative" }}>
+                    <div style={{ height: U(rvTile.h), width: "100%", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                    <div className={`sess-review__shot ${shaped ? "is-shaped" : ""}`} style={{ width: U(rvTileFor(p).w), height: U(rvTileFor(p).h), flex: "none", cursor: session.shots[p] ? "zoom-in" : "default" }}
                       role="button" tabIndex={0} aria-label={tr("Foto {n}, ketuk untuk melihat besar", { id: "Foto {n}, ketuk untuk melihat besar", en: "Photo {n}, tap to enlarge" }, { n: p + 1 })}
                       onClick={() => { if (session.shots[p]) setPreviewIdx(p); }}
                       onKeyDown={(e) => { if ((e.key === "Enter" || e.key === " ") && session.shots[p]) { e.preventDefault(); setPreviewIdx(p); } }}>
-                      <ShotThumb src={session.shots[p]} mode={thumbMode} kind={kindOf(p)} slotAR={slotARat(p)} boxAR={rvTileFor(p).w / rvTileFor(p).h} mirror={mirror} U={U} edge={5} onPhotoAR={setShotAR} alt={tr("foto {n}", { id: "foto {n}", en: "photo {n}" }, { n: p + 1 })} />
-                      <span className="sess-tile__num" style={{ fontSize: U(22), width: U(38), height: U(38), zIndex: 2 }}>{p + 1}</span>
-                      <span aria-hidden="true" style={{ position: "absolute", right: U(8), bottom: U(8), zIndex: 2, width: U(38), height: U(38), borderRadius: "50%", background: "rgba(0,0,0,.55)", color: "#fff", fontSize: U(22), display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>⤢</span>
+                      <ShotThumb rim="#C12128" src={session.shots[p]} mode={thumbMode} kind={kindOf(p)} slotAR={slotARat(p)} boxAR={rvTileFor(p).w / rvTileFor(p).h} mirror={mirror} U={U} edge={5} onPhotoAR={setShotAR} alt={tr("foto {n}", { id: "foto {n}", en: "photo {n}" }, { n: p + 1 })} />
+                      <span aria-hidden="true" style={{ position: "absolute", right: U(8), bottom: U(8), zIndex: 2, width: U(34), height: U(34), borderRadius: U(7), background: "rgba(70,70,70,.82)", color: "#F2EADE", fontSize: U(22), display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>⤢</span>
                     </div>
-                    <button onClick={() => handleRetake(p)} className="sess-review__btn" style={{ height: U(44), fontSize: U(22) }}>{tr("↺ Retake", { id: "↺ Ulang", en: "↺ Retake" })}</button>
+                    </div>
+                    <span className="sess-rvnum" style={{ left: U((rvTile.w - rvTileFor(p).w) / 2 - 14), top: U((rvTile.h - rvTileFor(p).h) / 2 - 6), fontSize: U(44), width: U(34), height: U(50) }}>{p + 1}</span>
+                    <button onClick={() => handleRetake(p)} className="sess-review__btn" style={{ height: U(44), width: U(Math.min(130, rvTile.w)), fontSize: U(V(32, 25, 25)) }}>{tr("↺ Retake", { id: "↺ Ulang", en: "↺ Retake" })}</button>
                   </div>
                 ))}
               </div>
             </div>
-            <button onClick={() => dispatch({ type: "FORCE_TO_EDITOR" })} className="strip-btn" style={{ left: U(RV.next.left), top: U(RV.next.top), width: U(170), height: U(62), fontSize: U(30) }}>{tr("NEXT", { id: "LANJUT", en: "NEXT" })}</button>
+            <button onClick={() => dispatch({ type: "FORCE_TO_EDITOR" })} className="sess-red" style={{ left: U(RV.next.left), top: U(RV.next.top), width: U(135), height: U(50), fontSize: U(36) }}>{tr("NEXT", { id: "LANJUT", en: "NEXT" })}</button>
           </>
         )}
 
@@ -393,37 +409,37 @@ export default function PhotoSessionScreen({ session, dispatch }) {
             </div>
           ) : (
             <>
-              <div className="sess-col" style={{ left: U(28), width: U(170), gap: U(GAP) }}>{leftTiles.map(renderTile)}</div>
-              <div className="sess-col" style={{ right: U(28), width: U(170), gap: U(GAP) }}>{rightTiles.map(renderTile)}</div>
+              <div className="sess-col" style={{ left: U(100), width: U(130), gap: U(GAP), top: U(559) }}>{leftTiles.map(renderTile)}</div>
+              <div className="sess-col" style={{ right: U(100), width: U(130), gap: U(GAP), top: U(559) }}>{rightTiles.map(renderTile)}</div>
             </>
           )
         )}
 
         {/* Tombol batal (kiri atas) + hitung mundur sesi (kanan atas) */}
-        {!cap.hideCancel && !(reviewReached && retakeAt == null) && <button onClick={() => (reviewReached ? dispatch({ type: "CANCEL_RETAKE" }) : setConfirmCancel(true))} className="pay-mini" style={{ left: U(V(227, 60, 60)), top: U(V(16, 24, 20)), height: U(52), padding: `0 ${U(26)}`, fontSize: U(26) }}>{tr("✕ Batal", { id: "✕ Batal", en: "✕ Cancel" })}</button>}
-        <div className="pay-timer" role="timer" style={{ ...(warnTime ? { background: "#E02843", color: "#fff" } : null), left: U(V(1341, 859, 979)), top: U(V(14, 24, 20)), width: U(161), height: U(56), fontSize: U(40) }}>{timerText}</div>
+        {!cap.hideCancel && !(reviewReached && retakeAt == null) && <button onClick={() => (reviewReached ? dispatch({ type: "CANCEL_RETAKE" }) : setConfirmCancel(true))} className="sess-red" style={{ left: U(V(reviewing ? 140 : 275, 60, 60)), top: U(V(reviewing ? 1020 : 975, 24, 20)), height: U(50), padding: `0 ${U(30)}`, fontSize: U(36) }}>{tr("✕ Batal", { id: "✕ Batal", en: "✕ Cancel" })}</button>}
+        <div className={`pay-timer sess-timer${warnTime ? " is-warn" : ""}`} role="timer" style={{ left: U(V(reviewing ? 1164 : 781, 859, 979)), top: U(V(reviewing ? 42 : 107, 24, 20)), width: U(166), height: U(56), fontSize: U(40) }}><Timer aria-hidden="true" strokeWidth={2.6} style={{ width: U(28), height: U(28) }} />{timerText}</div>
 
         {/* Baris bawah (desain): Take | logo | Retake */}
-        <div className="pay-timer" style={{ left: U(V(228, 60, sqRv ? 40 : 60)), top: U(V(995, 1620, sqRv ? 1112 : 1100)), height: U(64), padding: `0 ${U(32)}`, fontSize: U(34), fontWeight: 700 }}>{tr("Take : {taken}/{total}", { id: "Foto : {taken}/{total}", en: "Take : {taken}/{total}" }, { taken, total: totalShots })}</div>
+        <div className="pay-timer" style={{ left: U(V(reviewing ? 325 : 275, 60, sqRv ? 40 : 60)), top: U(V(reviewing ? 45 : 107, 1620, sqRv ? 1112 : 1100)), height: U(V(56, 64, 64)), width: U(V(232, 0, 0) || undefined), padding: `0 ${U(32)}`, fontSize: U(V(40, 34, 34)), fontWeight: 400 }}>{tr("Take : {taken}/{total}", { id: "Foto : {taken}/{total}", en: "Take : {taken}/{total}" }, { taken, total: totalShots })}</div>
         {/* Logo di atas (tengah, di antara Batal dan timer); saat pratinjau akhir kembali ke bawah karena judul menempati atas */}
         <BrandLogo draggable={false} className="strip-logo"
-          style={sqRv ? { display: "none" } : stacked ? { left: U(V(0, 450, 510)), top: U(14), width: U(180) } : reviewing ? { left: U(774), top: U(1000), width: U(180) } : { left: U(774), top: U(10), width: U(180) }} />
-        <div className="pay-timer" style={{ right: U(V(226, 60, sqRv ? 40 : 60)), top: U(V(995, 1620, sqRv ? 1112 : 1100)), height: U(64), padding: `0 ${U(34)}`, fontSize: U(34), fontWeight: 700 }}>{tr("Retake : {used}/{max}", { id: "Ulang : {used}/{max}", en: "Retake : {used}/{max}" }, { used: session.retakesUsed, max: maxRetakes })}</div>
+          style={sqRv ? { display: "none" } : stacked ? { left: U(V(0, 450, 510)), top: U(14), width: U(180) } : reviewing ? { left: U(149), top: U(45), width: U(149) } : { left: U(87), top: U(68), width: U(149) }} />
+        <div className="pay-timer" style={{ right: U(V(reviewing ? 134 : 285, 60, sqRv ? 40 : 60)), top: U(V(reviewing ? 42 : 107, 1620, sqRv ? 1112 : 1100)), height: U(V(56, 64, 64)), width: U(V(232, 0, 0) || undefined), padding: `0 ${U(34)}`, fontSize: U(V(40, 34, 34)), fontWeight: 400 }}>{tr("Retake : {used}/{max}", { id: "Ulang : {used}/{max}", en: "Retake : {used}/{max}" }, { used: session.retakesUsed, max: maxRetakes })}</div>
 
 
         {/* Mirror / No Mirror: tamu memilih tampilan kamera & hasil fotonya (masih bisa diubah lagi di editor) */}
-        <div role="group" aria-label={tr("Mirror", { id: "Cermin", en: "Mirror" })} style={{ display: appConfig.settings?.general?.mirrorChoice === false ? "none" : undefined, left: U(V(982, 422, sqRv ? 581 : 660)), top: U(V(999, 1716, sqRv ? 1116 : 1070)), width: U(236), height: U(56), borderRadius: U(28), background: "#DBDBDB", border: "1px solid #000", overflow: "hidden", zIndex: 3 }}>
-          <div style={{ position: "absolute", top: 0, height: "100%", borderRadius: U(28), background: "#E02843", transition: "left .2s ease, width .2s ease", left: mirror ? 0 : U(92), width: mirror ? U(104) : U(144) }} />
-          {[[true, "Mirror", 0, 104], [false, "No Mirror", 92, 144]].map(([val, label, x, w]) => (
+        <div role="group" aria-label={tr("Mirror", { id: "Cermin", en: "Mirror" })} className="sess-mirror" style={{ display: appConfig.settings?.general?.mirrorChoice === false ? "none" : undefined, left: U(V(reviewing ? 695 : 1108, 422, sqRv ? 581 : 660)), top: U(V(reviewing ? 1013 : 969, 1716, sqRv ? 1116 : 1070)), width: U(V(339, 236, 236)), height: U(V(62, 56, 56)) }}>
+          <div className="sess-mirror__on" style={{ left: mirror ? 0 : U(V(140, 98, 98)), width: mirror ? U(V(140, 98, 98)) : U(V(193, 138, 138)) }} />
+          {[[true, "Mirror", 0, V(140, 98, 98)], [false, "No Mirror", V(140, 98, 98), V(193, 138, 138)]].map(([val, label, x, w]) => (
             <button key={label} type="button" aria-pressed={mirror === val} onClick={() => dispatch({ type: "SET_MIRROR", payload: { mirror: val } })}
-              style={{ position: "absolute", left: U(x), width: U(w), top: 0, height: "100%", border: 0, background: "transparent", color: mirror === val ? "#fff" : "#333", fontSize: U(22), fontWeight: 700, fontStyle: "italic", zIndex: 1 }}>{val ? tr("Mirror", { id: "Cermin", en: "Mirror" }) : tr("No Mirror", { id: "Tanpa Cermin", en: "No Mirror" })}</button>
+              className={mirror === val ? "is-on" : ""} style={{ left: U(x), width: U(w), fontSize: U(V(40, 28, 28)) }}>{val ? tr("Mirror", { id: "Cermin", en: "Mirror" }) : tr("No Mirror", { id: "Tanpa Cermin", en: "No Mirror" })}</button>
           ))}
         </div>
 
         {/* Tombol potret bulat: di bawah bingkai kamera dengan jarak, tidak menimpa */}
         {!reviewing && (
-          <button onClick={tap} disabled={!canTap || seq.phase === "countdown"} aria-label={tr("Potret", { id: "Potret", en: "Take photo" })} className={`sess-capture${canTap && waiting && BTN_HINT && (manual || seq.phase === "await") ? ` ${BTN_HINT}` : ""}`} style={{ left: U(V(809, 485, 520)), top: U(V(980, 1580, 1040)), width: U(110), height: U(110) }}>
-            <Camera aria-hidden="true" strokeWidth={2.2} color="#E02843" style={{ width: U(54), height: U(54) }} />
+          <button onClick={tap} disabled={!canTap || seq.phase === "countdown"} aria-label={tr("Potret", { id: "Potret", en: "Take photo" })} className={`sess-capture${canTap && waiting && BTN_HINT && (manual || seq.phase === "await") ? ` ${BTN_HINT}` : ""}`} style={{ left: U(V(793, 485, 520)), top: U(V(925, 1580, 1040)), width: U(V(142, 110, 110)), height: U(V(142, 110, 110)) }}>
+            <Camera aria-hidden="true" strokeWidth={2} color="#EAE5D3" style={{ width: U(V(78, 54, 54)), height: U(V(78, 54, 54)) }} />
           </button>
         )}
       </div>
@@ -451,7 +467,7 @@ export default function PhotoSessionScreen({ session, dispatch }) {
 
       {warnTime && (
         <div className="absolute left-0 right-0 z-20 flex justify-center pointer-events-none" style={{ top: "3%" }}>
-          <div className="animate-pulse" style={{ background: "#E02843", color: "#fff", fontWeight: 800, fontSize: "clamp(20px, 3.4vmin, 44px)", padding: "0.4em 1em", borderRadius: 999, border: "3px solid #fff", boxShadow: "0 4px 16px rgba(0,0,0,.45)" }}>
+          <div className="animate-pulse" style={{ background: "#C12128", color: "#F2EADE", fontFamily: '"Instrument Serif", Georgia, serif', fontWeight: 400, fontSize: "clamp(22px, 3.8vmin, 48px)", padding: "0.3em 1em", borderRadius: 999, border: "3px solid #F2EADE", boxShadow: "0 4px 16px rgba(0,0,0,.45)" }}>
             {tr("Sisa waktu {n} detik — segera ambil foto!", { id: "Sisa waktu {n} detik — segera ambil foto!", en: "{n} seconds left — take your photo now!" }, { n: remaining })}
           </div>
         </div>

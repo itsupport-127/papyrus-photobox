@@ -1,7 +1,7 @@
 {
   "format": "papyrus-library-template",
   "version": 1,
-  "savedAt": "2026-12-23T08:42:10.244Z",
+  "savedAt": "2026-12-24T03:56:37.301Z",
   "row": {
     "id": "FVigAQbRiOb5b4t8-KxHq",
     "name": "template identity card-09",
@@ -11,7 +11,7 @@
     "canvas_width": 1200,
     "canvas_height": 1800,
     "slots": "[]",
-    "price": 0,
+    "price": 35000,
     "created_at": "2026-12-23 08:37:58",
     "layers": "[{\"id\":\"65997eda-8b0f-4bac-96ac-5ffcee8010b8\",\"xPct\":11.416666666666666,\"yPct\":16.444444444444446,\"widthPct\":22.333333333333332,\"heightPct\":18.833333333333332,\"rotation\":0,\"opacity\":1,\"visible\":true,\"locked\":false,\"name\":\"Photo 1\",\"strokeColor\":\"#000000\",\"strokeWidth\":0,\"shadow\":{\"enabled\":false,\"color\":\"#000000\",\"angle\":-45,\"distance\":10,\"spread\":20},\"type\":\"photo-slot\",\"photoOrder\":1,\"shapeKind\":\"rectangle\"},{\"id\":\"74535835-d19c-4552-9a88-e2b0804cef5c\",\"xPct\":17.083333333333332,\"yPct\":47.22222222222222,\"widthPct\":32.916666666666664,\"heightPct\":21.38888888888889,\"rotation\":0,\"opacity\":1,\"visible\":true,\"locked\":false,\"name\":\"Photo 2\",\"strokeColor\":\"#000000\",\"strokeWidth\":0,\"shadow\":{\"enabled\":false,\"color\":\"#000000\",\"angle\":-45,\"distance\":10,\"spread\":20},\"type\":\"photo-slot\",\"photoOrder\":2,\"shapeKind\":\"rectangle\"},{\"id\":\"f447f7ab-68e4-48d0-8655-46882c13f698\",\"xPct\":53.666666666666664,\"yPct\":47.22222222222222,\"widthPct\":32.916666666666664,\"heightPct\":21.38888888888889,\"rotation\":0,\"opacity\":1,\"visible\":true,\"locked\":false,\"name\":\"Photo 3\",\"strokeColor\":\"#000000\",\"strokeWidth\":0,\"shadow\":{\"enabled\":false,\"color\":\"#000000\",\"angle\":-45,\"distance\":10,\"spread\":20},\"type\":\"photo-slot\",\"photoOrder\":3,\"shapeKind\":\"rectangle\"},{\"id\":\"f1183c14-6c94-41f7-9aab-5d15bcc53a75\",\"xPct\":17.083333333333332,\"yPct\":72.88888888888889,\"widthPct\":32.916666666666664,\"heightPct\":21.38888888888889,\"rotation\":0,\"opacity\":1,\"visible\":true,\"locked\":false,\"name\":\"Photo 4\",\"strokeColor\":\"#000000\",\"strokeWidth\":0,\"shadow\":{\"enabled\":false,\"color\":\"#000000\",\"angle\":-45,\"distance\":10,\"spread\":20},\"type\":\"photo-slot\",\"photoOrder\":4,\"shapeKind\":\"rectangle\"},{\"id\":\"c3449afe-a5a6-4c13-8125-6b42199080b3\",\"xPct\":53.666666666666664,\"yPct\":72.88888888888889,\"widthPct\":32.916666666666664,\"heightPct\":21.38888888888889,\"rotation\":0,\"opacity\":1,\"visible\":true,\"locked\":false,\"name\":\"Photo 5\",\"strokeColor\":\"#000000\",\"strokeWidth\":0,\"shadow\":{\"enabled\":false,\"color\":\"#000000\",\"angle\":-45,\"distance\":10,\"spread\":20},\"type\":\"photo-slot\",\"photoOrder\":5,\"shapeKind\":\"rectangle\"},{\"id\":\"a5b1b2f4-d73c-4170-8382-94c80653fe11\",\"xPct\":0,\"yPct\":0,\"widthPct\":100,\"heightPct\":100,\"rotation\":0,\"opacity\":1,\"visible\":true,\"locked\":false,\"name\":\"Background\",\"strokeColor\":\"#000000\",\"strokeWidth\":0,\"shadow\":{\"enabled\":false,\"color\":\"#000000\",\"angle\":-45,\"distance\":10,\"spread\":20},\"type\":\"image\",\"fileName\":\"Background.png\",\"lockAspect\":false,\"imageUrl\":\"/uploads/d559f9a68f8795f240421ba1e010d4d2.png\"}]",
     "background_color": "#FFFFFF",

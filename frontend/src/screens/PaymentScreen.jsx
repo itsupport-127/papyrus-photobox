@@ -13,7 +13,7 @@ import StepBadge from "../components/StepBadge";
 import StripNotice from "../components/StripNotice";
 import TemplateDecor from "../components/TemplateDecor";
 import PapyDecor, { PAPY_BG } from "../components/PapyDecor";
-import { PAPY_PAY_ICONS } from "../components/papyPayIcons";
+import { PAPY_PAY_ICONS, PAPY_SUCCESS_TEXT } from "../components/papyPayIcons";
 import { PAYMENT_ICONS } from "../components/paymentIcons";
 import BrandLogo from "../components/BrandLogo";
 import { useTr } from "../i18n";
@@ -390,24 +390,25 @@ function PrintChoice({ baseText, basePrice, unitPrice, max, remaining, onBack, o
 
 const fmtTimer = (sec) => `${String(Math.floor(sec / 60)).padStart(2, "0")}.${String(sec % 60).padStart(2, "0")}`; // 45 -> "00.45"
 
-/** Bingkai bersama layar QR & voucher: logo, pil judul, panel kuning + baki putih, pil hitung mundur. Isi baki = children. */
-function PayFrame({ title, titleBox, panel, tray, trayRadius, timerPos, remaining, onBack, children, below, glow = true, shape = "landscape" }) {
+/** Bingkai bersama layar QR & voucher (desain Papyrus): kain kotak-kotak + renda merah, banner judul bertekstur, kotak krem berbingkai merah, pil hitung mundur. Isi kotak = children. */
+function PayFrame({ title, stamp, panel, border = 12, timerPos, remaining, onBack, onNext, children, below, shape = "landscape", showLogo = true, hideStamp = false }) {
   const tr = useTr();
-  const logoPos = { portrait: { left: 410, top: 90, width: 260 }, square: { left: 470, top: 60, width: 260 }, landscape: { left: 129, top: 98, width: 212 } }[shape];
-  const backPos = { portrait: { left: 78, top: 1630 }, square: { left: 70, top: 1100 }, landscape: { left: 134, top: 955 } }[shape];
+  const logoPos = { portrait: { left: 90, top: 200, width: 170 }, square: { left: 70, top: 58, width: 144 }, landscape: { left: 110, top: 163, width: 144 } }[shape];
+  const backPos = { portrait: { left: 78, top: 1600 }, square: { left: 70, top: 1000 }, landscape: { left: 107, top: 872 } }[shape];
+  const nextPos = { portrait: { left: 754, top: 1600 }, square: { left: 882, top: 1000 }, landscape: { left: 1364, top: 872 } }[shape];
   return (
-    <div className="kiosk-screen strip-screen h-full w-full overflow-hidden" data-shape={shape}>
-      <TemplateDecor glow={glow} />
+    <div className="kiosk-screen strip-screen h-full w-full overflow-hidden" data-shape={shape} style={{ background: PAPY_BG }}>
+      <PapyDecor />
       <div className="strip-stage">
-        <BrandLogo draggable={false} className="strip-logo" style={{ left: U(logoPos.left), top: U(logoPos.top), width: U(logoPos.width) }} />
-        <h2 className="pay-title" style={{ left: U(titleBox.left), top: U(titleBox.top), width: U(titleBox.w), height: U(titleBox.h), fontSize: U(titleBox.fs) }}>{title}</h2>
+        {showLogo && <BrandLogo draggable={false} className="strip-logo" style={{ left: U(logoPos.left), top: U(logoPos.top), width: U(logoPos.width) }} />}
+        {!hideStamp && <h2 className="papy-stamp" style={{ left: U(stamp.left), top: U(stamp.top), width: U(670), height: U(130), fontSize: U(title.length > 22 ? 54 : title.length > 18 ? 62 : 70) }}>{title}</h2>}
 
-        <div className="strip-panel" style={{ left: U(panel.left), top: U(panel.top), width: U(panel.w), height: U(panel.h) }} />
-        <div className="strip-tray" style={{ left: U(tray.left), top: U(tray.top), width: U(tray.w), height: U(tray.h), borderRadius: U(trayRadius) }}>{children}</div>
+        <div className="papy-box" style={{ left: U(panel.left), top: U(panel.top), width: U(panel.w), height: U(panel.h), borderWidth: U(border) }}>{children}</div>
 
         {below}
-        <div className="pay-timer" role="timer" style={{ left: U(timerPos.left), top: U(timerPos.top), width: U(161), height: U(56), fontSize: U(40) }}>{fmtTimer(remaining)}</div>
-        {onBack && <button onClick={onBack} className="strip-btn" style={{ left: U(backPos.left), top: U(backPos.top), width: U(192), height: U(63), fontSize: U(30) }}>{tr("BACK", { id: "KEMBALI", en: "BACK" })}</button>}
+        <div className="pay-timer" role="timer" style={{ left: U(timerPos.left), top: U(timerPos.top), width: U(161), height: U(56), fontSize: U(38) }}>{fmtTimer(remaining)}</div>
+        {onBack && <button onClick={onBack} className="papy-btn" style={{ left: U(backPos.left), top: U(backPos.top), width: U(248), height: U(87), fontSize: U(34) }}>{tr("BACK", { id: "KEMBALI", en: "BACK" })}</button>}
+        {onNext && <button onClick={onNext} className="papy-btn" style={{ left: U(nextPos.left), top: U(nextPos.top), width: U(248), height: U(87), fontSize: U(34) }}>{tr("NEXT", { id: "LANJUT", en: "NEXT" })}</button>}
       </div>
     </div>
   );
@@ -419,58 +420,57 @@ function PaymentQr({ qrisData, qrisError, paid, remaining, onBack, onRetry, onUs
   const shape = useShape();
   const portrait = shape === "portrait";
   const P = shape === "square"
-    ? { titleBox: { left: 386, top: 190, w: 427, h: 96, fs: 64 }, panel: { left: 276, top: 320, w: 648, h: 596 }, tray: { left: 294, top: 338, w: 612, h: 560 }, timerPos: { left: 520, top: 940 }, amount: { left: 276, top: 1010 } }
+    ? { stamp: { left: 265, top: 150 }, panel: { left: 332, top: 310, w: 535, h: 535 }, timerPos: { left: 1000, top: 150 }, amount: { top: 860 } }
     : portrait
-    ? { titleBox: { left: 327, top: 430, w: 427, h: 96, fs: 64 }, panel: { left: 216, top: 544, w: 648, h: 596 }, tray: { left: 234, top: 562, w: 612, h: 560 }, timerPos: { left: 460, top: 1170 }, amount: { left: 216, top: 1250 } }
-    : { titleBox: { left: 651, top: 162, w: 427, h: 96, fs: 64 }, panel: { left: 540, top: 276, w: 648, h: 596 }, tray: { left: 558, top: 294, w: 612, h: 560 }, timerPos: { left: 784, top: 900 }, amount: { left: 540, top: 968 } };
+    ? { stamp: { left: 205, top: 420 }, panel: { left: 272, top: 600, w: 535, h: 535 }, timerPos: { left: 820, top: 150 }, amount: { top: 1155 } }
+    : { stamp: { left: paid ? 529 : 551, top: 195 }, panel: { left: paid ? 597 : 618, top: 345, w: 535, h: 535 }, timerPos: { left: 1470, top: 140 }, amount: { top: 892 } };
+  const amountLeft = P.panel.left + P.panel.w / 2 - 400;
   return (
     <PayFrame
       shape={shape}
       title={tr("Scan Here", { id: "Pindai di Sini", en: "Scan Here" })}
-      titleBox={P.titleBox}
+      stamp={P.stamp}
       panel={P.panel}
-      tray={P.tray}
-      trayRadius={85}
       timerPos={P.timerPos}
       remaining={remaining}
       onBack={paid ? null : onBack}
       below={!paid && qrisData?.amount > 0 ? (
         <>
-          <p className="pay-amount" style={{ left: U(P.amount.left), width: U(648), top: U(P.amount.top), fontSize: U(34) }}>Rp {qrisData.amount.toLocaleString("id-ID")}</p>
-          {savings && <p className="pay-amount" style={{ left: U(P.amount.left), width: U(648), top: U(P.amount.top + 52), fontSize: U(24), opacity: 0.9 }}>{tr("Hemat Rp {d}", { id: "Hemat Rp {d}", en: "You save Rp {d}" }, { d: Number(savings.discount).toLocaleString("id-ID") })}{savings.name ? ` · ${savings.name}` : ""}</p>}
-          {!savings && onUseCode && <button type="button" onClick={onUseCode} className="pay-amount" style={{ left: U(P.amount.left), width: U(648), top: U(P.amount.top + 52), fontSize: U(24), textDecoration: "underline", background: "none", border: 0, cursor: "pointer" }}>{tr("Punya kode diskon?", { id: "Punya kode diskon?", en: "Have a discount code?" })}</button>}
+          <p className="papy-pay-price" style={{ left: U(amountLeft), width: U(800), top: U(P.amount.top), fontSize: U(34) }}>Rp {qrisData.amount.toLocaleString("id-ID")}</p>
+          {savings && <p className="papy-pay-price" style={{ left: U(amountLeft), width: U(800), top: U(P.amount.top + 44), fontSize: U(24) }}>{tr("Hemat Rp {d}", { id: "Hemat Rp {d}", en: "You save Rp {d}" }, { d: Number(savings.discount).toLocaleString("id-ID") })}{savings.name ? ` · ${savings.name}` : ""}</p>}
+          {!savings && onUseCode && <button type="button" onClick={onUseCode} className="papy-pay-price" style={{ left: U(amountLeft), width: U(800), top: U(P.amount.top + 44), fontSize: U(24), textDecoration: "underline", background: "none", border: 0, cursor: "pointer" }}>{tr("Punya kode diskon?", { id: "Punya kode diskon?", en: "Have a discount code?" })}</button>}
         </>
       ) : null}
     >
       {paid ? (
-        <>
-          <p className="absolute left-0 right-0 text-center font-extrabold italic text-black" style={{ top: U(52), fontSize: U(58), lineHeight: `${U(66)}` }}>{tr("Payment", { id: "Pembayaran", en: "Payment" })}<br />{tr("successful", { id: "berhasil", en: "successful" })}</p>
-          <svg className="absolute" viewBox="0 0 280 280" fill="none" aria-hidden="true" style={{ left: U(166), top: U(222), width: U(280), height: U(280) }}>
-            <circle cx="140" cy="140" r="124" fill="#36B27E" stroke="#000" strokeWidth="3" />
-            <path d="M84 146 L124 186 L198 100" stroke="#fff" strokeWidth="26" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </>
+        <svg className="absolute inset-0" viewBox="609 357 511 511" width="100%" height="100%" aria-label="Payment successful">
+          <g dangerouslySetInnerHTML={{ __html: PAPY_SUCCESS_TEXT }} />
+          <g transform="translate(723 538)">
+            <circle cx="140" cy="140" r="121" fill="#3FA34D" />
+            <path d="M88 148 L126 186 L196 108" stroke="#EAE5D3" strokeWidth="24" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          </g>
+        </svg>
       ) : qrisError ? (
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center" style={{ padding: `0 ${U(60)}`, gap: U(22) }}>
-          <p className="font-bold text-[#E02843]" style={{ fontSize: U(32), lineHeight: 1.25 }}>{tr("QRIS cashless tidak dapat digunakan saat ini.", { id: "QRIS cashless tidak dapat digunakan saat ini.", en: "Cashless QRIS is unavailable right now." })}<br />{tr("Silakan hubungi CS untuk bantuan pembayaran.", { id: "Silakan hubungi CS untuk bantuan pembayaran.", en: "Please contact staff for payment help." })}</p>
-          <p style={{ fontSize: U(20), color: "#8A94A3", margin: 0 }}>{qrisError}</p>
+          <p className="papy-err" style={{ fontSize: U(30), lineHeight: 1.25 }}>{tr("QRIS cashless tidak dapat digunakan saat ini.", { id: "QRIS cashless tidak dapat digunakan saat ini.", en: "Cashless QRIS is unavailable right now." })}<br />{tr("Silakan hubungi CS untuk bantuan pembayaran.", { id: "Silakan hubungi CS untuk bantuan pembayaran.", en: "Please contact staff for payment help." })}</p>
+          <p style={{ fontSize: U(18), color: "#8C5A56", margin: 0 }}>{qrisError}</p>
           <div className="flex" style={{ gap: U(16) }}>
-            <button onClick={onRetry} className="strip-btn" style={{ width: U(180), height: U(60), fontSize: U(28), position: "static" }}>{tr("Coba lagi", { id: "Coba lagi", en: "Try again" })}</button>
-            {onUseVoucher && <button onClick={onUseVoucher} className="strip-btn strip-btn--next" style={{ width: U(220), height: U(60), fontSize: U(28), position: "static" }}>{tr("Pakai voucher", { id: "Pakai voucher", en: "Use voucher" })}</button>}
+            <button onClick={onRetry} className="papy-btn" style={{ width: U(190), height: U(66), fontSize: U(28), position: "static" }}>{tr("Coba lagi", { id: "Coba lagi", en: "Try again" })}</button>
+            {onUseVoucher && <button onClick={onUseVoucher} className="papy-btn" style={{ width: U(240), height: U(66), fontSize: U(28), position: "static" }}>{tr("Pakai voucher", { id: "Pakai voucher", en: "Use voucher" })}</button>}
           </div>
         </div>
       ) : qrisData ? (
-        <div className="absolute flex items-center justify-center" style={{ left: U(92), top: U(66), width: U(428), height: U(428) }}>
+        <div className="absolute flex items-center justify-center" style={{ left: U(41.5), top: U(41.5), width: U(428), height: U(428) }}>
           {qrisData.qrImageUrl ? (
             // Mode ASLI: Midtrans sudah kasih gambar QR jadi, tinggal tampilkan
-            <img src={qrisData.qrImageUrl} alt="QRIS" className="w-full h-full object-contain" draggable={false} />
+            <img src={qrisData.qrImageUrl} alt="QRIS" className="w-full h-full object-contain" draggable={false} style={{ mixBlendMode: "multiply" }} />
           ) : (
             // Mode SIMULASI: generate QR dari string dummy
-            <QRCodeSVG value={qrisData.qrString} className="w-full h-full" />
+            <QRCodeSVG value={qrisData.qrString} bgColor="transparent" fgColor="#1a1a1a" className="w-full h-full" />
           )}
         </div>
       ) : (
-        <p className="absolute inset-0 flex items-center justify-center italic font-bold text-[#55606E]" style={{ fontSize: U(34) }}>{tr("Menyiapkan QRIS...", { id: "Menyiapkan QRIS...", en: "Preparing QRIS..." })}</p>
+        <p className="papy-err absolute inset-0 flex items-center justify-center" style={{ fontSize: U(36), fontStyle: "italic" }}>{tr("Menyiapkan QRIS...", { id: "Menyiapkan QRIS...", en: "Preparing QRIS..." })}</p>
       )}
     </PayFrame>
   );
@@ -482,38 +482,40 @@ function PaymentVoucher({ qrisDown, value, onChange, error, onSubmit, onBack, re
   const showWinKb = kbMode === "windows" && window.electronAPI?.kiosk?.showTouchKeyboard;
   const shape = useShape();
   const portrait = shape === "portrait";
+  // Tanpa keyboard layar: posisi persis desain; dengan keyboard layar: kotak input naik supaya keyboard muat
+  const kbOn = !!useKeyboard;
   const V = shape === "square"
-    ? { titleBox: { left: 335, top: 330, w: 530, h: 67, fs: 36 }, panel: { left: 150, top: 420, w: 900, h: 208 }, tray: { left: 170, top: 438, w: 860, h: 172 }, timerPos: { left: 980, top: 60 },
-        next: { left: 960, top: 1090 }, paste: { left: 380, top: 655 }, kbBtn: { left: 570, top: 655 }, err: { left: 150, width: 900, top: 705 }, kb: { left: 150, top: 760, width: 900 }, kbSize: { keyW: 80, keyH: 70, keyGap: 10, keyFs: 30, keyR: 14 } }
+    ? { stamp: { left: 265, top: kbOn ? 130 : 300 }, panel: { left: 176, top: kbOn ? 318 : 490, w: 848, h: 208 }, timerPos: { left: 1000, top: kbOn ? 165 : 150 },
+        paste: { top: kbOn ? 541 : 713 }, kbBtn: { top: kbOn ? 541 : 713 }, err: { left: 150, width: 900, top: kbOn ? 585 : 757 }, kb: { left: 150, top: 625, width: 900 }, kbSize: { keyW: 80, keyH: 70, keyGap: 10, keyFs: 30, keyR: 14 } }
     : portrait
-    ? { titleBox: { left: 275, top: 640, w: 530, h: 67, fs: 36 }, panel: { left: 90, top: 730, w: 900, h: 208 }, tray: { left: 110, top: 748, w: 860, h: 172 }, timerPos: { left: 880, top: 120 },
-        next: { left: 810, top: 1630 }, paste: { left: 330, top: 965 }, kbBtn: { left: 520, top: 965 }, err: { left: 90, width: 900, top: 1015 }, kb: { left: 90, top: 1070, width: 900 }, kbSize: { keyW: 80, keyH: 84, keyGap: 10, keyFs: 34, keyR: 14 } }
-    : { titleBox: { left: 600, top: 342, w: 529, h: 67, fs: 36 }, panel: { left: 440, top: 438, w: 848, h: 208 }, tray: { left: 460, top: 456, w: 808, h: 172 }, timerPos: { left: 1455, top: 127 },
-        next: { left: 1434, top: 968 }, paste: { left: 793, top: 680 }, kbBtn: { left: 952, top: 680 }, err: { left: 440, width: 848, top: 722 }, kb: { left: 452, top: 765, width: 830 }, kbSize: { keyW: 74.5, keyH: 50, keyGap: 9.3, keyFs: 26, keyR: 12 } };
+    ? { stamp: { left: 205, top: 545 }, panel: { left: 116, top: 750, w: 848, h: 208 }, timerPos: { left: 820, top: 150 },
+        paste: { top: 985 }, kbBtn: { top: 985 }, err: { left: 90, width: 900, top: 1035 }, kb: { left: 90, top: 1080, width: 900 }, kbSize: { keyW: 80, keyH: 84, keyGap: 10, keyFs: 34, keyR: 14 } }
+    : { stamp: { left: 529, top: kbOn ? 170 : 290 }, panel: { left: 440, top: kbOn ? 355 : 470, w: 848, h: 208 }, timerPos: { left: 1470, top: kbOn ? 175 : 140 },
+        paste: { top: kbOn ? 577 : 692 }, kbBtn: { top: kbOn ? 577 : 692 }, err: { left: 440, width: 848, top: kbOn ? 619 : 736 }, kb: { left: 452, top: 655, width: 830 }, kbSize: { keyW: 74.5, keyH: 50, keyGap: 9.3, keyFs: 26, keyR: 12 } };
   // Tombol Tempel (+ Keyboard Windows bila ada) dipusatkan terhadap panel input, di semua bentuk layar
   const btnW = showWinKb ? 141 + 20 + 180 : 141;
   const pasteLeft = V.panel.left + V.panel.w / 2 - btnW / 2;
+  const ERR_ABOVE = V.stamp.top - 110;
   return (
     <PayFrame
       shape={shape}
-      glow={false}
-      title={tr("Input your voucher here", { id: "Masukkan kode vouchermu", en: "Input your voucher here" })}
-      titleBox={V.titleBox}
+      showLogo={false}
+      title={tr("Input your voucher", { id: "Masukkan kode vouchermu", en: "Input your voucher" })}
+      stamp={V.stamp}
       panel={V.panel}
-      tray={V.tray}
-      trayRadius={39}
+      border={18}
       timerPos={V.timerPos}
       remaining={remaining}
       onBack={onBack}
+      onNext={onSubmit}
       below={
         <>
-          {qrisDown && <p className="pay-price" style={{ left: U(V.panel.left), top: U(V.titleBox.top - 128), width: U(V.panel.w), fontSize: U(30), lineHeight: 1.3 }}>{tr("QRIS cashless tidak dapat digunakan saat ini.", { id: "QRIS cashless tidak dapat digunakan saat ini.", en: "Cashless QRIS is unavailable right now." })}<br />{tr("Silakan hubungi CS untuk bantuan pembayaran.", { id: "Silakan hubungi CS untuk bantuan pembayaran.", en: "Please contact staff for payment help." })}</p>}
-          <button onClick={onSubmit} className="strip-btn" style={{ left: U(V.next.left), top: U(V.next.top), width: U(179), height: U(62), fontSize: U(30) }}>{tr("NEXT", { id: "LANJUT", en: "NEXT" })}</button>
-          <button onClick={onPaste} className="pay-mini" style={{ left: U(pasteLeft), top: U(V.paste.top), width: U(141), height: U(38), fontSize: U(22) }}>{tr("📋 Tempel", { id: "📋 Tempel", en: "📋 Paste" })}</button>
-          {showWinKb && <button onClick={() => window.electronAPI.kiosk.showTouchKeyboard()} className="pay-mini" style={{ left: U(pasteLeft + 161), top: U(V.kbBtn.top), width: U(180), height: U(38), fontSize: U(22) }}>⌨ Keyboard</button>}
-          {(error || pasteMsg) && <p className="pay-error" style={{ left: U(V.err.left), width: U(V.err.width), top: U(V.err.top), fontSize: U(26) }}>{error || pasteMsg}</p>}
-          {!error && !pasteMsg && useKeyboard && String(value || "").length >= 3 && <p className="pay-error" style={{ left: U(V.err.left), width: U(V.err.width), top: U(V.err.top), fontSize: U(24), color: "#8A94A3" }}>{tr("Tahan tombol ⌫ untuk hapus semuanya", { id: "Tahan tombol ⌫ untuk hapus semuanya", en: "Hold the ⌫ key to clear everything" })}</p>}
-          {useKeyboard && <div style={{ left: U(V.kb.left), top: U(V.kb.top), width: U(V.kb.width) }}><OnScreenKeyboard scaled extended {...V.kbSize} value={value} maxLength={CODE_MAX} onChange={onChange} /></div>}
+          {qrisDown && <p className="papy-pay-price" style={{ left: U(V.panel.left), top: U(Math.max(V.stamp.top - 100, 130)), width: U(V.panel.w), fontSize: U(26), lineHeight: 1.25 }}>{tr("QRIS cashless tidak dapat digunakan saat ini.", { id: "QRIS cashless tidak dapat digunakan saat ini.", en: "Cashless QRIS is unavailable right now." })}<br />{tr("Silakan hubungi CS untuk bantuan pembayaran.", { id: "Silakan hubungi CS untuk bantuan pembayaran.", en: "Please contact staff for payment help." })}</p>}
+          <button onClick={onPaste} className="papy-mini" style={{ left: U(pasteLeft), top: U(V.paste.top), width: U(141), height: U(38), fontSize: U(22) }}>{tr("📋 Tempel", { id: "📋 Tempel", en: "📋 Paste" })}</button>
+          {showWinKb && <button onClick={() => window.electronAPI.kiosk.showTouchKeyboard()} className="papy-mini" style={{ left: U(pasteLeft + 161), top: U(V.kbBtn.top), width: U(180), height: U(38), fontSize: U(22) }}>⌨ Keyboard</button>}
+          {(error || pasteMsg) && <p className="papy-err" style={{ position: "absolute", textAlign: "center", left: U(V.err.left), width: U(V.err.width), top: U(V.err.top), fontSize: U(28) }}>{error || pasteMsg}</p>}
+          {!error && !pasteMsg && useKeyboard && String(value || "").length >= 3 && <p className="papy-err" style={{ position: "absolute", textAlign: "center", left: U(V.err.left), width: U(V.err.width), top: U(V.err.top), fontSize: U(24), opacity: .7 }}>{tr("Tahan tombol ⌫ untuk hapus semuanya", { id: "Tahan tombol ⌫ untuk hapus semuanya", en: "Hold the ⌫ key to clear everything" })}</p>}
+          {useKeyboard && <div style={{ left: U(V.kb.left), top: U(V.kb.top), width: U(V.kb.width) }}><OnScreenKeyboard papy scaled extended {...V.kbSize} value={value} maxLength={CODE_MAX} onChange={onChange} /></div>}
         </>
       }
     >

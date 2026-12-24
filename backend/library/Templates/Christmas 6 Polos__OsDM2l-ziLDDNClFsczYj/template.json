@@ -1,7 +1,7 @@
 {
   "format": "papyrus-library-template",
   "version": 1,
-  "savedAt": "2026-12-23T08:42:10.253Z",
+  "savedAt": "2026-12-24T03:56:37.310Z",
   "row": {
     "id": "OsDM2l-ziLDDNClFsczYj",
     "name": "Christmas 6 Polos",
@@ -11,7 +11,7 @@
     "canvas_width": 1200,
     "canvas_height": 1800,
     "slots": "[]",
-    "price": 0,
+    "price": 35000,
     "created_at": "2026-12-23 08:37:59",
     "layers": "[{\"visible\":true,\"locked\":false,\"id\":\"0dfbe16f-b694-4135-8956-b60ca6bbf74d\",\"xPct\":15.416666666666668,\"yPct\":22,\"widthPct\":21.666666666666668,\"heightPct\":14.166666666666666,\"rotation\":0,\"opacity\":1,\"name\":\"Photo 1\",\"strokeColor\":\"#000000\",\"strokeWidth\":0,\"shadow\":{\"enabled\":false,\"color\":\"#000000\",\"angle\":-45,\"distance\":10,\"spread\":20},\"type\":\"photo-slot\",\"photoOrder\":1,\"shapeKind\":\"rectangle\"},{\"visible\":true,\"locked\":false,\"id\":\"62c12aca-e59f-419a-8af8-c859b9ef698e\",\"xPct\":40.75,\"yPct\":22.333333333333332,\"widthPct\":20.666666666666668,\"heightPct\":14.61111111111111,\"rotation\":0,\"opacity\":1,\"name\":\"Photo 2\",\"strokeColor\":\"#000000\",\"strokeWidth\":0,\"shadow\":{\"enabled\":false,\"color\":\"#000000\",\"angle\":-45,\"distance\":10,\"spread\":20},\"type\":\"photo-slot\",\"photoOrder\":2,\"shapeKind\":\"rectangle\"},{\"visible\":true,\"locked\":false,\"id\":\"a2deac7b-78a7-47a5-9a4d-f62e31041ce7\",\"xPct\":65.75,\"yPct\":22.666666666666664,\"widthPct\":20.833333333333336,\"heightPct\":14.833333333333334,\"rotation\":0,\"opacity\":1,\"name\":\"Photo 3\",\"strokeColor\":\"#000000\",\"strokeWidth\":0,\"shadow\":{\"enabled\":false,\"color\":\"#000000\",\"angle\":-45,\"distance\":10,\"spread\":20},\"type\":\"photo-slot\",\"photoOrder\":3,\"shapeKind\":\"rectangle\"},{\"visible\":true,\"locked\":false,\"id\":\"edca4934-4c73-4396-b204-a18208199d12\",\"xPct\":22.416666666666664,\"yPct\":51.55555555555556,\"widthPct\":55.75,\"heightPct\":40.94444444444444,\"rotation\":0,\"opacity\":1,\"name\":\"Photo 4\",\"strokeColor\":\"#000000\",\"strokeWidth\":0,\"shadow\":{\"enabled\":false,\"color\":\"#000000\",\"angle\":-45,\"distance\":10,\"spread\":20},\"type\":\"photo-slot\",\"photoOrder\":4,\"shapeKind\":\"rectangle\"},{\"visible\":true,\"locked\":false,\"id\":\"27d32473-d837-4ebc-ac77-6a5150364560\",\"xPct\":0,\"yPct\":0,\"widthPct\":100,\"heightPct\":100,\"rotation\":0,\"opacity\":1,\"name\":\"Template Christmas 2026-03\",\"strokeColor\":\"#000000\",\"strokeWidth\":0,\"shadow\":{\"enabled\":false,\"color\":\"#000000\",\"angle\":-45,\"distance\":10,\"spread\":20},\"type\":\"image\",\"fileName\":\"Untitled-2 - Copy.png\",\"lockAspect\":false,\"imageUrl\":\"/uploads/00c31bd00c55f04696ccae9caf3c587b.png\"}]",
     "background_color": "#FFFFFF",

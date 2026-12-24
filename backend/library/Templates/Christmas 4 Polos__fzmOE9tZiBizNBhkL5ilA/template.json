@@ -1,7 +1,7 @@
 {
   "format": "papyrus-library-template",
   "version": 1,
-  "savedAt": "2026-12-23T08:42:10.255Z",
+  "savedAt": "2026-12-24T03:56:37.312Z",
   "row": {
     "id": "fzmOE9tZiBizNBhkL5ilA",
     "name": "Christmas 4 Polos",
@@ -11,7 +11,7 @@
     "canvas_width": 1200,
     "canvas_height": 1800,
     "slots": "[]",
-    "price": 0,
+    "price": 35000,
     "created_at": "2026-12-23 08:38:00",
     "layers": "[{\"id\":\"91de58d1-b3f8-49b0-8967-0d5002eb6802\",\"xPct\":20.25,\"yPct\":22.77777777777778,\"widthPct\":33.416666666666664,\"heightPct\":31.722222222222225,\"rotation\":0,\"opacity\":1,\"visible\":true,\"locked\":false,\"name\":\"Photo 1\",\"strokeColor\":\"#000000\",\"strokeWidth\":0,\"shadow\":{\"enabled\":false,\"color\":\"#000000\",\"angle\":-45,\"distance\":10,\"spread\":20},\"type\":\"photo-slot\",\"photoOrder\":1,\"shapeKind\":\"rectangle\"},{\"id\":\"693db4a9-eed9-403a-9582-f858f8f56b24\",\"xPct\":61.75000000000001,\"yPct\":26.77777777777778,\"widthPct\":25.083333333333336,\"heightPct\":23.61111111111111,\"rotation\":0,\"opacity\":1,\"visible\":true,\"locked\":false,\"name\":\"Photo 2\",\"strokeColor\":\"#000000\",\"strokeWidth\":0,\"shadow\":{\"enabled\":false,\"color\":\"#000000\",\"angle\":-45,\"distance\":10,\"spread\":20},\"type\":\"photo-slot\",\"photoOrder\":2,\"shapeKind\":\"rectangle\"},{\"id\":\"af1dc28f-6dbb-450a-8c29-5062bce9b691\",\"xPct\":9.333333333333334,\"yPct\":71.33333333333334,\"widthPct\":19.666666666666664,\"heightPct\":18.5,\"rotation\":0,\"opacity\":1,\"visible\":true,\"locked\":false,\"name\":\"Photo 3\",\"strokeColor\":\"#000000\",\"strokeWidth\":0,\"shadow\":{\"enabled\":false,\"color\":\"#000000\",\"angle\":-45,\"distance\":10,\"spread\":20},\"type\":\"photo-slot\",\"photoOrder\":3,\"shapeKind\":\"rectangle\"},{\"id\":\"deec4f0e-7c5d-490f-9acb-9cd5e4817186\",\"xPct\":28.666666666666668,\"yPct\":55.77777777777778,\"widthPct\":24.916666666666668,\"heightPct\":23.61111111111111,\"rotation\":0,\"opacity\":1,\"visible\":true,\"locked\":false,\"name\":\"Photo 4\",\"strokeColor\":\"#000000\",\"strokeWidth\":0,\"shadow\":{\"enabled\":false,\"color\":\"#000000\",\"angle\":-45,\"distance\":10,\"spread\":20},\"type\":\"photo-slot\",\"photoOrder\":4,\"shapeKind\":\"rectangle\"},{\"id\":\"5d01488b-0532-40ad-83ec-0ebba5c14127\",\"xPct\":54.333333333333336,\"yPct\":51.55555555555556,\"widthPct\":40,\"heightPct\":38.166666666666664,\"rotation\":0,\"opacity\":1,\"visible\":true,\"locked\":false,\"name\":\"Photo 5\",\"strokeColor\":\"#000000\",\"strokeWidth\":0,\"shadow\":{\"enabled\":false,\"color\":\"#000000\",\"angle\":-45,\"distance\":10,\"spread\":20},\"type\":\"photo-slot\",\"photoOrder\":5,\"shapeKind\":\"rectangle\"},{\"id\":\"2d1800c9-d201-4c0f-9997-4663712a961c\",\"xPct\":0,\"yPct\":0,\"widthPct\":100,\"heightPct\":100,\"rotation\":0,\"opacity\":1,\"visible\":true,\"locked\":false,\"name\":\"Template Christmas 2026-03\",\"strokeColor\":\"#000000\",\"strokeWidth\":0,\"shadow\":{\"enabled\":false,\"color\":\"#000000\",\"angle\":-45,\"distance\":10,\"spread\":20},\"type\":\"image\",\"fileName\":\"Template Christmas 2026-05.png\",\"lockAspect\":false,\"imageUrl\":\"/uploads/7ac32c15531295bde706f4eeaf6b928a.png\"}]",
     "background_color": "#FFFFFF",

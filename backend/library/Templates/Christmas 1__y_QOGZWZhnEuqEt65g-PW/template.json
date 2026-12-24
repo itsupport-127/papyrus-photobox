@@ -1,7 +1,7 @@
 {
   "format": "papyrus-library-template",
   "version": 1,
-  "savedAt": "2026-12-23T08:42:10.258Z",
+  "savedAt": "2026-12-24T03:56:37.316Z",
   "row": {
     "id": "y_QOGZWZhnEuqEt65g-PW",
     "name": "Christmas 1",
@@ -11,7 +11,7 @@
     "canvas_width": 1200,
     "canvas_height": 1800,
     "slots": "[]",
-    "price": 0,
+    "price": 35000,
     "created_at": "2026-12-23 08:38:01",
     "layers": "[{\"id\":\"d4f539fb-a0f3-41bf-8638-f45204fba688\",\"xPct\":15.416666666666668,\"yPct\":22,\"widthPct\":21.666666666666668,\"heightPct\":14.166666666666666,\"rotation\":0,\"opacity\":1,\"visible\":true,\"locked\":false,\"name\":\"Photo 1\",\"strokeColor\":\"#000000\",\"strokeWidth\":0,\"shadow\":{\"enabled\":false,\"color\":\"#000000\",\"angle\":-45,\"distance\":10,\"spread\":20},\"type\":\"photo-slot\",\"photoOrder\":1,\"shapeKind\":\"rectangle\"},{\"id\":\"9efb36a9-4d67-4c01-a6ab-52ce233ec406\",\"xPct\":40.75,\"yPct\":22.333333333333332,\"widthPct\":20.666666666666668,\"heightPct\":14.61111111111111,\"rotation\":0,\"opacity\":1,\"visible\":true,\"locked\":false,\"name\":\"Photo 2\",\"strokeColor\":\"#000000\",\"strokeWidth\":0,\"shadow\":{\"enabled\":false,\"color\":\"#000000\",\"angle\":-45,\"distance\":10,\"spread\":20},\"type\":\"photo-slot\",\"photoOrder\":2,\"shapeKind\":\"rectangle\"},{\"id\":\"ae66f89f-58c1-4488-a2f1-cabc6d59edb4\",\"xPct\":65.75,\"yPct\":22.666666666666664,\"widthPct\":20.833333333333336,\"heightPct\":14.833333333333334,\"rotation\":0,\"opacity\":1,\"visible\":true,\"locked\":false,\"name\":\"Photo 3\",\"strokeColor\":\"#000000\",\"strokeWidth\":0,\"shadow\":{\"enabled\":false,\"color\":\"#000000\",\"angle\":-45,\"distance\":10,\"spread\":20},\"type\":\"photo-slot\",\"photoOrder\":3,\"shapeKind\":\"rectangle\"},{\"id\":\"c7ec5817-8d1d-454c-9c04-e90606150d3a\",\"xPct\":22.416666666666664,\"yPct\":51.55555555555556,\"widthPct\":55.75,\"heightPct\":40.94444444444444,\"rotation\":0,\"opacity\":1,\"visible\":true,\"locked\":false,\"name\":\"Photo 4\",\"strokeColor\":\"#000000\",\"strokeWidth\":0,\"shadow\":{\"enabled\":false,\"color\":\"#000000\",\"angle\":-45,\"distance\":10,\"spread\":20},\"type\":\"photo-slot\",\"photoOrder\":4,\"shapeKind\":\"rectangle\"},{\"id\":\"44b3f338-2e38-487a-8374-d265c4513466\",\"xPct\":0,\"yPct\":0,\"widthPct\":100,\"heightPct\":100,\"rotation\":0,\"opacity\":1,\"visible\":true,\"locked\":false,\"name\":\"Template Christmas 2026-03\",\"strokeColor\":\"#000000\",\"strokeWidth\":0,\"shadow\":{\"enabled\":false,\"color\":\"#000000\",\"angle\":-45,\"distance\":10,\"spread\":20},\"type\":\"image\",\"fileName\":\"Template christmas + santa-06.png\",\"lockAspect\":false,\"imageUrl\":\"/uploads/f1d75f7b24feae82e361d35e72691e66.png\"}]",
     "background_color": "#FFFFFF",

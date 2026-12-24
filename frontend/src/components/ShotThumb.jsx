@@ -35,7 +35,7 @@ export function shapeStyle(kind, ar = 1) {
   return {};
 }
 
-export default function ShotThumb({ src, mode = "ratio", kind = "rect", slotAR = 1, boxAR = 1, mirror = false, U, edge = 4, onPhotoAR, retake = null, alt = "" }) {
+export default function ShotThumb({ src, mode = "ratio", kind = "rect", slotAR = 1, boxAR = 1, mirror = false, U, edge = 4, onPhotoAR, retake = null, alt = "", rim = "#fff" }) {
   const img = (objectFit) => (
     <img
       src={src}
@@ -49,7 +49,7 @@ export default function ShotThumb({ src, mode = "ratio", kind = "rect", slotAR =
   if (mode === "shape" || mode === "each") {
     return (
       <div style={{ position: "absolute", inset: 0, filter: `drop-shadow(0 ${U(3)} ${U(5)} rgba(0,0,0,.4))` }}>
-        <div style={{ position: "absolute", inset: 0, background: "#fff", ...shapeStyle(kind, boxAR) }} />
+        <div style={{ position: "absolute", inset: 0, background: rim, ...shapeStyle(kind, boxAR) }} />
         <div style={{ position: "absolute", inset: U(edge), overflow: "hidden", ...shapeStyle(kind, boxAR) }}>
           {img("cover")}
           {retake}

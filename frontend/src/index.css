@@ -180,9 +180,9 @@ html, body, #root {
   }
   .pay-price { text-align: center; color: #fff; font-weight: 700; font-style: italic; text-shadow: 0 1px 3px rgba(0, 0, 0, .25); }
   .pay-timer { /* pil hitung mundur (mm.ss) */
-    display: flex; align-items: center; justify-content: center; box-sizing: border-box; white-space: nowrap;
-    background: #fff; color: #000; border: max(1px, calc(var(--u) * 2)) solid #000; border-radius: 9999px;
-    font-weight: 700; font-style: italic; line-height: 1; font-variant-numeric: tabular-nums;
+    position: absolute; z-index: 4; display: flex; align-items: center; justify-content: center; box-sizing: border-box; white-space: nowrap;
+    background: #F2EADE; color: #C12128; border: max(1px, calc(var(--u) * 2)) solid #C12128; border-radius: 9999px;
+    font-family: "Instrument Serif", Georgia, serif; font-weight: 400; line-height: 1; font-variant-numeric: tabular-nums;
   }
   .pay-amount { text-align: center; color: #fff; font-weight: 700; font-style: italic; text-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
   .pay-input { /* kolom kode voucher di dalam baki putih */
@@ -411,3 +411,57 @@ textarea:not([readonly]) {
   border-top: max(1px, calc(var(--u) * 2)) solid #EAE5D3; border-bottom: max(1px, calc(var(--u) * 2)) solid #EAE5D3;
   font-family: "Instrument Serif", Georgia, serif; font-weight: 400; line-height: 1; letter-spacing: .01em; white-space: nowrap;
 }
+.papy-box { position: absolute; z-index: 3; box-sizing: border-box; background: #EAE5D3; border-style: solid; border-color: #C12128; box-shadow: 0 calc(var(--u) * 6) calc(var(--u) * 14) rgba(60, 10, 10, .28); }
+.papy-err { margin: 0; text-align: center; color: #A3201F; font-family: "Instrument Serif", Georgia, serif; font-weight: 400; }
+.papy-mini { position: absolute; z-index: 3; background: #F2EADE; color: #C12128; border: 2px solid #C12128; border-radius: 9999px; font-family: "Instrument Serif", Georgia, serif; white-space: nowrap; }
+.papy-paid { position: absolute; left: 0; right: 0; margin: 0; text-align: center; color: #C12128; font-family: "Instrument Serif", Georgia, serif; line-height: 1; }
+.papy-paid em { display: block; font-style: italic; }
+.papy-box .pay-input, .papy-box .pay-fake-input { color: #7A2E2A; font-family: "Instrument Serif", Georgia, serif; font-style: normal; font-weight: 400; }
+
+/* ---- Sesi foto & Cek foto gaya Papyrus ---- */
+.sess-camframe {
+  position: absolute; z-index: 6; left: 50%; top: 50%; pointer-events: none; background: center / 100% 100% no-repeat;
+  width: calc(var(--fw) + var(--u) * 86); height: calc(var(--fh) + var(--u) * 86);
+  transform: translate(calc(-50% + var(--u) * 0.5), calc(-50% - var(--yoff, calc(var(--u) * 3))));
+  filter: drop-shadow(0 calc(var(--u) * 4) calc(var(--u) * 6) rgba(60, 10, 10, .25));
+}
+.sess-live:not(.is-full) { border-radius: 0; width: calc(var(--fw) + var(--u) * 14); height: calc(var(--fh) + var(--u) * 14); }
+.sess-red {
+  position: absolute; z-index: 3; box-sizing: border-box; border: 0; border-radius: 9999px; background: #C12128; color: #F2EADE;
+  font-family: "Instrument Serif", Georgia, serif; font-weight: 400; line-height: 1; white-space: nowrap; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 calc(var(--u) * 3) calc(var(--u) * 5) rgba(60, 10, 10, .3);
+}
+.sess-red:active { transform: scale(.96); }
+.pay-timer.sess-timer { background: #C12128; color: #F2EADE; border-color: #C12128; gap: calc(var(--u) * 10); }
+.pay-timer.sess-timer.is-warn { background: #8E1217; animation: sessWarn 1s ease-in-out infinite; }
+@keyframes sessWarn { 0%, 100% { opacity: 1; } 50% { opacity: .6; } }
+.sess-title {
+  position: absolute; z-index: 4; box-sizing: border-box; display: flex; align-items: center; justify-content: center; white-space: nowrap;
+  background: #C12128; color: #F2EADE; border-radius: calc(var(--u) * 34); font-family: "Instrument Serif", Georgia, serif; font-weight: 400; line-height: 1;
+  box-shadow: 0 calc(var(--u) * 4) calc(var(--u) * 8) rgba(60, 10, 10, .3);
+}
+.sess-rvframe { position: absolute; z-index: 1; background: center / 100% 100% no-repeat; filter: drop-shadow(0 calc(var(--u) * 4) calc(var(--u) * 6) rgba(60, 10, 10, .25)); pointer-events: none; }
+.sess-rvtray { position: absolute; z-index: 2; background: #EAE5D3; overflow: hidden; }
+.sess-rvnum {
+  position: absolute; z-index: 3; display: flex; align-items: center; justify-content: center; border-radius: calc(var(--u) * 10);
+  background: rgba(193, 33, 40, .62); color: #F2EADE; font-family: "Instrument Serif", Georgia, serif; line-height: 1; pointer-events: none;
+}
+.sess-review__shot { border-radius: 0; border: max(2px, calc(var(--u) * 5)) solid #C12128; box-shadow: none; background: #000; }
+.sess-review__btn { background: #C12128; color: #F2EADE; border: 0; border-radius: 9999px; font-family: "Instrument Serif", Georgia, serif; font-weight: 400; font-style: normal; box-shadow: 0 calc(var(--u) * 3) calc(var(--u) * 5) rgba(60, 10, 10, .25); }
+.sess-tile {
+  color: #F2EADE; font-weight: 400; font-style: normal; background: #D9444B; border: max(2px, calc(var(--u) * 3)) solid #C12128; border-radius: 0;
+}
+.sess-tile.is-filled { border: max(2px, calc(var(--u) * 5)) solid #C12128; box-shadow: none; background: #000; }
+.sess-tile.is-next { border-color: #F2EADE; box-shadow: 0 0 0 max(2px, calc(var(--u) * 4)) #C12128; }
+.sess-tile__num { background: rgba(193, 33, 40, .8); color: #F2EADE; border: 0; font-family: "Instrument Serif", Georgia, serif; font-weight: 400; border-radius: calc(var(--u) * 8); }
+.sess-tile__retake { background: rgba(193, 33, 40, .92); font-family: "Instrument Serif", Georgia, serif; font-style: normal; font-weight: 400; }
+.sess-capture { background: #D9444B; border: max(3px, calc(var(--u) * 5)) solid #C12128; box-shadow: 0 calc(var(--u) * 5) calc(var(--u) * 9) rgba(60, 10, 10, .35); }
+@keyframes sess-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+.sess-mirror { position: absolute; z-index: 3; box-sizing: border-box; border: max(2px, calc(var(--u) * 3)) solid #C12128; border-radius: 9999px; background: #EAE5D3; overflow: hidden; }
+.sess-mirror__on { position: absolute; top: 0; height: 100%; border-radius: 9999px; background: #C12128; transition: left .2s ease, width .2s ease; }
+.sess-mirror button { position: absolute; top: 0; height: 100%; border: 0; background: transparent; color: rgba(60, 50, 40, .4); font-family: "Instrument Serif", Georgia, serif; z-index: 1; white-space: nowrap; }
+.sess-mirror button.is-on { color: #F2EADE; }
+
+.sess-fullrim { position: absolute; inset: 0; z-index: 16; pointer-events: none; }
+.sess-hint { left: 0; right: 0; width: max-content; margin: 0 auto; background: #C12128; color: #F2EADE; border-radius: 9999px; padding: .25em 1.1em; font-family: "Instrument Serif", Georgia, serif; font-style: normal; font-weight: 400; text-shadow: none; box-shadow: 0 3px 8px rgba(60, 10, 10, .35); }
+.sess-flash { background: #F2EADE; }
