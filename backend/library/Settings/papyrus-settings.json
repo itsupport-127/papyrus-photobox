@@ -1,7 +1,7 @@
 {
   "format": "papyrus-library-settings",
   "version": 1,
-  "savedAt": "2026-12-24T03:56:37.286Z",
+  "savedAt": "2026-12-24T08:09:58.719Z",
   "settings": {
     "event": {
       "name": "PAPYRUS",
@@ -269,7 +269,7 @@
         "triggerKeys": true
       },
       "capture": {
-        "manualScope": "all",
+        "manualScope": "first",
         "captureHint": "pulse",
         "manualTrigger": true,
         "autoSequence": true,

@@ -3,6 +3,7 @@ import appConfig from "../config/appConfig";
 import useCamera from "../hooks/useCamera";
 import useShotSequence from "../hooks/useShotSequence";
 import LiveView from "../components/LiveView";
+import PapyLoading from "../components/PapyLoading";
 import CountdownOverlay from "../components/CountdownOverlay";
 import { dataUrlToImageData, encodeGif, boomerangOrder } from "../utils/gif";
 import { uploadMedia } from "../services/sessionService";
@@ -164,9 +165,8 @@ export default function MediaCaptureScreen({ session, dispatch }) {
         {mode !== "gif" && count !== null && stage === "shoot" && <CountdownOverlay count={count} label={mode === "video" ? tr("Bersiap merekam", { id: "Bersiap merekam", en: "Get ready to record" }) : tr("Bersiap, mulai bergerak!", { id: "Bersiap, mulai bergerak!", en: "Get ready, start moving!" })} />}
 
         {stage === "processing" && (
-          <div className="absolute inset-0 bg-black/80 flex flex-col items-center justify-center gap-3">
-            <div className="w-10 h-10 border-4 border-white/30 border-t-white rounded-full animate-spin" />
-            <p className="text-lg">{tr("Memproses {title}...", { id: "Memproses {title}...", en: "Processing {title}..." }, { title: TITLE[mode] })}</p>
+          <div className="absolute inset-0 flex items-center justify-center" style={{ background: "rgba(60,10,10,.6)" }}>
+            <PapyLoading text={tr("Memproses {title}...", { id: "Memproses {title}...", en: "Processing {title}..." }, { title: TITLE[mode] })} />
           </div>
         )}
         {stage === "error" && (

@@ -13,6 +13,7 @@ import StepBadge from "../components/StepBadge";
 import StripNotice from "../components/StripNotice";
 import TemplateDecor from "../components/TemplateDecor";
 import PapyDecor, { PAPY_BG } from "../components/PapyDecor";
+import PapyLoading from "../components/PapyLoading";
 import { PAPY_PAY_ICONS, PAPY_SUCCESS_TEXT } from "../components/papyPayIcons";
 import { PAYMENT_ICONS } from "../components/paymentIcons";
 import BrandLogo from "../components/BrandLogo";
@@ -305,9 +306,9 @@ export default function PaymentScreen({ session, dispatch }) {
 
   // Menunggu daftar metode pembayaran dari backend
   return (
-    <div className="kiosk-screen h-full w-full flex items-center justify-center">
-      <TemplateDecor />
-      <p className="relative z-10 text-white/90 font-bold italic text-lg">{tr("Memeriksa metode pembayaran...", { id: "Memeriksa metode pembayaran...", en: "Checking payment methods..." })}</p>
+    <div className="kiosk-screen h-full w-full flex items-center justify-center relative overflow-hidden" style={{ background: PAPY_BG }}>
+      <PapyDecor />
+      <PapyLoading className="relative z-10" text={tr("Memeriksa metode pembayaran...", { id: "Memeriksa metode pembayaran...", en: "Checking payment methods..." })} />
     </div>
   );
 }

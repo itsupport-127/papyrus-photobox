@@ -463,5 +463,15 @@ textarea:not([readonly]) {
 .sess-mirror button.is-on { color: #F2EADE; }
 
 .sess-fullrim { position: absolute; inset: 0; z-index: 16; pointer-events: none; }
-.sess-hint { left: 0; right: 0; width: max-content; margin: 0 auto; background: #C12128; color: #F2EADE; border-radius: 9999px; padding: .25em 1.1em; font-family: "Instrument Serif", Georgia, serif; font-style: normal; font-weight: 400; text-shadow: none; box-shadow: 0 3px 8px rgba(60, 10, 10, .35); }
+.sess-hint { color: #fff; font-family: "Instrument Serif", Georgia, serif; font-style: normal; font-weight: 400; text-shadow: 0 2px 6px rgba(0, 0, 0, .75), 0 0 14px rgba(0, 0, 0, .5); }
 .sess-flash { background: #F2EADE; }
+
+/* Pop-up (foto besar, waktu habis, batal) gaya Papyrus */
+.modal-card { background: #EAE5D3; color: #7A2E2A; border-radius: 0; border: max(3px, 0.5vmin) solid #C12128; box-shadow: 0 8px 24px rgba(60, 10, 10, .45); font-family: "Instrument Serif", Georgia, serif; }
+.modal-card .display-h3, .modal-card h2, .modal-card h3 { font-family: "Instrument Serif", Georgia, serif; font-style: normal; font-weight: 400; color: #C12128; font-size: clamp(1.6rem, 4vmin, 2.6rem); line-height: 1.05; }
+.modal-card p { color: #7A2E2A; }
+.modal-card p.text-sm { font-size: clamp(1rem, 2.4vmin, 1.4rem); }
+.modal-card img { border: max(2px, .4vmin) solid #C12128; border-radius: 0; }
+.modal-card .btn-pop { font-family: "Instrument Serif", Georgia, serif; font-style: normal; font-weight: 400; font-size: clamp(1.2rem, 3vmin, 1.9rem); border: 0; border-radius: 9999px; background: #C12128; color: #F2EADE; box-shadow: 0 3px 6px rgba(60, 10, 10, .3); }
+.modal-card .btn-pop.btn-outline { background: #F2EADE; color: #C12128 !important; border: 2px solid #C12128; box-shadow: none; }
+.modal-card .btn-pop.btn-outline { border-color: #C12128 !important; }

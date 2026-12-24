@@ -5,7 +5,6 @@ import useCamera from "../hooks/useCamera";
 import useShotSequence from "../hooks/useShotSequence";
 import LiveView from "../components/LiveView";
 import CountdownOverlay from "../components/CountdownOverlay";
-import PapyDecor from "../components/PapyDecor";
 import WelcomeDecor, { WELCOME_BG } from "../components/WelcomeDecor";
 import camAUrl from "../assets/papy/cam-a.png";
 import camBUrl from "../assets/papy/cam-b.png";
@@ -213,7 +212,7 @@ export default function PhotoSessionScreen({ session, dispatch }) {
     const a = slotOf(p), b = slotOf(0);
     return a && b && (Math.abs((slotARof(a) || 0) - (slotARof(b) || 0)) > 0.02 || (a.shapeKind || "rect") !== (b.shapeKind || "rect"));
   });
-  const perSlot = thumbMode === "each" || (slotsDiffer && (thumbMode === "ratio" || thumbMode === "shape"));
+  const perSlot = thumbMode === "each"; // pengaturan lain: semua kotak sama ukuran (ikut kamera / ikut slot pertama)
   const slotFor = (p) => (perSlot ? slotOf(p) : slotOf(0));
   const kindOf = (p) => slotFor(p)?.shapeKind || "rect";
   const slotARat = (p) => slotARof(slotFor(p)) || aspect || 1.5;
@@ -366,7 +365,6 @@ export default function PhotoSessionScreen({ session, dispatch }) {
         )}
       </div>
 
-      {fullscreen && <div aria-hidden="true" className="sess-fullrim"><PapyDecor /></div>}
       {!fullscreen && !reviewing && (
         <div aria-hidden="true" className="sess-camframe" style={{ "--fw": U(frame.w), "--fh": U(frame.h), "--yoff": U(stacked ? V(0, 900, 600) - frameCenterY : 3), backgroundImage: `url(${boxAspect >= 1.45 ? camAUrl : camBUrl})` }} />
       )}
