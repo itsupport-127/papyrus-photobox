@@ -1,49 +1,65 @@
 import React, { useRef, useState } from "react";
 import { useTr } from "../i18n";
-import { ChevronLeft, Trash2, ZoomIn } from "lucide-react";
+import { ChevronLeft, Trash2, ZoomIn, Timer } from "lucide-react";
 import SlotGestureLayer from "../components/SlotGestureLayer";
 import PhotoAdjustModal from "../components/PhotoAdjustModal";
 import { LayerContent, LayerBox, containerStyle } from "../components/TemplatePreview";
-import SesiDecor from "../components/SesiDecor";
+import WelcomeDecor, { WELCOME_BG } from "../components/WelcomeDecor";
+import BrandLogo from "../components/BrandLogo";
+import PapyScrollBar from "../components/PapyScrollBar";
 import StickerStep, { StickerStatic } from "../components/StickerStep";
 import { photoSlotPlan } from "../utils/templatePhotos";
 import { getFilterOptions } from "../utils/filters";
 import FilteredImg from "../components/FilteredImg";
 import { trackPointerDrag } from "../utils/dragGesture";
-import ScrollButtons from "../components/ScrollButtons";
 import appConfig from "../config/appConfig";
 import useCountdown from "../hooks/useCountdown";
 import useShape from "../hooks/useShape";
+import edLandUrl from "../assets/papy/ed-land.png";
+import edPortUrl from "../assets/papy/ed-port.png";
+import edSqUrl from "../assets/papy/ed-sq.png";
 
 // Satuan desain: 1 = 1px pada kanvas 1728x1117 (lihat .strip-screen di index.css)
 const U = (n) => `calc(var(--u) * ${n})`;
 const fit = (ar, maxW, maxH) => (ar >= maxW / maxH ? { w: maxW, h: maxW / ar } : { w: maxH * ar, h: maxH });
+const EDF = 55; // tebal bingkai renda (px desain)
+const FRAME_URL = { landscape: edLandUrl, portrait: edPortUrl, square: edSqUrl };
 
-// Posisi per bentuk layar. Landscape = desain "Edit frame" (kanvas 1728x1117); portrait = kanvas 1080x1800 (bingkai + daftar foto di atas, pengaturan di bawah).
+// Posisi per bentuk layar (desain Papyrus). Landscape = desain "pilih foto / filter" (kanvas 1728x1117);
+// portrait (1080x1800) & square (1200x1200) memakai susunan yang sama, disesuaikan ruangnya.
 const LAYOUT = {
   landscape: {
-    card: { left: 65.5, top: 55.5, width: 1598, height: 1006, r: 72.5 }, divider: { left: 977, top: 116, width: 1, height: 857 }, timer: { left: 1341, top: 8 },
-    preview: { x: 170, y: 245, w: 381, h: 566 }, list: { left: 630, top: 168, width: 294, height: 809 }, tile: { w: 244, h: 162.7, gap: 27 },
-    scroll: { up: { left: 928, top: 168 }, down: { left: 928, top: 931 }, track: { left: 947, top: 232, height: 640 } },
-    mirror: { left: 1116, top: 114 }, filters: { left: 1041, top: 242, width: 539, height: 402, cols: 3, centers: [135, 273, 411] },
-    glass: { left: 993, top: 81, width: 635, height: 941, r: 70 }, next: { left: 1134, top: 726, topLater: 761 }, trash: { left: 318, top: 859 }, back: { left: 170, top: 857 },
-    hint: { left: 1000, top: 850, width: 620 }, adj: { left: 170, top: 968, width: 381, height: 70, font: 30, label: "Zoom / Geser" },
+    panel: { x: 19, y: 85, w: 1690, h: 1018 }, logo: { left: 789, top: 22, width: 149 }, timer: { left: 1530, top: 18, w: 167, h: 55, fs: 40 },
+    preview: { x: 160, y: 228, w: 379, h: 565 },
+    listBg: { left: 593, top: 179, width: 332, height: 808, r: 30 }, list: { left: 617, top: 255, width: 244, height: 696 }, tile: { w: 244, h: 162.7, gap: 27 }, bar: { left: 885, top: 195, height: 770 },
+    trash: { left: 160, top: 827, size: 66 }, adj: { left: 253, top: 829, width: 282, height: 64, font: 44, label: "Zoom/Geser" },
+    hint: { left: 150, top: 913, width: 390, font: 29 },
+    glass: { left: 973, top: 254, width: 638, height: 673, r: 150 },
+    mirror: { left: 1126, top: 327, scale: 1 },
+    filters: { left: 1044, top: 351, width: 496, height: 444, r: 109, cols: 3, centers: [109, 248, 386], r0: 69, step: 180, circle: 112, iw: 140, font: 25 },
+    next: { left: 1221, top: 832 }, nextLocked: { left: 1199, top: 913 }, lock: { cx: 1292, cy: 597, w: 130 },
   },
   square: {
-    card: { left: 20, top: 80, width: 1160, height: 1040, r: 72.5 }, divider: { left: 690, top: 130, width: 1, height: 960 }, timer: { left: 520, top: 30 },
-    preview: { x: 70, y: 150, w: 300, h: 740 }, list: { left: 400, top: 150, width: 270, height: 880 }, tile: { w: 230, h: 153.3, gap: 24 },
-    scroll: { up: { left: 674, top: 150 }, down: { left: 674, top: 984 }, track: { left: 693, top: 214, height: 711 } },
-    mirror: { left: 742, top: 150, scale: 0.85 }, filters: { left: 730, top: 270, width: 410, height: 580, cols: 3, centers: [75, 205, 335] },
-    glass: { left: 700, top: 110, width: 470, height: 1000, r: 70 }, next: { left: 753, top: 900, topLater: 900 }, trash: { left: 171, top: 920 }, back: { left: 70, top: 920 },
-    hint: { left: 710, top: 1020, width: 450 }, adj: { left: 70, top: 1030, width: 300, height: 70, font: 28, label: "Zoom / Geser" },
+    panel: { x: 15, y: 65, w: 1170, h: 1110 }, logo: { left: 525, top: 6, width: 150 }, timer: { left: 1010, top: 18, w: 167, h: 55, fs: 40 },
+    preview: { x: 85, y: 140, w: 290, h: 700 },
+    listBg: { left: 395, top: 140, width: 290, height: 900, r: 30 }, list: { left: 417, top: 160, width: 215, height: 860 }, tile: { w: 215, h: 143.3, gap: 22 }, bar: { left: 647, top: 155, height: 870 },
+    trash: { left: 85, top: 860, size: 66 }, adj: { left: 163, top: 861, width: 212, height: 64, font: 38, label: "Zoom/Geser" },
+    hint: { left: 80, top: 945, width: 310, font: 24 },
+    glass: { left: 710, top: 140, width: 400, height: 900, r: 110 },
+    mirror: { left: 769, top: 170, scale: 0.85 },
+    filters: { left: 730, top: 260, width: 360, height: 560, r: 70, cols: 3, centers: [65, 180, 295], r0: 30, step: 165, circle: 92, iw: 110, font: 21 },
+    next: { left: 839, top: 850 }, nextLocked: { left: 817, top: 980 }, lock: { cx: 910, cy: 540, w: 120 },
   },
   portrait: {
-    card: { left: 30, top: 56, width: 1020, height: 1690, r: 72.5 }, divider: { left: 90, top: 905, width: 900, height: 1 }, timer: { left: 460, top: 8 },
-    preview: { x: 60, y: 110, w: 450, h: 660 }, list: { left: 540, top: 110, width: 410, height: 770 }, tile: { w: 340, h: 226.7, gap: 24 },
-    scroll: { up: { left: 958, top: 110 }, down: { left: 958, top: 834 }, track: { left: 977, top: 174, height: 601 } },
-    mirror: { left: 308, top: 950 }, filters: { left: 90, top: 1060, width: 900, height: 420, cols: 4, centers: [112, 337, 562, 787] },
-    glass: { left: 60, top: 925, width: 960, height: 800, r: 70 }, next: { left: 358, top: 1600, topLater: 1600 }, trash: { left: 236, top: 782 }, back: { left: 60, top: 782 },
-    hint: { left: 140, top: 1510, width: 800 }, adj: { left: 346, top: 785, width: 190, height: 92, font: 20, label: "Zoom/Geser" },
+    panel: { x: 10, y: 75, w: 1060, h: 1690 }, logo: { left: 450, top: 14, width: 180 }, timer: { left: 893, top: 18, w: 167, h: 55, fs: 40 },
+    preview: { x: 75, y: 150, w: 440, h: 640 },
+    listBg: { left: 535, top: 150, width: 376, height: 690, r: 30 }, list: { left: 559, top: 170, width: 300, height: 650 }, tile: { w: 300, h: 200, gap: 24 }, bar: { left: 871, top: 165, height: 660 },
+    trash: { left: 75, top: 808, size: 66 }, adj: { left: 153, top: 810, width: 362, height: 64, font: 44, label: "Zoom/Geser" },
+    hint: { left: 75, top: 890, width: 860, font: 28 },
+    glass: { left: 75, top: 955, width: 930, height: 740, r: 110 },
+    mirror: { left: 375, top: 985, scale: 1 },
+    filters: { left: 100, top: 1065, width: 880, height: 430, r: 80, cols: 4, centers: [110, 330, 550, 770], r0: 30, step: 190, circle: 112, iw: 150, font: 25 },
+    next: { left: 469, top: 1560 }, nextLocked: { left: 447, top: 1630 }, lock: { cx: 540, cy: 1280, w: 150 },
   },
 };
 
@@ -108,7 +124,9 @@ export default function EditorScreen({ session, dispatch }) {
   const curFilterCat = filterCat === "all" || filterCat === "none" || filterCats.includes(filterCat) ? filterCat : autoFilterCat;
   const filterOptions = !showFilterTabs || curFilterCat === "all" ? allFilterOptions
     : allFilterOptions.filter((f) => f.id === "none" || (curFilterCat === "none" ? !f.category : f.category === curFilterCat));
-  const FTAB = showFilterTabs ? 62 : 0; // tinggi baris tab di dalam panel filter
+  const TABTOP = shape === "landscape" ? 42 : 14; // landscape: tombol Mirror menumpang di tepi atas kotak filter, jadi tab diturunkan
+  const FTAB = showFilterTabs ? TABTOP + 44 : 0; // tinggi area tab di dalam panel filter
+  const R0 = showFilterTabs ? 0 : L.filters.r0; // awal baris filter (kalau ada tab, daftar dimulai di bawah tab)
   const swatchPhoto = session.shots[chosen.find((v) => v != null)] ?? session.shots[0];
 
   const removeSlot = (slot) => {
@@ -170,13 +188,14 @@ export default function EditorScreen({ session, dispatch }) {
 
   return (
     <div className="kiosk-screen strip-screen h-full w-full overflow-hidden select-none" data-shape={shape}>
-      <div className="absolute inset-0"><SesiDecor /></div>
+      <div className="absolute inset-0" style={{ background: WELCOME_BG }}><WelcomeDecor /></div>
 
       <div className="strip-stage">
-        {/* Kartu putih */}
-        <div style={{ left: U(L.card.left), top: U(L.card.top), width: U(L.card.width), height: U(L.card.height), background: "#fff", border: "3px solid #000", borderRadius: U(L.card.r), boxSizing: "border-box" }} />
-        <div style={{ left: U(L.divider.left), top: U(L.divider.top), width: L.divider.width > 1 ? U(L.divider.width) : 1, height: L.divider.height > 1 ? U(L.divider.height) : 1, background: "#CECECE" }} />
-        <div className="pay-timer" role="timer" style={{ left: U(L.timer.left), top: U(L.timer.top), width: U(161), height: U(40), fontSize: U(28) }}>{timerText}</div>
+        <BrandLogo draggable={false} className="strip-logo" style={{ left: U(L.logo.left), top: U(L.logo.top), width: U(L.logo.width) }} />
+        {/* Bingkai renda merah + alas krem */}
+        <div className="sess-rvframe" style={{ left: U(L.panel.x), top: U(L.panel.y), width: U(L.panel.w), height: U(L.panel.h), backgroundImage: `url(${FRAME_URL[shape]})`, zIndex: 0 }} />
+        <div className="sess-rvtray" style={{ left: U(L.panel.x + EDF), top: U(L.panel.y + EDF), width: U(L.panel.w - 2 * EDF), height: U(L.panel.h - 2 * EDF), zIndex: 0 }} />
+        <div className="pay-timer sess-timer" role="timer" style={{ left: U(L.timer.left), top: U(L.timer.top), width: U(L.timer.w), height: U(L.timer.h), fontSize: U(L.timer.fs), zIndex: 3 }}><Timer aria-hidden="true" strokeWidth={2.6} style={{ width: U(28), height: U(28) }} />{timerText.replace(".", ":")}</div>
 
         {/* Pratinjau template (bingkai) */}
         <div style={{ left: U(PREVIEW_BOX.x), top: U(PREVIEW_BOX.y), width: U(PREVIEW_BOX.w), height: U(PREVIEW_BOX.h), display: "flex", alignItems: "center", justifyContent: "center" }}>
@@ -202,8 +221,8 @@ export default function EditorScreen({ session, dispatch }) {
                   const hitStyle = {
                     position: "absolute", left: `${layer.xPct}%`, top: `${layer.yPct}%`, width: `${layer.widthPct}%`, height: `${layer.heightPct}%`,
                     transform: layer.rotation ? `rotate(${layer.rotation}deg)` : undefined, touchAction: "none", cursor: shot != null ? "grab" : "default", boxSizing: "border-box",
-                    outline: isOver ? "4px solid #E02843" : selectedSlot === idx ? "3px solid #E02843" : drag ? "2px dashed rgba(255,255,255,.9)" : "none", outlineOffset: -3,
-                    background: isOver ? "rgba(224,40,67,.22)" : "transparent", zIndex: 5,
+                    outline: isOver ? "4px solid #C12128" : selectedSlot === idx ? "3px solid #C12128" : drag ? "2px dashed rgba(255,255,255,.9)" : "none", outlineOffset: -3,
+                    background: isOver ? "rgba(193,33,40,.22)" : "transparent", zIndex: 5,
                   };
                   const onClick = () => { if (!suppressClick.current && shot != null) setSelectedSlot((s) => (s === idx ? null : idx)); };
                   return shot != null ? (
@@ -235,8 +254,9 @@ export default function EditorScreen({ session, dispatch }) {
         </div>
 
         {/* Daftar foto (scroll atas-bawah) di dekat bingkai */}
-        <div style={{ left: U(L.list.left), top: U(L.list.top), width: U(L.list.width), height: U(L.list.height), background: "#F5F5F5", borderRadius: U(34), overflow: "hidden" }}>
-          <div ref={listRef} className="ed-list" style={{ position: "absolute", inset: 0, touchAction: "pan-y", overflowY: "auto", overflowX: "hidden", padding: `${U(24)} 0`, display: "flex", flexDirection: "column", alignItems: "center", gap: U(TILE.gap), scrollbarWidth: "none" }}>
+        <div className="ed-listbg" style={{ left: U(L.listBg.left), top: U(L.listBg.top), width: U(L.listBg.width), height: U(L.listBg.height), borderRadius: U(L.listBg.r) }} />
+        <div style={{ left: U(L.list.left), top: U(L.list.top), width: U(L.list.width), height: U(L.list.height), overflow: "hidden", zIndex: 2 }}>
+          <div ref={listRef} className="ed-list" style={{ position: "absolute", inset: 0, touchAction: "pan-y", overflowY: "auto", overflowX: "hidden", padding: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: U(TILE.gap), scrollbarWidth: "none" }}>
             {session.shots.map((shot, i) => {
               const pos = chosen.indexOf(i);
               const used = pos >= 0;
@@ -245,14 +265,14 @@ export default function EditorScreen({ session, dispatch }) {
                 <button key={i} type="button" onClick={() => onTileClick(i)} onPointerDown={(e) => startDrag(e, i, null)}
                   aria-label={used ? tr("Foto {n}, ada di bingkai posisi {p}", { id: "Foto {n}, ada di bingkai posisi {p}", en: "Photo {n}, in frame position {p}" }, { n: i + 1, p: pos + 1 }) : tr("Pilih foto {n}", { id: "Pilih foto {n}", en: "Select photo {n}" }, { n: i + 1 })}
                   style={{
-                    position: "relative", flex: "none", width: U(TILE.w), height: "auto", padding: 0, border: 0, borderRadius: U(8), overflow: "hidden", background: "#ddd", display: "block", lineHeight: 0,
+                    position: "relative", flex: "none", width: U(TILE.w), height: "auto", padding: 0, border: 0, borderRadius: 0, overflow: "hidden", background: "#ddd", display: "block", lineHeight: 0,
                     touchAction: "none", opacity: drag?.shot === i ? 0.4 : dim ? 0.45 : 1,
-                    outline: selectedSlot === pos && used ? `${U(5)} solid #E02843` : used ? `${U(4)} solid #FDB533` : "none", outlineOffset: U(-4),
+                    outline: selectedSlot === pos && used ? `${U(6)} solid #C12128` : used ? `${U(4)} solid rgba(193,33,40,.75)` : "none", outlineOffset: U(-4),
                   }}>
                   {/* Foto ditampilkan UTUH (tidak dipotong): tinggi mengikuti rasio asli hasil jepretan, sesuai pengaturan kamera/bingkai yang dipakai */}
                   <img src={shot} alt="" draggable={false} style={{ display: "block", width: "100%", height: "auto", aspectRatio: `auto ${TILE.w} / ${TILE.h}`, pointerEvents: "none", transform: mirror ? "scaleX(-1)" : undefined }} />
                   {used && (
-                    <span style={{ position: "absolute", top: U(8), left: U(8), width: U(40), height: U(40), borderRadius: "50%", background: "#FDB533", border: "1px solid #000", color: "#3A2E00", fontWeight: 800, fontSize: U(24), display: "flex", alignItems: "center", justifyContent: "center" }}>{pos + 1}</span>
+                    <span style={{ position: "absolute", top: U(8), left: U(8), width: U(40), height: U(40), borderRadius: "50%", background: "#C12128", border: `${U(2)} solid #EAE5D3`, color: "#F2EADE", fontFamily: '"Instrument Serif", Georgia, serif', fontSize: U(28), lineHeight: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>{pos + 1}</span>
                   )}
                 </button>
               );
@@ -260,90 +280,108 @@ export default function EditorScreen({ session, dispatch }) {
           </div>
         </div>
 
-        {/* Bantuan scroll untuk daftar foto: tombol ▲ ▼ + penanda posisi, di celah antara daftar dan garis pemisah */}
-        <ScrollButtons scrollRef={listRef} deps={session.shots.length} size={46}
-          up={L.scroll.up} down={L.scroll.down} track={L.scroll.track} />
+        {/* Penggulung daftar foto (gagang merah beralur) */}
+        <PapyScrollBar scrollRef={listRef} deps={session.shots.length} track={L.bar} />
 
-        {/* ===== Panel kanan ===== */}
-        <>
-            <div style={{ left: 0, top: 0, width: "100%", height: "100%", pointerEvents: locked ? "none" : "auto", filter: locked ? `blur(${U(9)})` : "none", transition: "filter .25s ease" }} aria-hidden={locked}>
-              {/* Mirror / No Mirror */}
-              <div style={{ display: mirrorChoice ? undefined : "none", position: "absolute", left: U(L.mirror.left), top: U(L.mirror.top), width: U(464), height: U(80), borderRadius: U(40), background: "#DBDBDB", overflow: "hidden", transform: L.mirror.scale ? `scale(${L.mirror.scale})` : undefined, transformOrigin: "left top" }}>
-                <div style={{ position: "absolute", top: 0, height: "100%", borderRadius: U(40), background: "#E02843", transition: "left .2s ease, width .2s ease", left: mirror ? 0 : U(185), width: mirror ? U(196) : U(279) }} />
-                <button type="button" tabIndex={locked ? -1 : 0} onClick={() => dispatch({ type: "SET_MIRROR", payload: { mirror: true } })} style={toggleText(0, 196)}>{tr("Mirror", { id: "Mirror", en: "Mirror" })}</button>
-                <button type="button" tabIndex={locked ? -1 : 0} onClick={() => dispatch({ type: "SET_MIRROR", payload: { mirror: false } })} style={toggleText(185, 279)}>{tr("No Mirror", { id: "Tanpa Mirror", en: "No Mirror" })}</button>
+        {/* ===== Panel kanan: panel merah (mirror + filter) ===== */}
+        <div className="ed-glass" style={{ left: U(L.glass.left), top: U(L.glass.top), width: U(L.glass.width), height: U(L.glass.height), borderRadius: U(L.glass.r) }} />
+        <div style={{ left: 0, top: 0, width: "100%", height: "100%", pointerEvents: locked ? "none" : "auto", filter: locked ? `blur(${U(9)})` : "none", transition: "filter .25s ease" }} aria-hidden={locked}>
+          {/* Filter */}
+          <div style={{ position: "absolute", left: U(L.filters.left), top: U(L.filters.top), width: U(L.filters.width), height: U(L.filters.height), borderRadius: U(L.filters.r), background: "#CF3F45", overflow: "hidden" }}>
+            {/* Kategori filter buatan admin */}
+            {showFilterTabs && (
+              <div style={{ position: "absolute", left: U(L.filters.r * 0.55), right: U(L.filters.r * 0.55), top: U(TABTOP), height: U(40), display: "flex", alignItems: "center", gap: U(8), overflowX: "auto", scrollbarWidth: "none", touchAction: "pan-x", zIndex: 2 }}>
+                {[{ id: "all", label: tr("Semua", { id: "Semua", en: "All" }) }, ...filterCats.map((c) => ({ id: c, label: c })), ...(hasUncat ? [{ id: "none", label: tr("Lainnya", { id: "Lainnya", en: "Other" }) }] : [])].map((c) => (
+                  <button key={c.id} type="button" tabIndex={locked ? -1 : 0} onClick={() => setFilterCat(c.id)}
+                    style={{ flex: "none", height: U(40), padding: `0 ${U(20)}`, borderRadius: 9999, border: `${U(2)} solid #F2EADE`, fontSize: U(26), fontFamily: '"Instrument Serif", Georgia, serif', background: curFilterCat === c.id ? "#F2EADE" : "transparent", color: curFilterCat === c.id ? "#C12128" : "#F2EADE", whiteSpace: "nowrap", lineHeight: 1 }}>{c.label}</button>
+                ))}
               </div>
-
-              {/* Filter */}
-              <div style={{ position: "absolute", left: U(L.filters.left), top: U(L.filters.top), width: U(L.filters.width), height: U(L.filters.height), borderRadius: U(32), background: "#F5F5F5", overflow: "hidden" }}>
-                {/* Daftar filter buatan admin: 3 kolom, bisa digulir kalau lebih dari 6 */}
-                {showFilterTabs && (
-                  <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: U(FTAB), display: "flex", alignItems: "center", gap: U(8), padding: `0 ${U(14)}`, overflowX: "auto", scrollbarWidth: "none", touchAction: "pan-x", zIndex: 2, background: "#F5F5F5" }}>
-                    {[{ id: "all", label: tr("Semua", { id: "Semua", en: "All" }) }, ...filterCats.map((c) => ({ id: c, label: c })), ...(hasUncat ? [{ id: "none", label: tr("Lainnya", { id: "Lainnya", en: "Other" }) }] : [])].map((c) => (
-                      <button key={c.id} type="button" tabIndex={locked ? -1 : 0} onClick={() => setFilterCat(c.id)}
-                        style={{ flex: "none", height: U(40), padding: `0 ${U(20)}`, borderRadius: 9999, border: "1px solid #000", fontSize: U(21), fontStyle: "italic", fontWeight: 700, background: curFilterCat === c.id ? "#E02843" : "#FFEAC5", color: curFilterCat === c.id ? "#fff" : "#000", whiteSpace: "nowrap" }}>{c.label}</button>
-                    ))}
-                  </div>
-                )}
-                <div className="ed-list" style={{ position: "absolute", left: 0, right: 0, bottom: 0, top: U(FTAB), overflowY: "auto", overflowX: "hidden", touchAction: "pan-y", scrollbarWidth: "none" }}>
-                  <div style={{ position: "relative", height: U(33 + (Math.ceil(filterOptions.length / L.filters.cols) - 1) * 186 + 165 + 24) }}>
-                    {filterOptions.map((f, i) => {
-                      const cx = L.filters.centers[i % L.filters.cols];
-                      const top = 33 + Math.floor(i / L.filters.cols) * 186;
-                      const on = filter === f.id;
-                      return (
-                        <button key={f.id} type="button" tabIndex={locked ? -1 : 0} onClick={() => dispatch({ type: "SET_FILTER", payload: { filter: f.id } })}
-                          style={{ position: "absolute", left: U(cx - 66.5), top: U(top), width: U(133), height: U(165), padding: 0, border: 0, borderRadius: U(32), background: on ? "#E2E2E2" : "transparent", display: "flex", flexDirection: "column", alignItems: "center" }}>
-                          <span style={{ marginTop: U(13), width: U(110), height: U(110), borderRadius: "50%", overflow: "hidden", display: "block", background: "#ccc" }}>
-                            {swatchPhoto && <FilteredImg src={swatchPhoto} filterId={f.id} maxSide={260} mirror={mirror} style={{ width: "100%", height: "100%", objectFit: "cover" }} />}
-                          </span>
-                          <span style={{ marginTop: U(8), fontSize: U(22), lineHeight: 1.1, color: "#222", fontWeight: 500, textAlign: "center", padding: `0 ${U(6)}` }}>{f.label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-                {filterOptions.length > L.filters.cols * 2 && <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: U(40), background: "linear-gradient(transparent, rgba(245,245,245,.97) 60%)", pointerEvents: "none", display: "flex", alignItems: "flex-end", justifyContent: "center", paddingBottom: U(4), fontSize: U(20), color: "#777" }}>{tr("Geser untuk filter lainnya ▾", { id: "Geser untuk filter lainnya ▾", en: "Scroll for more filters ▾" })}</div>}
+            )}
+            <div className="ed-list" style={{ position: "absolute", left: 0, right: 0, bottom: 0, top: U(FTAB), overflowY: "auto", overflowX: "hidden", touchAction: "pan-y", scrollbarWidth: "none" }}>
+              <div style={{ position: "relative", height: U(R0 + (Math.ceil(filterOptions.length / L.filters.cols) - 1) * L.filters.step + L.filters.circle + 8 + L.filters.font * 2.3 + 40) }}>
+                {filterOptions.map((f, i) => {
+                  const cx = L.filters.centers[i % L.filters.cols];
+                  const top = R0 + Math.floor(i / L.filters.cols) * L.filters.step;
+                  const on = filter === f.id;
+                  return (
+                    <button key={f.id} type="button" tabIndex={locked ? -1 : 0} onClick={() => dispatch({ type: "SET_FILTER", payload: { filter: f.id } })} aria-pressed={on}
+                      style={{ position: "absolute", left: U(cx - L.filters.iw / 2), top: U(top), width: U(L.filters.iw), padding: 0, border: 0, background: "transparent", display: "flex", flexDirection: "column", alignItems: "center" }}>
+                      <span style={{ marginTop: U(8), width: U(L.filters.circle), height: U(L.filters.circle), borderRadius: "50%", overflow: "hidden", display: "block", background: "#ccc", boxShadow: on ? `0 0 0 ${U(5)} #F2EADE` : "none" }}>
+                        {swatchPhoto && <FilteredImg src={swatchPhoto} filterId={f.id} maxSide={260} mirror={mirror} style={{ width: "100%", height: "100%", objectFit: "cover" }} />}
+                      </span>
+                      <span style={{ marginTop: U(8), fontSize: U(L.filters.font), lineHeight: 1.05, color: "#F2EADE", fontFamily: '"Instrument Serif", Georgia, serif', textAlign: "center", padding: `0 ${U(4)}`, textDecoration: on ? "underline" : "none", textUnderlineOffset: U(4) }}>{f.label}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
-            {/* Bingkai kaca saat masih terkunci (desain: panel abu-abu di belakang konten buram) */}
-            {locked && <div style={{ left: U(L.glass.left), top: U(L.glass.top), width: U(L.glass.width), height: U(L.glass.height), borderRadius: U(L.glass.r), background: "rgba(245,245,245,.72)", pointerEvents: "none" }} />}
-          </>
-        {/* NEXT: muncul setelah bingkai penuh */}
-        {full && (
-          <button type="button" className="strip-btn" onClick={() => (phase === "pick" ? setPhase("style") : phase === "style" && stickersOn ? setPhase("stickers") : dispatch({ type: "FINISH_EDITOR" }))}
-            style={{ left: U(L.next.left), top: U(phase === "pick" ? L.next.top : L.next.topLater), width: U(364), height: U(97), fontSize: U(66) }}>{tr("NEXT", { id: "LANJUT", en: "NEXT" })}</button>
+            {filterOptions.length > L.filters.cols * 2 && <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: U(38), background: "linear-gradient(transparent, rgba(207,63,69,.97) 60%)", pointerEvents: "none", display: "flex", alignItems: "flex-end", justifyContent: "center", paddingBottom: U(3), fontSize: U(20), color: "#F2EADE", fontFamily: '"Instrument Serif", Georgia, serif', fontStyle: "italic" }}>{tr("Geser untuk filter lainnya ▾", { id: "Geser untuk filter lainnya ▾", en: "Scroll for more filters ▾" })}</div>}
+          </div>
+          {/* Mirror / No Mirror */}
+          <div style={{ display: mirrorChoice ? undefined : "none", position: "absolute", left: U(L.mirror.left), top: U(L.mirror.top), width: U(331), height: U(57), borderRadius: 9999, background: "#EAE5D3", overflow: "hidden", transform: L.mirror.scale !== 1 ? `scale(${L.mirror.scale})` : undefined, transformOrigin: "left top" }}>
+            <div style={{ position: "absolute", top: U(2), height: U(53), borderRadius: 9999, background: "#C12128", transition: "left .2s ease, width .2s ease", left: mirror ? U(2) : U(148), width: mirror ? U(146) : U(181) }} />
+            <button type="button" tabIndex={locked ? -1 : 0} onClick={() => dispatch({ type: "SET_MIRROR", payload: { mirror: true } })} style={toggleText(0, 150, mirror)}>{tr("Mirror", { id: "Mirror", en: "Mirror" })}</button>
+            <button type="button" tabIndex={locked ? -1 : 0} onClick={() => dispatch({ type: "SET_MIRROR", payload: { mirror: false } })} style={toggleText(148, 183, !mirror)}>{tr("No Mirror", { id: "Tanpa Mirror", en: "No Mirror" })}</button>
+          </div>
+
+        </div>
+        {/* Langkah 1: panel buram + gembok hati sampai bingkai penuh */}
+        {locked && (
+          <div style={{ left: U(L.glass.left), top: U(L.glass.top), width: U(L.glass.width), height: U(L.glass.height), borderRadius: U(L.glass.r), background: "rgba(255,255,255,.16)", border: `${U(2)} solid rgba(255,255,255,.45)`, boxSizing: "border-box", pointerEvents: "none" }}>
+            <svg aria-hidden="true" viewBox="0 0 120 130" style={{ position: "absolute", left: U(L.lock.cx - L.glass.left - L.lock.w / 2), top: U(L.lock.cy - L.glass.top - (L.lock.w * 1.083) / 2), width: U(L.lock.w), height: U(L.lock.w * 1.083), overflow: "visible" }}>
+              <defs>
+                <linearGradient id="lkBody" x1="0.15" y1="0" x2="0.85" y2="1"><stop offset="0" stopColor="#FCE6E7" /><stop offset="1" stopColor="#EDB6BA" /></linearGradient>
+                <linearGradient id="lkShackle" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#FADADC" /><stop offset="1" stopColor="#EBB3B7" /></linearGradient>
+                <filter id="lkShadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="3" stdDeviation="3" floodColor="#8E1217" floodOpacity=".25" /></filter>
+              </defs>
+              <g filter="url(#lkShadow)" opacity=".96">
+                <path d="M31 66V40a29 29 0 0 1 58 0v26" fill="none" stroke="url(#lkShackle)" strokeWidth="13" strokeLinecap="round" />
+                <path d="M60 121C30 99 8 81 8 57 8 41 20 31 34 31c12 0 21 6 26 14 5-8 14-14 26-14 14 0 26 10 26 26 0 24-22 42-52 64z" fill="url(#lkBody)" />
+                <path d="M20 52c2-10 9-16 18-17" fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth="4" strokeLinecap="round" />
+                <circle cx="60" cy="67" r="4" fill="#E0636A" /><rect x="58" y="68" width="4" height="13" rx="2" fill="#E0636A" />
+              </g>
+            </svg>
+          </div>
         )}
 
-        {/* Kiri bawah: hapus (langkah 1) / kembali (langkah 2-3) */}
+        {/* NEXT: muncul setelah bingkai penuh. Langkah 1 = pil merah di bawah panel; langkah 2 = pil krem di dalam panel */}
+        {full && phase === "pick" && (
+          <button type="button" className="sess-red ed-cap" onClick={() => setPhase("style")}
+            style={{ left: U(L.nextLocked.left), top: U(L.nextLocked.top), width: U(186), height: U(60), fontSize: U(54), zIndex: 5 }}>{tr("Next", { id: "Lanjut", en: "Next" })}</button>
+        )}
+        {full && phase === "style" && (
+          <button type="button" className="ed-next ed-cap" onClick={() => (stickersOn ? setPhase("stickers") : dispatch({ type: "FINISH_EDITOR" }))}
+            style={{ left: U(L.next.left), top: U(L.next.top), width: U(142), height: U(54), fontSize: U(46) }}>{tr("Next", { id: "Lanjut", en: "Next" })}</button>
+        )}
+
+        {/* Kiri bawah: hapus (langkah 1) / kembali (langkah 2) */}
         {phase === "pick" ? (
-          <button ref={trashRef} type="button" className="strip-btn" aria-label={tr("Hapus foto dari bingkai", { id: "Hapus foto dari bingkai", en: "Remove photo from frame" })}
+          <button ref={trashRef} type="button" className="sess-red" aria-label={tr("Hapus foto dari bingkai", { id: "Hapus foto dari bingkai", en: "Remove photo from frame" })}
             disabled={selectedSlot === null} onClick={() => selectedSlot !== null && removeSlot(selectedSlot)}
-            style={{ left: U(L.trash.left), top: U(L.trash.top), width: U(98), height: U(98), padding: 0, display: "flex", alignItems: "center", justifyContent: "center",
-              opacity: selectedSlot === null && !drag ? 0.55 : 1, transform: drag?.overTrash ? "scale(1.25)" : undefined, background: drag?.overTrash ? "#B81C34" : undefined, transition: "transform .12s, opacity .15s" }}>
-            <Trash2 color="#fff" strokeWidth={2.6} style={{ width: U(44), height: U(44) }} />
+            style={{ left: U(L.trash.left), top: U(L.trash.top), width: U(L.trash.size), height: U(L.trash.size), padding: 0, zIndex: 4,
+              opacity: selectedSlot === null && !drag ? 0.55 : 1, transform: drag?.overTrash ? "scale(1.25)" : undefined, background: drag?.overTrash ? "#8E1217" : undefined, transition: "transform .12s, opacity .15s" }}>
+            <Trash2 color="#F2EADE" strokeWidth={2.4} style={{ width: U(32), height: U(32) }} />
           </button>
         ) : (
-          <button type="button" className="strip-btn" aria-label={tr("Kembali", { id: "Kembali", en: "Back" })} onClick={() => setPhase(phase === "stickers" ? "style" : "pick")}
-            style={{ left: U(L.back.left), top: U(L.back.top), width: U(97), height: U(97), padding: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <ChevronLeft color="#fff" strokeWidth={3.4} style={{ width: U(52), height: U(52) }} />
+          <button type="button" className="sess-red" aria-label={tr("Kembali", { id: "Kembali", en: "Back" })} onClick={() => setPhase("pick")}
+            style={{ left: U(L.trash.left), top: U(L.trash.top), width: U(L.trash.size), height: U(L.trash.size), padding: 0, zIndex: 4 }}>
+            <ChevronLeft color="#F2EADE" strokeWidth={3} style={{ width: U(38), height: U(38) }} />
           </button>
         )}
 
         {/* Zoom / Geser foto di dalam slot (langkah 1 & 2) */}
-        {filled > 0 && phase !== "stickers" && (
-          <button type="button" className="strip-btn" onClick={() => setAdjSlot(selectedSlot ?? chosen.findIndex((v) => v != null))}
-            style={{ left: U(L.adj.left), top: U(L.adj.top), width: U(L.adj.width), height: U(L.adj.height), fontSize: U(L.adj.font), padding: `0 ${U(10)}`, boxSizing: "border-box", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", gap: U(8), whiteSpace: "nowrap" }}>
-            <ZoomIn color="#fff" strokeWidth={2.6} style={{ width: U(L.adj.font + 4), height: U(L.adj.font + 4), flex: "none" }} /> {tr(L.adj.label, { id: L.adj.label, en: L.adj.label.replace("Geser", "Pan") })}
+        {filled > 0 && (
+          <button type="button" className="sess-red" onClick={() => setAdjSlot(selectedSlot ?? chosen.findIndex((v) => v != null))}
+            style={{ left: U(L.adj.left), top: U(L.adj.top), width: U(L.adj.width), height: U(L.adj.height), fontSize: U(L.adj.font), padding: `0 ${U(10)}`, overflow: "hidden", gap: U(10), zIndex: 4 }}>
+            <ZoomIn color="#F2EADE" strokeWidth={2.6} style={{ width: U(L.adj.font - 8), height: U(L.adj.font - 8), flex: "none" }} /> {tr(L.adj.label, { id: L.adj.label, en: L.adj.label.replace("Geser", "Pan") })}
           </button>
         )}
 
-        {/* Petunjuk singkat langkah 1 */}
-        {phase === "pick" && (
-          <p style={{ left: U(L.hint.left), top: U(L.hint.top), width: U(L.hint.width), textAlign: "center", fontSize: U(24), fontStyle: "italic", fontWeight: 700, color: "#55606E", margin: 0 }}>
-            {tr("{a}/{b} foto terpilih", { id: "{a}/{b} foto terpilih", en: "{a}/{b} photos selected" }, { a: filled, b: requiredSlots })}{full ? tr(" — seret untuk tukar, cubit dua jari untuk zoom", { id: " — seret untuk tukar, cubit dua jari untuk zoom", en: " — drag to swap, pinch with two fingers to zoom" }) : tr(" — ketuk atau seret foto ke bingkai", { id: " — ketuk atau seret foto ke bingkai", en: " — tap or drag a photo into the frame" })}
-          </p>
-        )}
+        {/* Petunjuk singkat */}
+        <p className="ed-hint" style={{ left: U(L.hint.left), top: U(L.hint.top), width: U(L.hint.width), fontSize: U(L.hint.font) }}>
+          {tr("{a}/{b} foto terpilih", { id: "{a}/{b} foto terpilih", en: "{a}/{b} photos selected" }, { a: filled, b: requiredSlots })}
+          <em>{phase === "style" ? tr(" — cubit dua jari untuk zoom", { id: " — cubit dua jari untuk zoom", en: " — pinch with two fingers to zoom" }) : full ? tr(" — seret untuk tukar, cubit dua jari untuk zoom", { id: " — seret untuk tukar, cubit dua jari untuk zoom", en: " — drag to swap, pinch with two fingers to zoom" }) : tr(" — ketuk atau seret foto ke bingkai", { id: " — ketuk atau seret foto ke bingkai", en: " — tap or drag a photo into the frame" })}</em>
+        </p>
       </div>
 
       {adjSlot != null && (
@@ -361,15 +399,15 @@ export default function EditorScreen({ session, dispatch }) {
       {/* Foto yang sedang diseret */}
       {drag && (
         <img src={session.shots[drag.shot]} alt="" draggable={false}
-          style={{ position: "fixed", left: drag.x, top: drag.y, width: 110, height: "auto", maxHeight: 170, aspectRatio: "auto 3 / 2", objectFit: "contain", transform: `translate(-50%, -50%)${mirror ? " scaleX(-1)" : ""}`, borderRadius: 8, border: "3px solid #E02843", boxShadow: "0 6px 18px rgba(0,0,0,.35)", pointerEvents: "none", zIndex: 60, opacity: 0.92 }} />
+          style={{ position: "fixed", left: drag.x, top: drag.y, width: 110, height: "auto", maxHeight: 170, aspectRatio: "auto 3 / 2", objectFit: "contain", transform: `translate(-50%, -50%)${mirror ? " scaleX(-1)" : ""}`, borderRadius: 8, border: "3px solid #C12128", boxShadow: "0 6px 18px rgba(0,0,0,.35)", pointerEvents: "none", zIndex: 60, opacity: 0.92 }} />
       )}
     </div>
   );
 }
 
-function toggleText(left, width) {
+function toggleText(left, width, on) {
   return {
     position: "absolute", top: 0, height: "100%", left: `calc(var(--u) * ${left})`, width: `calc(var(--u) * ${width})`, background: "transparent", border: 0, padding: 0,
-    color: "#fff", fontStyle: "italic", fontWeight: 800, fontSize: "calc(var(--u) * 42)", whiteSpace: "nowrap",
+    color: on ? "#F2EADE" : "#A9A28C", fontFamily: '"Instrument Serif", Georgia, serif', fontWeight: 400, fontSize: "calc(var(--u) * 44)", lineHeight: 1, whiteSpace: "nowrap", transition: "color .2s",
   };
 }

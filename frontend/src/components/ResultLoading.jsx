@@ -1,20 +1,22 @@
 import React, { useEffect, useState } from "react";
 import { useLang } from "../i18n";
+import BrandLogo from "./BrandLogo";
 
-// Layar tunggu sebelum hasil akhir. Sengaja ringan untuk PC booth: hanya opacity/transform (GPU), tanpa video, tanpa kanvas;
-// satu timer kecil (2 dtk) yang hanya merender komponen ini, jadi pembuatan Live/GIF tidak terganggu.
+// Layar tunggu sebelum hasil akhir (desain Papyrus "loading render"). Sengaja ringan untuk PC booth: hanya opacity/transform (GPU),
+// tanpa video, tanpa kanvas; satu timer kecil (2 dtk) yang hanya merender komponen ini, jadi pembuatan Live/GIF tidak terganggu.
+// Latar kain kotak-kotak + renda merah dipasang oleh ResultScreen (di belakang panggung); komponen ini hanya isinya.
 const U = (n) => `calc(var(--u) * ${n})`;
+const SERIF = '"Instrument Serif", Georgia, serif';
 
 const TXT = {
-  id: { title: "Foto kamu sedang disiapkan", sub: "Sebentar ya, hasilnya hampir jadi", foto: "Menyusun foto", live: "Membuat Live", gif: "Membuat GIF" },
-  en: { title: "Getting your photos ready", sub: "Just a moment, almost there", foto: "Putting photos together", live: "Making Live video", gif: "Making GIF" },
+  id: { title: "Foto kamu sedang disiapkan", sub: "Sebentar yaa, hasilnya hampir jadi", foto: "Menyusun Foto", live: "Membuat Live", gif: "Membuat GIF" },
+  en: { title: "Getting your photos ready", sub: "Just a moment, almost there", foto: "Putting Photos Together", live: "Making Live Video", gif: "Making GIF" },
 };
 
 export default function ResultLoading({ photos, mirror, lang: langProp, steps, CW, CH, P }) {
   const curLang = useLang(); // "legacy" = ikut pengaturan "Bahasa ucapan"; "id" / "en" = bahasa layar tamu (abaikan "both")
   const lang = curLang === "legacy" ? langProp : curLang;
   const [idx, setIdx] = useState(0);
-  const [ratio, setRatio] = useState(0); // rasio foto asli (lebar/tinggi): bingkai mengikuti foto, tidak memotongnya
   const n = photos.length;
   useEffect(() => {
     if (n < 2) return undefined;
@@ -23,42 +25,43 @@ export default function ResultLoading({ photos, mirror, lang: langProp, steps, C
   }, [n]);
 
   const t = TXT[lang === "en" ? "en" : "id"], tEn = TXT.en;
-  const maxW = P(420, 560, 500), maxH = P(520, 700, 620);
-  const PADX = 18, PADT = 18, PADB = 60; // bingkai polaroid: sisi, atas, bawah (area titik animasi)
-  let cw = maxW, ch = maxH;
-  if (ratio > 0) { // foto dimuat utuh (tanpa crop) di dalam batas ukuran yang sama dengan sebelumnya
-    const aw = maxW - 2 * PADX, ah = maxH - PADT - PADB;
-    const w = Math.min(aw, ah * ratio), h = w / ratio;
-    cw = Math.round(w + 2 * PADX); ch = Math.round(h + PADT + PADB);
-  }
+  const s = P(1, 1.2, 0.95);         // skala bagian tengah (desain landscape = 1)
+  const cx = CW / 2;
+  const cy = P(418, 860, 560);       // pusat "kamera"
+  const curStep = steps.findIndex((x) => !x.done); // langkah yang sedang dikerjakan (spinner)
 
   return (
-    <div className="rl-overlay" role="status" aria-live="polite" style={{ position: "absolute", inset: 0, zIndex: 40, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: U(P(44, 60, 44)), paddingBottom: U(P(20, 80, 20)) }}>
-      <div className="rl-card" style={{ position: "relative", flex: "none", width: U(cw), height: U(ch), padding: U(PADX), paddingTop: U(PADT), paddingBottom: U(PADB), borderRadius: U(22), boxSizing: "border-box" }}>
-        <div style={{ position: "relative", width: "100%", height: "100%", overflow: "hidden", borderRadius: U(10), background: "#cfd6de" }}>
+    <div className="rl-overlay" role="status" aria-live="polite" style={{ position: "absolute", inset: 0, zIndex: 40 }}>
+      <BrandLogo draggable={false} className="strip-logo" style={{ position: "absolute", left: U(P(110, 80, 80)), top: U(P(163, 280, 190)), width: U(P(144, 170, 150)) }} />
+
+      {/* "Kamera" merah miring; layarnya memutar foto tamu (utuh, tidak dipotong) */}
+      <div className="rl-card" style={{ position: "absolute", left: U(cx - (388 * s) / 2), top: U(cy - (318 * s) / 2), width: U(388 * s), height: U(318 * s), borderRadius: U(29 * s), background: "#C12128", boxShadow: `0 ${U(10)} ${U(26)} rgba(60,10,10,.28)` }}>
+        <div style={{ position: "absolute", left: U(8.5 * s), top: U(8 * s), width: U(371 * s), height: U(252 * s), borderRadius: U(23 * s), overflow: "hidden", background: "#000" }}>
           {photos.map((src, i) => (
-            <img key={i} src={src} alt="" decoding="async" draggable={false} onLoad={i === 0 ? (e) => { const { naturalWidth: nw, naturalHeight: nh } = e.currentTarget; if (nw > 0 && nh > 0) setRatio(nw / nh); } : undefined}
-              style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", opacity: i === idx ? 1 : 0, transition: "opacity .7s ease", transform: mirror ? "scaleX(-1)" : undefined }} />
+            <img key={i} src={src} alt="" decoding="async" draggable={false}
+              style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", opacity: i === idx ? 1 : 0, transition: "opacity .7s ease", transform: mirror ? "scaleX(-1)" : undefined }} />
           ))}
         </div>
-        <div style={{ position: "absolute", left: 0, right: 0, bottom: U(18), height: U(26), display: "flex", justifyContent: "center", alignItems: "center", gap: U(14) }}>
-          <span className="rl-dot" style={{ width: U(16), height: U(16), animationDelay: "0s" }} />
-          <span className="rl-dot" style={{ width: U(16), height: U(16), animationDelay: ".18s" }} />
-          <span className="rl-dot" style={{ width: U(16), height: U(16), animationDelay: ".36s" }} />
+        <div style={{ position: "absolute", left: 0, right: 0, top: U(288 * s - 12), height: U(24), display: "flex", justifyContent: "center", alignItems: "center", gap: U(14 * s) }}>
+          <span className="rl-dot" style={{ width: U(8.2 * s), height: U(8.2 * s), animationDelay: "0s" }} />
+          <span className="rl-dot" style={{ width: U(16.4 * s), height: U(16.4 * s), animationDelay: ".18s" }} />
+          <span className="rl-dot" style={{ width: U(8.2 * s), height: U(8.2 * s), animationDelay: ".36s" }} />
         </div>
       </div>
 
-      <div style={{ flex: "none", textAlign: "center", color: "#fff", textShadow: "0 2px 6px rgba(0,0,0,.45)", padding: `0 ${U(40)}` }}>
-        <p style={{ margin: 0, fontSize: U(P(46, 54, 46)), fontWeight: 800, fontStyle: "italic" }}>{lang === "en" ? tEn.title : t.title}</p>
-        <p style={{ margin: 0, marginTop: U(8), fontSize: U(P(26, 30, 26)), fontWeight: 600, opacity: .92 }}>{lang === "en" ? tEn.sub : t.sub}</p>
-        {lang === "both" && <p style={{ margin: 0, marginTop: U(6), fontSize: U(P(22, 26, 22)), fontWeight: 500, fontStyle: "italic", opacity: .85 }}>{tEn.title}</p>}
+      <div style={{ position: "absolute", left: 0, width: "100%", top: U(cy + 186 * s), textAlign: "center", color: "#C12128", fontFamily: SERIF, padding: `0 ${U(30)}`, boxSizing: "border-box" }}>
+        <p style={{ margin: 0, fontSize: U(68 * s), lineHeight: 1.05 }}>{lang === "en" ? tEn.title : t.title}</p>
+        <p style={{ margin: 0, marginTop: U(4 * s), fontSize: U(46 * s), lineHeight: 1.05, color: "#A3201F" }}>{lang === "en" ? tEn.sub : t.sub}</p>
+        {lang === "both" && <p style={{ margin: 0, marginTop: U(6), fontSize: U(34 * s), lineHeight: 1.05, fontStyle: "italic", opacity: .85 }}>{tEn.title}</p>}
       </div>
 
-      <ul style={{ flex: "none", margin: 0, padding: 0, listStyle: "none", display: "flex", justifyContent: "center", flexWrap: "wrap", gap: `${U(14)} ${U(P(44, 30, 36))}` }}>
-        {steps.map((s) => (
-          <li key={s.id} className={s.done ? "rl-step rl-step--done" : "rl-step"} style={{ display: "flex", alignItems: "center", gap: U(10), fontSize: U(P(28, 28, 26)), fontWeight: 700, color: "#fff", textShadow: "0 1px 3px rgba(0,0,0,.4)" }}>
-            <span className="rl-mark" style={{ width: U(36), height: U(36), fontSize: U(24) }}>{s.done ? "\u2713" : ""}</span>
-            {lang === "en" ? tEn[s.id] : t[s.id]}
+      <ul style={{ position: "absolute", left: 0, width: "100%", top: U(cy + 345 * s), margin: 0, padding: `0 ${U(20)}`, boxSizing: "border-box", listStyle: "none", display: "flex", justifyContent: "center", flexWrap: "wrap", gap: `${U(14)} ${U(21)}` }}>
+        {steps.map((st, i) => (
+          <li key={st.id} className={st.done ? "rl-pill rl-pill--done" : "rl-pill"} style={{ height: U(57 * Math.min(s, 1)), fontSize: U(42 * Math.min(s, 1)) }}>
+            <span className={!st.done && i === curStep ? "rl-ring rl-ring--spin" : "rl-ring"}>
+              {st.done && <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 12.6l3.9 3.9 7.7-8" fill="none" stroke="#C12128" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" /></svg>}
+            </span>
+            {lang === "en" ? tEn[st.id] : t[st.id]}
           </li>
         ))}
       </ul>

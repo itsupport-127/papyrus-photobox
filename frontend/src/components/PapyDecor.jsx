@@ -7,11 +7,11 @@ import bottomUrl from "../assets/papy/bottom.png";
 export const PAPY_BG = `#F3EDE3 url(${bgUrl}) center/cover no-repeat`;
 const BAND = { position: "absolute", left: 0, width: "100%", height: "auto", pointerEvents: "none", zIndex: 1, userSelect: "none" };
 
-export default function PapyDecor() {
+export default function PapyDecor({ top = 0, bottom = 0 }) {
   return (
     <>
-      <img aria-hidden="true" alt="" draggable={false} src={topUrl} style={{ ...BAND, top: 0 }} />
-      <img aria-hidden="true" alt="" draggable={false} src={bottomUrl} style={{ ...BAND, bottom: 0 }} />
+      <img aria-hidden="true" alt="" draggable={false} src={topUrl} style={{ ...BAND, top }} />
+      <img aria-hidden="true" alt="" draggable={false} src={bottomUrl} style={{ ...BAND, bottom }} />
     </>
   );
 }

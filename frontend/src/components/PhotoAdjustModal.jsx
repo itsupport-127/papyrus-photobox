@@ -1,9 +1,27 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Minus, Plus } from "lucide-react";
+import { PAPY_BG } from "./PapyDecor";
+import topUrl from "../assets/papy/top.png";
+import bottomUrl from "../assets/papy/bottom.png";
+import useShape from "../hooks/useShape";
+import zmLandUrl from "../assets/papy/zm-land.png";
+import zmPortUrl from "../assets/papy/zm-port.png";
+import zmSqUrl from "../assets/papy/zm-sq.png";
 import { useTr } from "../i18n";
 import FilteredImg from "./FilteredImg";
 import AdjustedPhoto from "./AdjustedPhoto";
 import { ADJ_MAX, clampAdjust, isNeutral, overflowFrac } from "../utils/photoAdjust";
+
+const U = (n) => `calc(var(--u) * ${n})`;
+const ZFR = 50; // tebal bingkai renda
+const FRAME = { landscape: zmLandUrl, portrait: zmPortUrl, square: zmSqUrl };
+// Tata letak per bentuk layar (desain Papyrus "Zoom & geser foto"; kanvas landscape 1728x1117).
+// stacked = judul & nomor slot di dua baris (portrait / square)
+const ZM = {
+  landscape: { band: { top: -68, bottom: -75 }, fr: { x: 91, y: 84, w: 1546, h: 945 }, cx: 864, stacked: false, titleTop: 167, titleFont: 60, circ: 66, circTop: 167, cv: { top: 252, w: 882, h: 495 }, hint: { top: 765, w: 1340, fs: 21 }, sl: { top: 809, track: 491 }, btn: { top: 881, bl: 187, br: 1542 } },
+  portrait: { band: { top: -30, bottom: -30 }, fr: { x: 20, y: 240, w: 1040, h: 1300 }, cx: 540, stacked: true, titleTop: 325, titleFont: 56, circ: 58, circTop: 402, cv: { top: 485, w: 880, h: 640 }, hint: { top: 1145, w: 860, fs: 24 }, sl: { top: 1255, track: 480 }, btn: { top: 1380, bl: 110, br: 970 } },
+  square: { band: { top: -50, bottom: -55 }, fr: { x: 20, y: 60, w: 1160, h: 1080 }, cx: 600, stacked: true, titleTop: 125, titleFont: 52, circ: 56, circTop: 195, cv: { top: 275, w: 800, h: 430 }, hint: { top: 730, w: 900, fs: 22 }, sl: { top: 835, track: 420 }, btn: { top: 965, bl: 130, br: 1070 } },
+};
 
 /**
  * Jendela "Zoom / Geser": tamu memperbesar dan menggeser foto di dalam slot template.
@@ -13,6 +31,8 @@ import { ADJ_MAX, clampAdjust, isNeutral, overflowFrac } from "../utils/photoAdj
  */
 export default function PhotoAdjustModal({ slots, startSlot, adjust, filterId, mirror, onChange, onClose }) {
   const tr = useTr();
+  const shape = useShape();
+  const Z = ZM[shape];
   const [cur, setCur] = useState(() => (slots.some((s) => s.n === startSlot) ? startSlot : slots[0]?.n));
   const slot = slots.find((s) => s.n === cur) ?? slots[0];
   const [photoAR, setPhotoAR] = useState(null);
@@ -83,51 +103,77 @@ export default function PhotoAdjustModal({ slots, startSlot, adjust, filterId, m
   const wF = 1 / (a.z * cwF), hF = 1 / (a.z * chF);
   const winL = 0.5 - a.tx / (a.z * cwF) - wF / 2, winT = 0.5 - a.ty / (a.z * chF) - hF / 2;
   const canPan = fx > 0.001 || fy > 0.001;
-  const btn = "px-5 py-3 rounded-full font-bold text-[18px] border-2 border-black/80";
-  const round = { width: 56, height: 56, borderRadius: "50%", border: "2px solid #000", background: "#fff", display: "flex", alignItems: "center", justifyContent: "center" };
+  const pct = Math.max(0, Math.min(1, (a.z - 1) / Math.max(0.01, ADJ_MAX - 1))) * 100;
+  const sl = Z.sl, sLeft = Z.cx - (67 + 17 + sl.track + 18 + 67) / 2;
+  const boxW = `min(${U(Z.cv.w)}, calc(${U(Z.cv.h)} * ${full ? pAR : AR}))`;
 
   return (
-    <div className="absolute inset-0 z-50 flex items-center justify-center p-3" style={{ background: "rgba(0,0,0,.78)" }} role="dialog" aria-label={tr("Zoom dan geser foto", { id: "Zoom dan geser foto", en: "Zoom and pan photo" })}>
-      <div className="modal-card flex flex-col items-center gap-3 p-4" style={{ maxWidth: "94vw", maxHeight: "96vh", overflowY: "auto" }}>
-        <p className="display-h3" style={{ margin: 0 }}>{tr("Zoom & geser foto", { id: "Zoom & geser foto", en: "Zoom & pan photo" })}</p>
-        {slots.length > 1 && (
-          <div className="flex gap-2 flex-wrap justify-center">
-            {slots.map((s) => (
-              <button key={s.n} type="button" onClick={() => setCur(s.n)} aria-pressed={s.n === cur}
-                style={{ width: 52, height: 52, borderRadius: "50%", border: "2px solid #000", fontWeight: 800, fontSize: 22, background: s.n === cur ? "#E02843" : "#fff", color: s.n === cur ? "#fff" : "#222" }}>{s.n + 1}</button>
-            ))}
-          </div>
-        )}
-        {/* Jendela slot: persis bentuk slot di template — atau, kalau "Lihat seluruh foto" aktif, foto utuh dengan bingkai slot */}
-        {full ? (
-          <div ref={boxRef} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onWheel={wheel}
-            style={{ position: "relative", overflow: "hidden", aspectRatio: String(pAR), width: `min(86vw, calc(44vh * ${pAR}))`, maxWidth: "100%", background: "#222", touchAction: "none", cursor: "grab", userSelect: "none" }}>
-            <FilteredImg src={slot.url} filterId={filterId} mirror={mirror} style={{ width: "100%", height: "100%", objectFit: "fill", display: "block", pointerEvents: "none" }} />
-            <div style={{ position: "absolute", left: `${winL * 100}%`, top: `${winT * 100}%`, width: `${wF * 100}%`, height: `${hF * 100}%`, boxSizing: "border-box", border: "2px solid rgba(255,255,255,.9)", boxShadow: "0 0 0 9999px rgba(0,0,0,.5)", pointerEvents: "none", borderRadius: 6 }} />
-          </div>
+    <div className="absolute inset-0 z-50" style={{ background: PAPY_BG }} role="dialog" aria-label={tr("Zoom dan geser foto", { id: "Zoom dan geser foto", en: "Zoom and pan photo" })}>
+      {/* Pita renda merah atas & bawah: hanya sebagian terlihat (sesuai desain) supaya tidak menabrak bingkai */}
+      <img aria-hidden="true" alt="" draggable={false} src={topUrl} style={{ position: "absolute", left: 0, width: "100%", height: "auto", top: U(Z.band.top), zIndex: 1, pointerEvents: "none" }} />
+      <img aria-hidden="true" alt="" draggable={false} src={bottomUrl} style={{ position: "absolute", left: 0, width: "100%", height: "auto", bottom: U(Z.band.bottom), zIndex: 1, pointerEvents: "none" }} />
+      <div className="strip-stage">
+        <div className="sess-rvframe" style={{ left: U(Z.fr.x), top: U(Z.fr.y), width: U(Z.fr.w), height: U(Z.fr.h), backgroundImage: `url(${FRAME[shape]})`, zIndex: 0 }} />
+        <div className="sess-rvtray" style={{ left: U(Z.fr.x + ZFR), top: U(Z.fr.y + ZFR), width: U(Z.fr.w - 2 * ZFR), height: U(Z.fr.h - 2 * ZFR), zIndex: 0 }} />
+
+        {/* Judul + nomor slot */}
+        {Z.stacked ? (
+          <>
+            <p className="zm-title" style={{ left: 0, width: "100%", top: U(Z.titleTop), fontSize: U(Z.titleFont), textAlign: "center" }}>{tr("Zoom & geser foto", { id: "Zoom & geser foto", en: "Zoom & pan photo" })}</p>
+            {slots.length > 1 && <SlotDots slots={slots} cur={cur} setCur={setCur} size={Z.circ} style={{ left: 0, width: "100%", top: U(Z.circTop) }} />}
+          </>
         ) : (
-        <div ref={boxRef} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onWheel={wheel}
-          style={{ position: "relative", overflow: "hidden", aspectRatio: String(AR), width: `min(86vw, calc(44vh * ${AR}))`, maxWidth: "100%", background: "#222", borderRadius: slot.radius || 0, border: "3px solid #E02843", touchAction: "none", cursor: canPan ? "grab" : "default", userSelect: "none" }}>
-          <AdjustedPhoto url={slot.url} slotAR={AR} adj={a} radius={0} mirror={mirror} filterId={filterId} />
-        </div>
+          <div style={{ left: 0, width: "100%", top: U(Z.titleTop), height: U(Z.circ), display: "flex", alignItems: "center", justifyContent: "center", gap: U(20), zIndex: 2 }}>
+            <p className="zm-title" style={{ position: "static", fontSize: U(Z.titleFont) }}>{tr("Zoom & geser foto", { id: "Zoom & geser foto", en: "Zoom & pan photo" })}</p>
+            {slots.length > 1 && <SlotDots slots={slots} cur={cur} setCur={setCur} size={Z.circ} style={{ position: "static" }} />}
+          </div>
         )}
-        <button type="button" className={btn} style={{ background: full ? "#111" : "#fff", color: full ? "#fff" : "#000", padding: "8px 18px", fontSize: 16 }} onClick={() => setFull((v) => !v)}>
+
+        {/* Jendela slot: persis bentuk slot di template — atau, kalau "Lihat seluruh foto" aktif, foto utuh dengan bingkai slot */}
+        <div style={{ left: U(Z.cx - Z.cv.w / 2), top: U(Z.cv.top), width: U(Z.cv.w), height: U(Z.cv.h), display: "flex", alignItems: "center", justifyContent: "center", zIndex: 2 }}>
+          {full ? (
+            <div ref={boxRef} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onWheel={wheel}
+              style={{ position: "relative", overflow: "hidden", aspectRatio: String(pAR), width: boxW, maxHeight: "100%", background: "#222", touchAction: "none", cursor: "grab", userSelect: "none" }}>
+              <FilteredImg src={slot.url} filterId={filterId} mirror={mirror} style={{ width: "100%", height: "100%", objectFit: "fill", display: "block", pointerEvents: "none" }} />
+              <div style={{ position: "absolute", left: `${winL * 100}%`, top: `${winT * 100}%`, width: `${wF * 100}%`, height: `${hF * 100}%`, boxSizing: "border-box", border: "2px solid rgba(255,255,255,.9)", boxShadow: "0 0 0 9999px rgba(0,0,0,.5)", pointerEvents: "none" }} />
+            </div>
+          ) : (
+            <div ref={boxRef} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onWheel={wheel}
+              style={{ position: "relative", overflow: "hidden", aspectRatio: String(AR), width: boxW, maxHeight: "100%", background: "#222", borderRadius: slot.radius || 0, border: "3px solid #C12128", touchAction: "none", cursor: canPan ? "grab" : "default", userSelect: "none" }}>
+              <AdjustedPhoto url={slot.url} slotAR={AR} adj={a} radius={0} mirror={mirror} filterId={filterId} />
+            </div>
+          )}
+        </div>
+
+        <p className="zm-hint" style={{ left: U(Z.cx - Z.hint.w / 2), width: U(Z.hint.w), top: U(Z.hint.top), fontSize: U(Z.hint.fs) }}>
+          {full ? tr("Bagian terang (bingkai putih) masuk slot · bagian gelap terpotong · geser bingkai dengan jari, zoom dengan tombol +/− atau cubit", { id: "Bagian terang (bingkai putih) masuk slot · bagian gelap terpotong · geser bingkai dengan jari, zoom dengan tombol +/− atau cubit", en: "The bright part (white frame) goes in the slot · the dark part is cropped · drag the frame with your finger, zoom with the +/− buttons or pinch" }) : tr("Geser foto dengan jari, zoom dengan tombol +/− atau cubit · ini hasil yang masuk slot", { id: "Geser foto dengan jari, zoom dengan tombol +/− atau cubit · ini hasil yang masuk slot", en: "Drag the photo with your finger, zoom with the +/− buttons or pinch · this is what goes in the slot" })}
+        </p>
+
+        {/* Penggeser zoom */}
+        <button type="button" className="zm-round" aria-label={tr("Perkecil", { id: "Perkecil", en: "Zoom out" })} onClick={() => setZoom(live.current.z - 0.25, true)} style={{ left: U(sLeft), top: U(sl.top) }}><Minus strokeWidth={4} style={{ width: U(30), height: U(30) }} /></button>
+        <input type="range" className="zm-range" min={1} max={ADJ_MAX} step={0.01} value={a.z} aria-label={tr("Zoom", { id: "Zoom", en: "Zoom" })} onChange={(e) => setZoom(Number(e.target.value))} onPointerUp={() => commit(live.current)} onKeyUp={() => commit(live.current)}
+          style={{ left: U(sLeft + 84), top: U(sl.top + 33.5 - 15), width: U(sl.track), height: U(30), background: `linear-gradient(to right, #C12128 0 ${pct}%, #D6D0B0 ${pct}% 100%) center / 100% ${U(12)} no-repeat` }} />
+        <button type="button" className="zm-round" aria-label={tr("Perbesar", { id: "Perbesar", en: "Zoom in" })} onClick={() => setZoom(live.current.z + 0.25, true)} style={{ left: U(sLeft + 84 + sl.track + 18), top: U(sl.top) }}><Plus strokeWidth={4} style={{ width: U(30), height: U(30) }} /></button>
+
+        {/* Tombol bawah */}
+        <button type="button" className="zm-pill zm-pill--o" disabled={isNeutral(a)} onClick={() => { setA({ z: 1, tx: 0, ty: 0 }); onChange(cur, null); }} style={{ left: U(Z.btn.bl), top: U(Z.btn.top), width: U(150) }}>{tr("Reset", { id: "Reset", en: "Reset" })}</button>
+        <button type="button" className="zm-pill" onClick={() => setFull((v) => !v)} style={{ left: U(Z.cx - 142.5), top: U(Z.btn.top), width: U(285) }}>
           {full ? tr("Lihat hasil di slot", { id: "Lihat hasil di slot", en: "See result in slot" }) : tr("Lihat seluruh foto", { id: "Lihat seluruh foto", en: "See whole photo" })}
         </button>
-        <p style={{ margin: 0, fontSize: 15, color: "#55606E", textAlign: "center" }}>
-          {full ? tr("Bagian terang (bingkai putih) masuk slot · bagian gelap terpotong · geser bingkai dengan jari, zoom dengan tombol +/− atau cubit", { id: "Bagian terang (bingkai putih) masuk slot · bagian gelap terpotong · geser bingkai dengan jari, zoom dengan tombol +/− atau cubit", en: "The bright part (white frame) goes in the slot · the dark part is cropped · drag the frame with your finger, zoom with the +/− buttons or pinch" }) : a.z <= 1.005 && !canPan ? tr("Perbesar dulu untuk menggeser foto", { id: "Perbesar dulu untuk menggeser foto", en: "Zoom in first to move the photo" }) : canPan ? tr("Geser foto dengan jari · cubit atau tombol +/− untuk zoom", { id: "Geser foto dengan jari · cubit atau tombol +/− untuk zoom", en: "Drag the photo with your finger · pinch or use +/− to zoom" }) : tr("Geser tidak diperlukan", { id: "Geser tidak diperlukan", en: "No panning needed" })}
-        </p>
-        <div className="flex items-center gap-3 w-full" style={{ maxWidth: 420 }}>
-          <button type="button" aria-label={tr("Perkecil", { id: "Perkecil", en: "Zoom out" })} onClick={() => setZoom(live.current.z - 0.25, true)} style={round}><Minus size={26} /></button>
-          <input type="range" min={1} max={ADJ_MAX} step={0.01} value={a.z} aria-label={tr("Zoom", { id: "Zoom", en: "Zoom" })} onChange={(e) => setZoom(Number(e.target.value))} onPointerUp={() => commit(live.current)} onKeyUp={() => commit(live.current)} style={{ flex: 1, accentColor: "#E02843", height: 36 }} />
-          <button type="button" aria-label={tr("Perbesar", { id: "Perbesar", en: "Zoom in" })} onClick={() => setZoom(live.current.z + 0.25, true)} style={round}><Plus size={26} /></button>
-          <span style={{ width: 52, textAlign: "right", fontWeight: 700 }}>{Math.round(a.z * 100)}%</span>
-        </div>
-        <div className="flex gap-3">
-          <button type="button" className={btn} style={{ background: "#fff" }} disabled={isNeutral(a)} onClick={() => { setA({ z: 1, tx: 0, ty: 0 }); onChange(cur, null); }}>{tr("Reset", { id: "Reset", en: "Reset" })}</button>
-          <button type="button" className={btn} style={{ background: "#E02843", color: "#fff" }} onClick={() => { commit(live.current); onClose(); }}>{tr("Selesai", { id: "Selesai", en: "Done" })}</button>
-        </div>
+        <button type="button" className="zm-pill" onClick={() => { commit(live.current); onClose(); }} style={{ left: U(Z.btn.br - 150), top: U(Z.btn.top), width: U(150) }}>{tr("Selesai", { id: "Selesai", en: "Done" })}</button>
       </div>
+    </div>
+  );
+}
+
+// Nomor slot (lingkaran): yang dipilih terisi merah
+function SlotDots({ slots, cur, setCur, size, style }) {
+  return (
+    <div style={{ display: "flex", gap: `calc(var(--u) * ${size * 0.2})`, justifyContent: "center", alignItems: "center", zIndex: 2, ...style }}>
+      {slots.map((s) => (
+        <button key={s.n} type="button" onClick={() => setCur(s.n)} aria-pressed={s.n === cur}
+          style={{ width: U(size), height: U(size), borderRadius: "50%", border: `${U(3)} solid #C12128`, background: s.n === cur ? "#C12128" : "transparent", color: s.n === cur ? "#F2EADE" : "#C12128", fontFamily: '"Instrument Serif", Georgia, serif', fontSize: U(size * 0.7), lineHeight: 1, padding: 0 }}>{s.n + 1}</button>
+      ))}
     </div>
   );
 }

@@ -14,6 +14,7 @@ import { getQualityCfg } from "../utils/filters";
 import { dataUrlToImageData, encodeGif } from "../utils/gif";
 import SesiDecor from "../components/SesiDecor";
 import ResultLoading from "../components/ResultLoading";
+import PapyDecor, { PAPY_BG } from "../components/PapyDecor";
 import useShape from "../hooks/useShape";
 import { printFinal, printingCfg, printerProblem, getPrintRoom, reportUnprinted } from "../services/printService";
 import { API_BASE } from "../services/settingsService";
@@ -377,7 +378,7 @@ export default function ResultScreen({ session, dispatch }) {
 
   return (
     <div className="kiosk-screen strip-screen h-full w-full overflow-hidden" data-shape={shape}>
-      <div className="absolute inset-0"><SesiDecor /></div>
+      {loading ? <div className="absolute inset-0" style={{ background: PAPY_BG }}><PapyDecor top={P("calc(var(--u) * -40)", 0, 0)} bottom={P("calc(var(--u) * -40)", 0, 0)} /></div> : <div className="absolute inset-0"><SesiDecor /></div>}
 
       <div className={loading ? "strip-stage rl-hide" : "strip-stage"}>
         {loading && (() => {

@@ -1,11 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ChevronLeft, Check, X, RotateCw } from "lucide-react";
+import { ChevronLeft, Check, X, RotateCw, Timer } from "lucide-react";
 import { LayerContent, LayerBox, containerStyle } from "./TemplatePreview";
 import { photoSlotPlan } from "../utils/templatePhotos";
-import SesiDecor from "./SesiDecor";
+import WelcomeDecor, { WELCOME_BG } from "./WelcomeDecor";
+import PapyScrollBar from "./PapyScrollBar";
+import edLandUrl from "../assets/papy/ed-land.png";
+import edPortUrl from "../assets/papy/ed-port.png";
+import edSqUrl from "../assets/papy/ed-sq.png";
 import { listStickers } from "../services/stickerService";
 import { trackPointerDrag } from "../utils/dragGesture";
-import ScrollButtons from "./ScrollButtons";
 import useShape from "../hooks/useShape";
 import { useTr } from "../i18n";
 
@@ -13,25 +16,30 @@ import { useTr } from "../i18n";
 const U = (n) => `calc(var(--u) * ${n})`;
 const fit = (ar, maxW, maxH) => (ar >= maxW / maxH ? { w: maxW, h: maxW / ar } : { w: maxH * ar, h: maxH });
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-// Posisi per bentuk layar (landscape: kanvas 1728x1117; portrait: kanvas 1080x1800 — bingkai di atas, daftar stiker di bawah)
+const EDF = 55; // tebal bingkai renda (px desain)
+const FRAME_URL = { landscape: edLandUrl, portrait: edPortUrl, square: edSqUrl };
+// Posisi per bentuk layar (desain Papyrus "stiker"; kanvas landscape 1728x1117). Portrait & square disusun dengan gaya yang sama.
 const LAYOUT = {
   landscape: {
-    preview: { x: 203, y: 306, w: 433, h: 645.5 }, cell: 76.375, cols: 8, title: { left: 676, top: 79 }, timer: { left: 1341, top: 8 }, back: { left: 88, top: 68 }, finish: { left: 1531, top: 926 },
-    card: { left: 65.5, top: 217.5, width: 1598, height: 844 }, divider: { left: 763.5, top: 268, width: 1, height: 716 },
-    tabs: { left: 843, top: 236, width: 790 }, list: { left: 835, width: 805, bottom: 985, gridTop: 271, gridTopTabs: 296 },
-    scroll: { x: 1600, downTop: 860, trackX: 1619, trackBottom: 860 }, hint: { left: 843, top: 1008, width: 660 },
+    panel: { x: 19, y: 85, w: 1690, h: 1018 }, title: { left: 681, top: 60 }, timer: { left: 1530, top: 18, w: 167, h: 55, fs: 40 },
+    preview: { x: 122, y: 168, w: 572, h: 853 },
+    pal: { left: 742, top: 176, width: 865, height: 835, r: 190 }, tabs: { left: 795, top: 205, width: 757 },
+    grid: { left: 795, top: 240, topTabs: 270, width: 757, bottom: 912 }, cols: 9, cell: 76, gap: 9, bar: { left: 1574 },
+    hint: { left: 880, top: 925, width: 560, height: 72, font: 30 }, back: { left: 790, top: 917 }, finish: { left: 1504, top: 917 }, btn: 68,
   },
   square: {
-    preview: { x: 60, y: 240, w: 330, h: 840 }, cell: 110, cols: 5, title: { left: 386, top: 70 }, timer: { left: 520, top: 8 }, back: { left: 40, top: 60 }, finish: { left: 1060, top: 1050 },
-    card: { left: 30, top: 200, width: 1140, height: 960 }, divider: { left: 420, top: 250, width: 1, height: 880 },
-    tabs: { left: 460, top: 232, width: 620 }, list: { left: 440, width: 650, bottom: 1030, gridTop: 270, gridTopTabs: 298 },
-    scroll: { x: 1096, downTop: 984, trackX: 1115, trackBottom: 984 }, hint: { left: 460, top: 1100, width: 560 },
+    panel: { x: 15, y: 65, w: 1170, h: 1110 }, title: { left: 468, top: 14 }, timer: { left: 1010, top: 18, w: 167, h: 55, fs: 40 },
+    preview: { x: 90, y: 145, w: 300, h: 900 },
+    pal: { left: 420, top: 140, width: 700, height: 940, r: 110 }, tabs: { left: 455, top: 170, width: 600 },
+    grid: { left: 455, top: 200, topTabs: 232, width: 600, bottom: 980 }, cols: 6, cell: 90, gap: 12, bar: { left: 1075 },
+    hint: { left: 545, top: 990, width: 450, height: 70, font: 26 }, back: { left: 450, top: 992 }, finish: { left: 1030, top: 992 }, btn: 66,
   },
   portrait: {
-    preview: { x: 60, y: 230, w: 960, h: 780 }, cell: 108, cols: 7, title: { left: 326, top: 70 }, timer: { left: 460, top: 8 }, back: { left: 40, top: 60 }, finish: { left: 930, top: 1640 },
-    card: { left: 30, top: 200, width: 1020, height: 1560 }, divider: { left: 90, top: 1030, width: 900, height: 1 },
-    tabs: { left: 60, top: 1050, width: 900 }, list: { left: 60, width: 900, bottom: 1620, gridTop: 1075, gridTopTabs: 1110 },
-    scroll: { x: 968, downTop: 1574, trackX: 987, trackBottom: 1574 }, hint: { left: 90, top: 1680, width: 800 },
+    panel: { x: 10, y: 75, w: 1060, h: 1690 }, title: { left: 408, top: 22 }, timer: { left: 893, top: 18, w: 167, h: 55, fs: 40 },
+    preview: { x: 90, y: 160, w: 900, h: 770 },
+    pal: { left: 90, top: 950, width: 900, height: 745, r: 120 }, tabs: { left: 125, top: 985, width: 800 },
+    grid: { left: 120, top: 990, topTabs: 1030, width: 800, bottom: 1600 }, cols: 8, cell: 92, gap: 8, bar: { left: 944 },
+    hint: { left: 230, top: 1612, width: 560, height: 70, font: 28 }, back: { left: 125, top: 1614 }, finish: { left: 880, top: 1614 }, btn: 68,
   },
 };
 const DEFAULT_W = 20; // lebar stiker baru (% lebar kanvas)
@@ -172,23 +180,25 @@ export default function StickerStep({ session, dispatch, photoAssignment, timerT
     setSelectedId(null);
   };
 
-  const tabTop = L.tabs.top, gridTop = showTabs ? L.list.gridTopTabs : L.list.gridTop;
+  const tabTop = L.tabs.top, gridTop = showTabs ? L.grid.topTabs : L.grid.top;
 
   return (
     <div className="kiosk-screen strip-screen h-full w-full overflow-hidden select-none" data-shape={shape}>
-      <div className="absolute inset-0"><SesiDecor /></div>
+      <div className="absolute inset-0" style={{ background: WELCOME_BG }}><WelcomeDecor /></div>
       <div className="strip-stage">
-        <div className="pay-title" style={{ left: U(L.title.left), top: U(L.title.top), width: U(427), height: U(96), fontSize: U(60) }}>{tr("Add sticker", { id: "Tambah stiker", en: "Add sticker" })}</div>
-        <div className="pay-timer" role="timer" style={{ left: U(L.timer.left), top: U(L.timer.top), width: U(161), height: U(40), fontSize: U(28) }}>{timerText}</div>
+        {/* Bingkai renda merah + alas krem */}
+        <div className="sess-rvframe" style={{ left: U(L.panel.x), top: U(L.panel.y), width: U(L.panel.w), height: U(L.panel.h), backgroundImage: `url(${FRAME_URL[shape]})`, zIndex: 0 }} />
+        <div className="sess-rvtray" style={{ left: U(L.panel.x + EDF), top: U(L.panel.y + EDF), width: U(L.panel.w - 2 * EDF), height: U(L.panel.h - 2 * EDF), zIndex: 0 }} />
+        <div className="sess-red ed-cap" style={{ left: U(L.title.left), top: U(L.title.top), width: U(264), height: U(86), borderRadius: U(36), fontSize: U(62), zIndex: 4, pointerEvents: "none" }}>{tr("Add sticker", { id: "Tambah stiker", en: "Add sticker" }).replace(/\b\w/g, (m) => m.toUpperCase())}</div>
+        <div className="pay-timer sess-timer" role="timer" style={{ left: U(L.timer.left), top: U(L.timer.top), width: U(L.timer.w), height: U(L.timer.h), fontSize: U(L.timer.fs), zIndex: 3 }}><Timer aria-hidden="true" strokeWidth={2.6} style={{ width: U(28), height: U(28) }} />{timerText.replace(".", ":")}</div>
 
-        {/* Kartu putih + garis pemisah */}
-        <div style={{ left: U(L.card.left), top: U(L.card.top), width: U(L.card.width), height: U(L.card.height), background: "#fff", border: "3px solid #000", borderRadius: U(72.5), boxSizing: "border-box" }} />
-        <div style={{ left: U(L.divider.left), top: U(L.divider.top), width: L.divider.width > 1 ? U(L.divider.width) : 1, height: L.divider.height > 1 ? U(L.divider.height) : 1, background: "#CECECE" }} />
+        {/* Panel krem tempat daftar stiker */}
+        <div style={{ left: U(L.pal.left), top: U(L.pal.top), width: U(L.pal.width), height: U(L.pal.height), borderRadius: U(L.pal.r), background: "#F3EFE4" }} />
 
         {/* Bingkai template (area tujuan stiker) */}
         <div style={{ left: U(PREVIEW_BOX.x), top: U(PREVIEW_BOX.y), width: U(PREVIEW_BOX.w), height: U(PREVIEW_BOX.h), display: "flex", alignItems: "center", justifyContent: "center" }}>
           <div ref={frameRef} onClick={onFrameClick} className="relative"
-            style={{ width: U(frame.w), height: U(frame.h), boxShadow: drag?.over ? "0 0 0 3px #E02843" : armed ? "0 0 0 3px #FDB533" : "0 2px 10px rgba(0,0,0,.25)", cursor: armed ? "crosshair" : "default", touchAction: "none" }}>
+            style={{ width: U(frame.w), height: U(frame.h), boxShadow: drag?.over ? "0 0 0 3px #C12128" : armed ? "0 0 0 3px #E8777D" : "0 2px 10px rgba(0,0,0,.25)", cursor: armed ? "crosshair" : "default", touchAction: "none" }}>
             {/* Lapisan terpotong: template + stiker (sama dengan hasil akhir yang dipotong tepi kanvas) */}
             <div className="absolute inset-0 overflow-hidden" style={{ ...containerStyle, background: template?.backgroundColor || "#fff" }}>
               {layers.filter((l) => l.visible !== false).map((layer) => {
@@ -204,7 +214,7 @@ export default function StickerStep({ session, dispatch, photoAssignment, timerT
                 <div key={st.id} onPointerDown={(e) => beginMove(e, st)} onClick={(e) => e.stopPropagation()}
                   style={{ position: "absolute", left: `${st.x}%`, top: `${st.y}%`, width: `${st.w}%`, aspectRatio: `${st.ar || 1}`, transform: `translate(-50%, -50%) rotate(${st.rot || 0}deg)`, cursor: "move", touchAction: "none", zIndex: st.id === selected ? 8 : 6 }}>
                   <img src={st.src} alt="" draggable={false} style={{ width: "100%", height: "100%", objectFit: "contain", pointerEvents: "none", display: "block" }} />
-                  {st.id === selected && <div style={{ position: "absolute", inset: 0, border: "2px dashed #E02843", pointerEvents: "none" }} />}
+                  {st.id === selected && <div style={{ position: "absolute", inset: 0, border: "2px dashed #C12128", pointerEvents: "none" }} />}
                 </div>
               ))}
             </div>
@@ -213,12 +223,12 @@ export default function StickerStep({ session, dispatch, photoAssignment, timerT
             {stickers.filter((st) => st?.src && st.id === selected).map((st) => (
               <div key={`ctl-${st.id}`} style={{ position: "absolute", left: `${st.x}%`, top: `${st.y}%`, width: `${st.w}%`, aspectRatio: `${st.ar || 1}`, transform: `translate(-50%, -50%) rotate(${st.rot || 0}deg)`, pointerEvents: "none", zIndex: 9 }}>
                 <button type="button" aria-label={tr("Hapus stiker", { id: "Hapus stiker", en: "Remove sticker" })} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); remove(st.id); }}
-                  style={{ position: "absolute", left: 0, top: 0, width: U(36), height: U(36), transform: "translate(-50%, -50%)", borderRadius: "50%", background: "#E02843", border: "1px solid #000", display: "flex", alignItems: "center", justifyContent: "center", padding: 0, pointerEvents: "auto" }}>
+                  style={{ position: "absolute", left: 0, top: 0, width: U(36), height: U(36), transform: "translate(-50%, -50%)", borderRadius: "50%", background: "#C12128", border: "2px solid #EAE5D3", display: "flex", alignItems: "center", justifyContent: "center", padding: 0, pointerEvents: "auto" }}>
                   <X color="#fff" strokeWidth={3.5} style={{ width: U(20), height: U(20) }} />
                 </button>
                 <div role="slider" aria-label={tr("Ubah ukuran dan putar", { id: "Ubah ukuran dan putar", en: "Resize and rotate" })} onPointerDown={(e) => beginResize(e, st)}
-                  style={{ position: "absolute", right: 0, bottom: 0, width: U(36), height: U(36), transform: "translate(50%, 50%)", borderRadius: "50%", background: "#fff", border: "2px solid #E02843", display: "flex", alignItems: "center", justifyContent: "center", cursor: "nwse-resize", touchAction: "none", pointerEvents: "auto" }}>
-                  <RotateCw color="#E02843" strokeWidth={3} style={{ width: U(20), height: U(20) }} />
+                  style={{ position: "absolute", right: 0, bottom: 0, width: U(36), height: U(36), transform: "translate(50%, 50%)", borderRadius: "50%", background: "#fff", border: "2px solid #C12128", display: "flex", alignItems: "center", justifyContent: "center", cursor: "nwse-resize", touchAction: "none", pointerEvents: "auto" }}>
+                  <RotateCw color="#C12128" strokeWidth={3} style={{ width: U(20), height: U(20) }} />
                 </div>
               </div>
             ))}
@@ -227,10 +237,10 @@ export default function StickerStep({ session, dispatch, photoAssignment, timerT
 
         {/* Tab kategori (hanya kalau admin membuat kategori) */}
         {showTabs && (
-          <div style={{ left: U(L.tabs.left), top: U(tabTop), width: U(L.tabs.width), display: "flex", gap: U(10), flexWrap: "nowrap", overflowX: "auto", scrollbarWidth: "none" }}>
+          <div style={{ left: U(L.tabs.left), top: U(tabTop), width: U(L.tabs.width), display: "flex", gap: U(10), flexWrap: "nowrap", overflowX: "auto", scrollbarWidth: "none", zIndex: 2 }}>
             {[{ id: "all", label: tr("Semua", { id: "Semua", en: "All" }) }, ...cats.map((c) => ({ id: c.id, label: c.label })), ...(lib?.uncategorized ? [{ id: "none", label: tr("Lainnya", { id: "Lainnya", en: "Other" }) }] : [])].map((c) => (
               <button key={c.id} type="button" onClick={() => setCat(c.id)}
-                style={{ flex: "none", height: U(40), padding: `0 ${U(22)}`, borderRadius: 9999, border: "1px solid #000", fontSize: U(22), fontStyle: "italic", fontWeight: 700, background: cat === c.id ? "#E02843" : "#FFEAC5", color: cat === c.id ? "#fff" : "#000", whiteSpace: "nowrap" }}>
+                style={{ flex: "none", height: U(40), padding: `0 ${U(22)}`, borderRadius: 9999, border: `${U(2)} solid #C12128`, fontSize: U(26), fontFamily: '"Instrument Serif", Georgia, serif', background: cat === c.id ? "#C12128" : "transparent", color: cat === c.id ? "#F2EADE" : "#C12128", whiteSpace: "nowrap", lineHeight: 1 }}>
                 {c.label}
               </button>
             ))}
@@ -238,34 +248,35 @@ export default function StickerStep({ session, dispatch, photoAssignment, timerT
         )}
 
         {/* Daftar stiker */}
-        <div ref={listRef} className="ed-list" style={{ touchAction: "pan-y", left: U(L.list.left), top: U(gridTop), width: U(L.list.width), height: U(L.list.bottom - gridTop), overflowY: "auto", overflowX: "hidden", scrollbarWidth: "none" }}>
-          <div style={{ display: "grid", gridTemplateColumns: `repeat(${L.cols}, ${U(CELL)})`, columnGap: U(16), rowGap: U(20), padding: `${U(8)} ${U(16)}` }}>
-            {shown.map((s) => (
-              <button key={s.id} type="button" title={s.name} aria-label={tr("Stiker {name}", { id: "Stiker {name}", en: "Sticker {name}" }, { name: s.name || "" })} onClick={() => onTileClick(s)} onPointerDown={(e) => beginPaletteDrag(e, s)}
-                style={{ width: U(CELL), height: U(CELL), padding: U(4), border: 0, borderRadius: U(16), boxSizing: "border-box", touchAction: "none",
-                  background: armed?.id === s.id ? "#FDE8EB" : "transparent", outline: armed?.id === s.id ? `${U(3)} solid #E02843` : "none" }}>
-                <img src={s.url} alt="" draggable={false} style={{ width: "100%", height: "100%", objectFit: "contain", pointerEvents: "none" }} />
-              </button>
-            ))}
+        <div style={{ left: U(L.grid.left), top: U(gridTop), width: U(L.grid.width), height: U(L.grid.bottom - gridTop), overflow: "hidden", zIndex: 2 }}>
+          <div ref={listRef} className="ed-list" style={{ position: "absolute", inset: 0, touchAction: "pan-y", overflowY: "auto", overflowX: "hidden", scrollbarWidth: "none" }}>
+            <div style={{ display: "grid", gridTemplateColumns: `repeat(${L.cols}, ${U(CELL)})`, columnGap: U(L.gap), rowGap: U(L.gap), padding: `${U(4)} 0` }}>
+              {shown.map((s) => (
+                <button key={s.id} type="button" title={s.name} aria-label={tr("Stiker {name}", { id: "Stiker {name}", en: "Sticker {name}" }, { name: s.name || "" })} onClick={() => onTileClick(s)} onPointerDown={(e) => beginPaletteDrag(e, s)}
+                  style={{ width: U(CELL), height: U(CELL), padding: U(5), border: 0, borderRadius: U(16), boxSizing: "border-box", touchAction: "none",
+                    background: armed?.id === s.id ? "rgba(193,33,40,.12)" : "transparent", outline: armed?.id === s.id ? `${U(3)} solid #C12128` : "none" }}>
+                  <img src={s.url} alt="" draggable={false} style={{ width: "100%", height: "100%", objectFit: "contain", pointerEvents: "none" }} />
+                </button>
+              ))}
+            </div>
+            {lib && shown.length === 0 && <p style={{ textAlign: "center", color: "#7A2E2A", fontFamily: '"Instrument Serif", Georgia, serif', fontStyle: "italic", fontSize: U(30) }}>{tr("Belum ada stiker di kategori ini.", { id: "Belum ada stiker di kategori ini.", en: "No stickers in this category yet." })}</p>}
           </div>
-          {lib && shown.length === 0 && <p style={{ textAlign: "center", color: "#55606E", fontStyle: "italic", fontSize: U(26) }}>{tr("Belum ada stiker di kategori ini.", { id: "Belum ada stiker di kategori ini.", en: "No stickers in this category yet." })}</p>}
         </div>
 
-        <ScrollButtons scrollRef={listRef} deps={shown.length} size={46}
-          up={{ left: L.scroll.x, top: gridTop }} down={{ left: L.scroll.x, top: L.scroll.downTop }} track={{ left: L.scroll.trackX, top: gridTop + 56, height: L.scroll.downTop - gridTop - 66 }} />
+        <PapyScrollBar scrollRef={listRef} deps={shown.length} track={{ left: L.bar.left, top: gridTop - 5, height: L.grid.bottom - gridTop + 10 }} />
 
-        <p style={{ left: U(L.hint.left), top: U(L.hint.top), width: U(L.hint.width), margin: 0, whiteSpace: "nowrap", fontSize: U(22), fontStyle: "italic", fontWeight: 600, color: "#55606E" }}>
-          {armed ? tr("Ketuk lokasi di foto untuk menaruh stiker", { id: "Ketuk lokasi di foto untuk menaruh stiker", en: "Tap a spot on the photo to place the sticker" }) : tr("Seret stiker ke foto, atau ketuk stiker lalu ketuk lokasinya", { id: "Seret stiker ke foto, atau ketuk stiker lalu ketuk lokasinya", en: "Drag a sticker onto the photo, or tap a sticker then tap a spot" })}
+        <p className="ed-hint" style={{ left: U(L.hint.left), top: U(L.hint.top), width: U(L.hint.width), height: U(L.hint.height), fontSize: U(L.hint.font), color: "#5B4A45", display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <span>{armed ? tr("Ketuk lokasi di foto untuk menaruh stiker", { id: "Ketuk lokasi di foto untuk menaruh stiker", en: "Tap a spot on the photo to place the sticker" }) : tr("Seret stiker ke foto, atau ketuk stiker lalu ketuk lokasinya", { id: "Seret stiker ke foto, atau ketuk stiker lalu ketuk lokasinya", en: "Drag a sticker onto the photo, or tap a sticker then tap a spot" })}</span>
         </p>
 
         {/* Kembali (ke filter) & selesai */}
-        <button type="button" className="strip-btn" aria-label={tr("Kembali", { id: "Kembali", en: "Back" })} onClick={onBack}
-          style={{ left: U(L.back.left), top: U(L.back.top), width: U(97), height: U(97), padding: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <ChevronLeft color="#fff" strokeWidth={3.4} style={{ width: U(52), height: U(52) }} />
+        <button type="button" className="sess-red" aria-label={tr("Kembali", { id: "Kembali", en: "Back" })} onClick={onBack}
+          style={{ left: U(L.back.left), top: U(L.back.top), width: U(L.btn), height: U(L.btn), padding: 0, zIndex: 4 }}>
+          <ChevronLeft color="#F2EADE" strokeWidth={3} style={{ width: U(40), height: U(40) }} />
         </button>
-        <button type="button" className="strip-btn" aria-label={tr("Selesai", { id: "Selesai", en: "Done" })} onClick={onFinish}
-          style={{ left: U(L.finish.left), top: U(L.finish.top), width: U(97), height: U(97), padding: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <Check color="#fff" strokeWidth={4} style={{ width: U(54), height: U(54) }} />
+        <button type="button" className="sess-red" aria-label={tr("Selesai", { id: "Selesai", en: "Done" })} onClick={onFinish}
+          style={{ left: U(L.finish.left), top: U(L.finish.top), width: U(L.btn), height: U(L.btn), padding: 0, zIndex: 4 }}>
+          <Check color="#F2EADE" strokeWidth={3.6} style={{ width: U(40), height: U(40) }} />
         </button>
       </div>
 
