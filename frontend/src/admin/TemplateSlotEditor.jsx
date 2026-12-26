@@ -1032,7 +1032,7 @@ export default function TemplateSlotEditor({ currentUser, onLogout }) {
       <div className="relative flex items-center gap-1 px-3 py-2 bg-[#FFFFFF] border-b border-[#DDD2B8] max-[1100px]:flex-wrap max-[1100px]:justify-center max-[1100px]:px-2 max-[1100px]:py-1">
         <ToolbarButton icon="plus" label="New Template" onClick={() => { if (!blockedNoSlot()) setModal("new"); }} />
         <ToolbarButton icon="copy" label="Save as New" onClick={handleSaveAsNew} disabled={!doc} />
-        <ToolbarButton icon="save" label={saveState === "saving" ? "Saving..." : "Save"} onClick={() => handleSave()} disabled={!doc || (!dirty && saveState !== "saving")} />
+        <ToolbarButton icon="save" label={saveState === "saving" ? "Menyimpan..." : "Simpan"} onClick={() => handleSave()} disabled={!doc || (!dirty && saveState !== "saving")} />
         <ToolbarButton icon="download" label="Import" onClick={handleImportClick} />
         <ToolbarButton icon="download" label="Import Folder" onClick={pickTemplateFolders} />
         <ToolbarButton icon="upload" label="Export" onClick={handleExport} disabled={!doc} />

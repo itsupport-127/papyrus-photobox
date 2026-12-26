@@ -1,7 +1,7 @@
 {
   "format": "papyrus-library-settings",
   "version": 1,
-  "savedAt": "2026-12-26T09:26:09.235Z",
+  "savedAt": "2026-12-26T09:42:54.911Z",
   "settings": {
     "event": {
       "name": "PAPYRUS",
@@ -166,6 +166,7 @@
       "showNoFilter": true,
       "protectDetail": true,
       "outputScale": 2,
+      "samplePhoto": "",
       "sharpen": 25,
       "filters": [
         {

@@ -95,6 +95,10 @@ function TemplateList({ session, dispatch, templates, category }) {
     : { logo: { left: 758, top: 101, width: 212 }, panel: { left: 107, top: 254, width: 1538, height: 628 }, tray: { left: 180, top: 326, width: 1392, height: 486 },
         pad: { l: 29, gap: 61 }, cardH: 368, cardMaxW: 1e9, price: 22, tabs: { center: 864, max: 1400, top: 235 }, back: { left: 107, top: 918 }, next: { left: 1397, top: 918 }, empty: 28 }; // keterangan diisi admin di Kelola Kategori; kosong = hanya pil judul
 
+  // Baki selebar panel (dikurangi tepi luar renda yang transparan) supaya template meluncur masuk/keluar DI BAWAH renda
+  const wide = { left: L.panel.left + 6, width: L.panel.width - 32 };
+  const offL = L.tray.left - wide.left, offR = wide.left + wide.width - (L.tray.left + L.tray.width);
+
   // Geser dengan mouse (layar sentuh sudah bisa swipe) + roda mouse jadi geser horizontal
   const onPointerDown = (e) => {
     if (e.pointerType !== "mouse" || !scrollRef.current) return;
@@ -118,8 +122,9 @@ function TemplateList({ session, dispatch, templates, category }) {
       <div className="strip-stage">
         <BrandLogo draggable={false} className="strip-logo" style={{ left: U(L.logo.left), top: U(L.logo.top), width: U(L.logo.width) }} />
 
-        <div className="papy-panel" style={{ left: U(L.panel.left), top: U(L.panel.top), width: U(L.panel.width), height: U(L.panel.height) }} />
-        <div className="papy-tray" style={{ left: U(L.tray.left), top: U(L.tray.top), width: U(L.tray.width), height: U(L.tray.height) }}>
+        <div className="papy-panel papy-panel--fill" style={{ left: U(L.panel.left), top: U(L.panel.top), width: U(L.panel.width), height: U(L.panel.height) }} />
+        {/* Baki selebar panel supaya template meluncur masuk/keluar DI BAWAH renda merah; renda (papy-frame) digambar di atasnya */}
+        <div className="papy-tray papy-tray--wide" style={{ left: U(wide.left), top: U(L.tray.top), width: U(wide.width), height: U(L.tray.height) }}>
           {templates.length === 0 ? (
             <p className="strip-empty" style={{ fontSize: U(L.empty) }}>{tr("Belum ada template di kelompok ini. Upload PNG template lewat admin panel.", { id: "Belum ada template di kelompok ini. Upload PNG template lewat admin panel.", en: "No templates in this group yet. Upload template PNGs from the admin panel." })}</p>
           ) : (
@@ -127,8 +132,8 @@ function TemplateList({ session, dispatch, templates, category }) {
               ref={scrollRef}
               className="strip-scroll"
               style={templates.length <= 2
-                ? { justifyContent: "center", alignItems: "center", paddingBottom: U(L.price * 3), gap: U(L.pad.gap) } // 1-2 template: di tengah baki (horizontal & vertikal)
-                : { paddingLeft: U(L.pad.l), alignItems: "center", paddingBottom: U(L.price * 3), gap: U(L.pad.gap) }} // banyak template: baris yang bisa digeser, kartu rata TENGAH vertikal (landscape & portrait sejajar)
+                ? { justifyContent: "center", alignItems: "center", paddingBottom: U(L.price * 3), paddingLeft: U(offL), paddingRight: U(offR), gap: U(L.pad.gap) } // 1-2 template: di tengah baki (horizontal & vertikal)
+                : { paddingLeft: U(L.pad.l + offL), alignItems: "center", paddingBottom: U(L.price * 3), gap: U(L.pad.gap) }} // banyak template: baris yang bisa digeser, kartu rata TENGAH vertikal (landscape & portrait sejajar)
               onWheel={onWheel}
               onPointerDown={onPointerDown}
               onPointerMove={onPointerMove}
@@ -150,10 +155,12 @@ function TemplateList({ session, dispatch, templates, category }) {
                   </button>
                 );
               })}
-              {templates.length > 2 && <div className="flex-none" style={{ width: U(32) }} aria-hidden="true" />}
+              {templates.length > 2 && <div className="flex-none" style={{ width: U(32 + offR) }} aria-hidden="true" />}
             </div>
           )}
         </div>
+
+        <div className="papy-frame" style={{ left: U(L.panel.left), top: U(L.panel.top), width: U(L.panel.width), height: U(L.panel.height) }} />
 
         <div className="papy-tab" style={{ left: U(L.tabs.center), maxWidth: U(L.tabs.max), top: U(L.tabs.top), minHeight: U(61), borderRadius: U(16), fontSize: U(30) }}>
           <span>

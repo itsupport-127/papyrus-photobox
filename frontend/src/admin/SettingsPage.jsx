@@ -5,7 +5,7 @@ import useUnsavedGuard from "./useUnsavedGuard";
 import React, { useEffect, useRef, useState } from "react";
 import { getAdminSettings, getStoreSettings, saveAdminSettings, saveStoreSettings, listPresets, getPreset, savePreset, deletePreset } from "../services/settingsService";
 import { useOverview } from "./AdminApp";
-import { Btn, Card, Notice, Page, useSavedFlag } from "./ui";
+import { Btn, Card, Notice, Page, SaveBar, useSavedFlag } from "./ui";
 import { Row } from "./settings/controls";
 import { Icon } from "./editorKit";
 import SettingsGeneral from "./settings/SettingsGeneral";
@@ -63,7 +63,7 @@ export default function SettingsPage() {
       const { next, changed } = applyImport(s, await getPreset(n));
       if (!changed) return setPresetMsg(`Pengaturan "${n}" sama dengan yang sekarang. Tidak ada yang berubah.`);
       setS(next); setError(null); setPresetOpen(false);
-      window.alert(`Preset "${n}": ${changed} pengaturan dimuat. Periksa lalu tekan Save untuk menerapkan (Cancel untuk membatalkan).`);
+      window.alert(`Preset "${n}": ${changed} pengaturan dimuat. Periksa lalu tekan Simpan untuk menerapkan (Buang untuk membatalkan).`);
     } catch (e) { setPresetMsg(e.message); }
   }
   async function doDeletePreset(n) {
@@ -176,7 +176,7 @@ export default function SettingsPage() {
       const { next, changed } = applyImport(s, parsed);
       if (!changed) { setError("Pengaturan di berkas ini sama dengan yang sekarang. Tidak ada yang berubah."); return; }
       setS(next); setError(null);
-      window.alert(`${changed} pengaturan dimuat dari berkas` + (uploaded ? `, ${uploaded} gambar ikut diunggah` : "") + `. Periksa lalu tekan Save untuk menerapkan (Cancel untuk membatalkan).` + (failed ? `\n\nPERHATIAN: ${failed} gambar tidak ada / gagal diunggah, bagian itu dikosongkan.` : ""));
+      window.alert(`${changed} pengaturan dimuat dari berkas` + (uploaded ? `, ${uploaded} gambar ikut diunggah` : "") + `. Periksa lalu tekan Simpan untuk menerapkan (Buang untuk membatalkan).` + (failed ? `\n\nPERHATIAN: ${failed} gambar tidak ada / gagal diunggah, bagian itu dikosongkan.` : ""));
     } catch (err) { setError(err.message || "Berkas tidak bisa dibaca."); }
     finally { setBusy(false); }
   }
@@ -252,12 +252,7 @@ export default function SettingsPage() {
         <p data-nohits style={{ display: "none" }} className="text-[13px] text-[#7F6A64]">Tidak ada pengaturan yang cocok dengan “{q}”.</p>
       </div>
 
-      <div className="fixed bottom-0 left-0 right-0 bg-[#FFFFFF] border-t border-[#DDD2B8] px-6 py-3 flex items-center justify-end gap-3 z-20">
-        {saved && <span className="text-emerald-600 text-[13px]">Tersimpan ✓</span>}
-        {dirty && !saved && <span className="text-amber-600 text-[13px]">Ada perubahan yang belum disimpan</span>}
-        <Btn onClick={discard} disabled={!dirty || busy}>Cancel</Btn>
-        <Btn variant="primary" onClick={save} disabled={!dirty || busy}>{busy ? "Menyimpan..." : "Save"}</Btn>
-      </div>
+      <SaveBar dirty={dirty} saved={saved} busy={busy} onDiscard={discard} onSave={save} />
     </div>
   );
 }

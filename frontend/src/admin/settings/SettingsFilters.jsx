@@ -6,7 +6,8 @@ import { NumInput } from "../editorKit";
 import { DEFAULT_FILTERS, NEUTRAL_FILTER } from "../../utils/filters";
 import FilteredImg from "../../components/FilteredImg";
 import { parseCube, cubeToStrip, canvasToPngBlob } from "../../utils/lut";
-import { uploadSettingsAsset } from "../../services/settingsService";
+import { uploadSettingsAsset, API_BASE } from "../../services/settingsService";
+import { RotateCcw, Upload } from "lucide-react";
 import { confirmBox } from "../feedback";
 
 // Gambar contoh (berwarna-warni) untuk melihat efek filter
@@ -43,7 +44,21 @@ export default function SettingsFilters({ s, set, only }) {
   const removeCat = async () => { if (await confirmBox(`Hapus kategori "${tab}"? Filternya tidak dihapus, hanya jadi tanpa kategori.`)) { save(list.map((f) => (f.category === tab ? { ...f, category: "" } : f))); setTab("all"); } };
   const [busy, setBusy] = useState(false);
   const [importErr, setImportErr] = useState(null);
-  const thumb = (f, className) => <FilteredImg src={SAMPLE} filterId={f.id} lut={f.lut ?? null} params={f.p} maxSide={400} className={className} style={{ objectFit: "cover" }} />;
+  const samplePath = s.editor?.samplePhoto || "";
+  const sampleSrc = samplePath ? `${API_BASE}${samplePath}` : SAMPLE;
+  const sampleRef = useRef(null);
+  const [sampleErr, setSampleErr] = useState(null);
+  async function pickSample(e) {
+    const file = e.target.files?.[0]; e.target.value = "";
+    if (!file) return;
+    setSampleErr(null);
+    if (!/^image\/(png|jpe?g|webp)$/i.test(file.type)) return setSampleErr("Pilih gambar PNG, JPG, atau WEBP.");
+    setBusy(true);
+    try { const up = await uploadSettingsAsset(file); if (up?.url) set(["editor"], { ...(s.editor ?? {}), samplePhoto: up.url }); }
+    catch (err) { setSampleErr(err.message); }
+    finally { setBusy(false); }
+  }
+  const thumb = (f, className) => <FilteredImg src={sampleSrc} filterId={f.id} lut={f.lut ?? null} params={f.p} maxSide={400} className={className} style={{ objectFit: "cover" }} />;
 
   // Impor LUT .cube: parse -> strip PNG -> unggah -> jadi filter baru
   async function importCube(e) {
@@ -85,7 +100,7 @@ export default function SettingsFilters({ s, set, only }) {
   const chosenF = list.filter((f) => sel.has(f.id));
   const removeChosen = async () => {
     if (!chosenF.length) return;
-    if (!await confirmBox(`Hapus ${chosenF.length} filter?\n${chosenF.slice(0, 6).map((f) => `"${f.label}"`).join(", ")}${chosenF.length > 6 ? ", …" : ""}\n\nBaru tersimpan setelah kamu menekan Save (Cancel untuk membatalkan).`)) return;
+    if (!await confirmBox(`Hapus ${chosenF.length} filter?\n${chosenF.slice(0, 6).map((f) => `"${f.label}"`).join(", ")}${chosenF.length > 6 ? ", …" : ""}\n\nBaru tersimpan setelah kamu menekan Simpan (Buang untuk membatalkan).`)) return;
     save(list.filter((f) => !sel.has(f.id))); setSel(new Set()); setOpen(null);
   };
   const remove = async (i) => { if (await confirmBox(`Hapus filter "${list[i].label}"?`)) save(list.filter((_, k) => k !== i)); };
@@ -99,6 +114,17 @@ export default function SettingsFilters({ s, set, only }) {
 
   return (
     <>
+      {vis("Filter foto") && (
+      <Card title="Foto contoh pratinjau" hint="Foto ini hanya dipakai di halaman admin untuk melihat efek filter. Tidak muncul di layar tamu.">
+        <div className="flex flex-wrap items-center gap-3">
+          <img src={sampleSrc} alt="Foto contoh" className="w-14 h-14 rounded-full object-cover border-2 border-[#C12128]" />
+          <Btn onClick={() => sampleRef.current?.click()} disabled={busy}><Upload size={15} className="inline -mt-0.5 mr-1" />Ganti foto contoh</Btn>
+          <Btn onClick={() => set(["editor"], { ...(s.editor ?? {}), samplePhoto: "" })} disabled={!samplePath || busy} title="Kembalikan ke foto contoh bawaan" aria-label="Kembalikan ke foto contoh bawaan"><RotateCcw size={15} className="inline -mt-0.5 mr-1" />Kembalikan bawaan</Btn>
+          <input ref={sampleRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={pickSample} />
+          <span className="text-[12px] text-[#7F6A64]">{samplePath ? "Memakai foto contoh pilihanmu." : "Memakai foto contoh bawaan."} Perubahan baru tersimpan setelah menekan Simpan.</span>
+        </div>
+        {sampleErr && <div className="mt-2"><Notice tone="error">{sampleErr}</Notice></div>}
+      </Card>)}
       {vis("Filter foto") && (
       <Card title="Filter bawaan" hint="Filter bawaan aplikasi (Black & White, Filter 1–4) dan tombol “No Filter”. Atur tampil / sembunyi sekaligus di sini; kalau mau mengubah satu per satu, pakai daftar di bawah (centang Tampil, hapus, atau urutkan).">
         <div className="flex flex-wrap gap-2 items-center">

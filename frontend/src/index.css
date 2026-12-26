@@ -382,6 +382,12 @@ textarea:not([readonly]) {
 .strip-screen[data-shape="portrait"] .papy-panel { --frame: url("./assets/papy/frame-port.png"); }
 .strip-screen[data-shape="square"] .papy-panel { --frame: url("./assets/papy/frame-sq.png"); }
 .papy-tray { overflow: hidden; background: transparent; }
+/* Layar template: isi baki bisa meluncur sampai ke bawah renda merah (renda digambar DI ATAS baki) */
+.papy-panel--fill { filter: none; background: linear-gradient(#F2EADE, #F2EADE) center / calc(100% - var(--u) * 80) calc(100% - var(--u) * 80) no-repeat; }
+.papy-frame { --frame: url("./assets/papy/frame-land.png"); position: absolute; z-index: 2; pointer-events: none; box-sizing: border-box; background: var(--frame) center / 100% 100% no-repeat; filter: drop-shadow(0 calc(var(--u) * 4) calc(var(--u) * 6) rgba(60, 10, 10, .25)); }
+.strip-screen[data-shape="portrait"] .papy-frame { --frame: url("./assets/papy/frame-port.png"); }
+.strip-screen[data-shape="square"] .papy-frame { --frame: url("./assets/papy/frame-sq.png"); }
+.papy-tray--wide { z-index: 1; }
 .papy-tab {
   position: absolute; z-index: 3; transform: translateX(-50%); width: max-content; box-sizing: border-box; padding: calc(var(--u) * 12) calc(var(--u) * 30);
   display: flex; align-items: center; justify-content: center; text-align: center; text-wrap: balance;

@@ -46,6 +46,18 @@ export function Btn({ children, onClick, disabled, variant = "default", classNam
   );
 }
 
+/** Bar simpan di bawah halaman: status "Belum disimpan", tombol Buang & Simpan (selalu tampil, redup kalau tidak ada perubahan). */
+export function SaveBar({ dirty, saved, busy, onDiscard, onSave }) {
+  return (
+    <div className="fixed bottom-0 left-0 right-0 bg-[#FBF7EC] border-t border-[#DDD2B8] px-6 py-3 flex items-center justify-end gap-3 z-20">
+      {saved && !dirty && <span className="text-[#3F5A35] text-[14px]">Tersimpan ✓</span>}
+      {dirty && !saved && <span className="text-[#7F6A64] text-[14px]">Belum disimpan</span>}
+      <Btn onClick={onDiscard} disabled={!dirty || busy}>Buang</Btn>
+      <Btn variant="primary" onClick={onSave} disabled={!dirty || busy}>{busy ? "Menyimpan..." : "Simpan"}</Btn>
+    </div>
+  );
+}
+
 export function Notice({ tone = "info", children }) {
   const tones = {
     info: "border-[#C12128] bg-[#F5E1DF] text-[#7A2E2A]",
