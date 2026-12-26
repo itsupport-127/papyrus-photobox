@@ -1,5 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Camera, Images, Video } from "lucide-react";
+import { Timer } from "lucide-react";
+import BrandLogo from "../components/BrandLogo";
+import grainUrl from "../assets/papy/grain.png";
+import titleScanUrl from "../assets/papy/title-scan.png";
+import titleThanksUrl from "../assets/papy/title-thanks.png";
 import { QRCodeSVG } from "qrcode.react";
 import RoundedQR from "../components/RoundedQR";
 import appConfig from "../config/appConfig";
@@ -12,7 +16,6 @@ const diag = (tag, data) => { try { fetch(`${API_BASE}/api/kiosk/diag`, { method
 import { consumeComposeWarnings, composeImage } from "../utils/composeImage";
 import { getQualityCfg } from "../utils/filters";
 import { dataUrlToImageData, encodeGif } from "../utils/gif";
-import SesiDecor from "../components/SesiDecor";
 import ResultLoading from "../components/ResultLoading";
 import PapyDecor, { PAPY_BG } from "../components/PapyDecor";
 import useShape from "../hooks/useShape";
@@ -313,11 +316,10 @@ export default function ResultScreen({ session, dispatch }) {
 
   const mm = String(Math.floor(remaining / 60)).padStart(2, "0");
   const ss = String(remaining % 60).padStart(2, "0");
-  const ICONS = { photo: Camera, live: Video, gif: Images };
   // Live / GIF yang masih dibuat tampil sebagai tombol redup (menyusul) supaya tamu tahu keduanya akan ada, bukan "kadang tidak ada"
   const livePending = !live && animating && R.live;
   const gifPending = !gif && (animating || gifBusy) && R.gif && (session.photosForTemplate.filter((i) => i != null).length >= 2 || (R.gifAllTakes !== false && (session.shots ?? []).filter(Boolean).length >= 2));
-  const views = [["photo", tr("Foto", { id: "Foto", en: "Photo" })], ...(live ? [["live", "Live"]] : livePending ? [["live", "Live", true]] : []), ...(gif ? [["gif", "GIF"]] : gifPending ? [["gif", "GIF", true]] : [])];
+  const views = [["photo", tr("Photo", { id: "Foto", en: "Photo" })], ...(gif ? [["gif", "GIF"]] : gifPending ? [["gif", "GIF", true]] : []), ...(live ? [["live", "Video"]] : livePending ? [["live", "Video", true]] : [])];
   const activeView = views.some(([id]) => id === view) ? view : "photo";
   // Tampilan awal pilihan admin: pindah otomatis begitu tersedia, kecuali tamu sudah memilih sendiri
   useEffect(() => { if (!picked.current && (R.defaultView === "live" ? live : R.defaultView === "gif" ? gif : null)) setView(R.defaultView); // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -330,8 +332,6 @@ export default function ResultScreen({ session, dispatch }) {
   const flip = sharing.iconsLocation === "left";
   const X = (x, w) => (flip && shape === "landscape" ? 1728 - x - w : x);
 
-  // Panel QR (Done tepat di tengah bawah QR; tombol Foto | Live | GIF di tengah bawah kartu hasil)
-  const PANEL = { x: P(X(864, 648), 260, 520), y: P(257, 1130, 330), w: P(648, 560), h: P(596, 520) };
   const fitStyle = { maxWidth: "100%", maxHeight: "100%", objectFit: "contain", display: "block" };
   const preview = !isPhoto ? (
     session.media?.kind === "video" ? (
@@ -350,35 +350,51 @@ export default function ResultScreen({ session, dispatch }) {
   ) : (
     <p style={{ color: "#9CA3AF", fontSize: U(28), textAlign: "center" }}>{tr("Merender hasil...", { id: "Merender hasil...", en: "Rendering your result..." })}</p>
   );
-  // Foto: kotak 437x565, tepat di tengah kartu (foto 2:3 persis seperti desain, 378x565); mode lain boleh lebih besar
+  // Tata letak layar hasil (desain Papyrus "Scan Here" / "Terimakasih"): panel krem bertekstur, hasil di kiri, QR / ucapan di kanan.
   const CW = P(1728, 1080, 1200); // lebar kanvas desain
-  const box = previewOnly ? P({ x: 554, y: 150, w: 620, h: 700 }, { x: 160, y: 160, w: 760, h: 1300 }, { x: 320, y: 160, w: 560, h: 700 }) : portrait ? (isPhoto ? { x: 190, y: 200, w: 700, h: 780 } : { x: 180, y: 215, w: 720, h: 830 }) : shape === "square" ? (isPhoto ? { x: 60, y: 260, w: 390, h: 640 } : { x: 55, y: 250, w: 400, h: 660 }) : isPhoto ? { x: 215.5, y: 276, w: 437, h: 565 } : { x: 215, y: 207, w: 457, h: 703 };
-
-  // Kartu hasil ikut bentuk template: template landscape -> kartu melebar, portrait -> kartu menjulang (posisi tengah desain dipertahankan)
-  const card = previewOnly ? P({ x: 494, y: 90, w: 740, h: 820 }, { x: 100, y: 100, w: 880, h: 1420 }, { x: 260, y: 100, w: 680, h: 820 }) : { x: P(194.5, 150, 30), y: P(224.5, 170, 230), w: P(479, 780, 450), h: P(669, 840, 700) };
-  const tpl = session.selectedTemplate;
-  const ta = tpl?.canvasWidth && tpl?.canvasHeight ? tpl.canvasWidth / tpl.canvasHeight : null;
-  let boxF = box, cardF = card;
-  if (isPhoto && ta) {
-    const k = ta >= box.w / box.h ? { w: box.w, h: box.w / ta } : { w: box.h * ta, h: box.h };
-    boxF = { x: box.x + (box.w - k.w) / 2, y: box.y + (box.h - k.h) / 2, w: k.w, h: k.h };
-    const design = shape === "landscape" && !previewOnly; // desain: foto 2:3 di kartu 479x669 (jarak 50 / 52)
-    const padX = design ? 50 : (card.w - box.w) / 2, padY = design ? 52 : Math.min((card.h - box.h) / 2, padX);
-    const w = k.w + padX * 2, h = k.h + padY * 2;
-    cardF = { x: card.x + card.w / 2 - w / 2, y: card.y + card.h / 2 - h / 2, w, h };
-  }
-
-  // Baris bawah (mode preview): tombol Foto | Live | GIF dan DONE berdampingan, di tengah bawah kartu hasil
+  const PL = P(
+    { panel: { x: 259, y: 106, w: 1210, h: 834 }, logo: { left: 99, top: 98, w: 144 }, img: { x: 309, y: 155, w: 490, h: 730 }, cx: 1134, colW: 620, timer: { left: 1530, top: 18 },
+      big: 104, sub: 44, titleW: 440, thW: 390, flowTop: 140, qr: 376, qrGap: 41, codeGap: 10, code: 34, txt: 36, txtGap: 30, msgW: 470, offTop: 365, msg: 32, msgOff: 36, offGap: 43,
+      btnY: 962, tabH: 64, tabFs: 44, seg: 120, bh: 51, fs: 40, fw: 134, aw: 200, gap: 18 },
+    { panel: { x: 40, y: 190, w: 1000, h: 1380 }, logo: { left: 450, top: 96, w: 180 }, img: { x: 90, y: 225, w: 900, h: 620 }, cx: 540, colW: 900, timer: { left: 893, top: 18 },
+      big: 124, sub: 54, titleW: 500, thW: 470, flowTop: 850, qr: 300, qrGap: 20, codeGap: 8, code: 30, txt: 36, txtGap: 22, msgW: 760, offTop: 930, msg: 38, msgOff: 42, offGap: 50,
+      btnY: 1600, tabH: 76, tabFs: 52, seg: 150, bh: 64, fs: 48, fw: 170, aw: 250, gap: 20 },
+    { panel: { x: 40, y: 130, w: 1120, h: 880 }, logo: { left: 525, top: 28, w: 150 }, img: { x: 70, y: 160, w: 440, h: 820 }, cx: 850, colW: 600, timer: { left: 1010, top: 18 },
+      big: 94, sub: 42, titleW: 400, thW: 360, flowTop: 205, qr: 290, qrGap: 18, codeGap: 8, code: 28, txt: 30, txtGap: 24, msgW: 500, offTop: 390, msg: 30, msgOff: 34, offGap: 36,
+      btnY: 1032, tabH: 66, tabFs: 46, seg: 130, bh: 56, fs: 42, fw: 150, aw: 215, gap: 16 },
+  );
+  // Bingkai layar Add Print (jumlah / cara bayar / QRIS) bertema Papyrus: sama dengan keluarga layar pembayaran
+  const SUB = P(
+    { stamp: { left: 529, top: 195 }, box: { top: 345 }, back: { left: 107, top: 872 }, next: { left: 1364, top: 872 }, logo: { left: 110, top: 163, width: 144 } },
+    { stamp: { left: 205, top: 420 }, box: { top: 600 }, back: { left: 78, top: 1600 }, next: { left: 754, top: 1600 }, logo: { left: 90, top: 200, width: 170 } },
+    { stamp: { left: 265, top: 150 }, box: { top: 310 }, back: { left: 70, top: 1000 }, next: { left: 882, top: 1000 }, logo: { left: 70, top: 58, width: 144 } },
+  );
+  const subFrame = ({ title, boxW = 660, boxH = 360, children, onBack, onNext, nextLabel, below }) => (<>
+    <BrandLogo draggable={false} className="strip-logo" style={{ left: U(SUB.logo.left), top: U(SUB.logo.top), width: U(SUB.logo.width) }} />
+    <h2 className="papy-stamp" style={{ left: U(SUB.stamp.left), top: U(SUB.stamp.top), width: U(670), height: U(130), fontSize: U(title.length > 22 ? 54 : title.length > 18 ? 62 : 70), transform: "none" }}>{title}</h2>
+    <div className="papy-box" style={{ left: U(CW / 2 - boxW / 2), top: U(SUB.box.top), width: U(boxW), height: U(boxH), borderWidth: U(12) }}>{children}</div>
+    {below}
+    {onBack && <button type="button" onClick={onBack} className="papy-btn" style={{ left: U(SUB.back.left), top: U(SUB.back.top), width: U(248), height: U(87), fontSize: U(34) }}>{tr("BACK", { id: "KEMBALI", en: "BACK" })}</button>}
+    {onNext && <button type="button" onClick={onNext} className="papy-btn" style={{ left: U(SUB.next.left), top: U(SUB.next.top), width: U(248), height: U(87), fontSize: U(34) }}>{nextLabel || tr("NEXT", { id: "LANJUT", en: "NEXT" })}</button>}
+  </>);
+  const qrMode = !previewOnly;
   const showTabs = isPhoto && views.length > 1;
-  const tabsW = 150 * views.length, doneW = 220;
-  const rowY = cardF.y + cardF.h + 24;
-  const rowX = CW / 2 - tabsW / 2; // Foto | Live | GIF di tengah, DONE tepat di bawahnya
-  const doneY = rowY + (showTabs ? 64 + 18 : 0);
-  const belowY = doneY + (sharing.hideDone ? 0 : 64 + 16); // teks status / error di bawah DONE
+  const thanksOn = sharing.thanksOn !== false;
+  const both = sharing.thanksLang === "both";
+  const OLD_OFF = "Koneksi internet sedang terputus. Foto Anda akan dikirim oleh tim kami lewat WhatsApp.";
+  const msg = offline ? (!sharing.offlineText || sharing.offlineText === OLD_OFF ? tr("Koneksi internet sedang terputus. Hasil foto akan kami kirim melalui WhatsApp.", { id: "Koneksi internet sedang terputus. Hasil foto akan kami kirim melalui WhatsApp.", en: "The internet connection is down. We will send your photos via WhatsApp." }) : sharing.offlineText) : (sharing.thanksText ?? "");
+  const msgEn = offline ? sharing.offlineTextEn : sharing.thanksTextEn;
+  // "Terima kasih telah berfoto di X" -> "Terimakasih" (huruf skrip besar) + "telah berfoto di X" (skrip kecil); judul lain dipakai apa adanya
+  const thanks = (() => { const t = String(sharing.thanksTitle ?? "").trim(); const m = t.match(/^(terima\s*kasih|thank\s*you)[\s,!.]*(.*)$/i); return m ? { big: /terima/i.test(m[1]) ? "Terimakasih" : "Thank you", sub: m[2] } : { big: t, sub: "" }; })();
+  const thanksTitleShown = String(sharing.thanksTitle ?? "").replace(/^terima\s+kasih/i, "Terimakasih"); // desain: "Terimakasih" (satu kata)
+  const sentences = (t, dropDot) => { const a = String(t ?? "").trim().split(/(?<=[.!?])\s+/).filter(Boolean); if (dropDot && a.length) a[a.length - 1] = a[a.length - 1].replace(/\.$/, ""); return a; };
+  const scanTitle = tr("Scan Here", { id: "Pindai di Sini", en: "Scan Here" });
+  const useScanImg = scanTitle === "Scan Here"; // gambar judul dari desain hanya untuk teks Inggris bawaan
+  const useThanksImg = thanks.big === "Terimakasih" && /^telah berfoto di papyrus$/i.test(thanks.sub.trim());
 
   return (
     <div className="kiosk-screen strip-screen h-full w-full overflow-hidden" data-shape={shape}>
-      {loading ? <div className="absolute inset-0" style={{ background: PAPY_BG }}><PapyDecor top={P("calc(var(--u) * -40)", 0, 0)} bottom={P("calc(var(--u) * -40)", 0, 0)} /></div> : <div className="absolute inset-0"><SesiDecor /></div>}
+      <div className="absolute inset-0" style={{ background: PAPY_BG }}>{loading || step === "main" ? <PapyDecor top={P("calc(var(--u) * -40)", 0, 0)} bottom={P("calc(var(--u) * -40)", 0, 0)} /> : <PapyDecor />}</div>
 
       <div className={loading ? "strip-stage rl-hide" : "strip-stage"}>
         {loading && (() => {
@@ -388,149 +404,142 @@ export default function ResultScreen({ session, dispatch }) {
           return <ResultLoading photos={photos} mirror={!!session.editorState?.mirror} lang={sharing.thanksLang || "id"} steps={steps} CW={CW} CH={P(1117, 1800, 1200)} P={P} />;
         })()}
         {step === "main" && (<>
+        {/* Panel krem bertekstur + logo + timer */}
+        <div aria-hidden="true" style={{ left: U(PL.panel.x), top: U(PL.panel.y), width: U(PL.panel.w), height: U(PL.panel.h), background: `#EAE5D3 url(${grainUrl}) 0 0 / ${U(600)} ${U(600)}`, pointerEvents: "none" }} />
+        <BrandLogo draggable={false} className="strip-logo" style={{ left: U(PL.logo.left), top: U(PL.logo.top), width: U(PL.logo.w) }} />
         {timeout > 0 && !hideQr && (
-          <div className="pay-timer" role="timer" style={{ left: U(previewOnly ? CW / 2 - 95 : P(PANEL.x + PANEL.w / 2 - 95, 445, PANEL.x + PANEL.w / 2 - 95)), top: U(previewOnly ? P(24, 40, 28) : P(70, 112, 176)), width: U(190), height: U(54), fontSize: U(32) }}>{mm}.{ss}</div>
+          <div className={`pay-timer sess-timer${remaining <= 10 ? " is-warn" : ""}`} role="timer" style={{ left: U(PL.timer.left), top: U(PL.timer.top), width: U(167), height: U(55), fontSize: U(40), zIndex: 3 }}><Timer aria-hidden="true" strokeWidth={2.6} style={{ width: U(28), height: U(28) }} />{mm}:{ss}</div>
         )}
 
-        {/* Kartu hasil */}
-        <div style={{ left: U(shape === "landscape" && !previewOnly ? X(cardF.x, cardF.w) : cardF.x), top: U(cardF.y), width: U(cardF.w), height: U(cardF.h), background: "#fff", border: "3px solid #000", borderRadius: U(P(51.5, 72.5)), boxSizing: "border-box" }} />
-        <div style={{ left: U(shape === "landscape" && !previewOnly ? X(boxF.x, boxF.w) : boxF.x), top: U(boxF.y), width: U(boxF.w), height: U(boxF.h), display: "flex", alignItems: "center", justifyContent: "center" }}>
+        {/* Hasil (template) di kiri, tanpa kartu: sesuai desain */}
+        <div style={{ left: U(PL.img.x), top: U(PL.img.y), width: U(PL.img.w), height: U(PL.img.h), display: "flex", alignItems: "center", justifyContent: "center" }}>
           {preview}
         </div>
 
-        {/* Judul */}
-        {sharing.showLabels && !previewOnly && (
-          <div className="pay-title" style={{ left: U(P(X(858, 675), 202, PANEL.x + PANEL.w / 2 - 320)), top: U(P(164, 36, 250)), width: U(P(675, 675, 640)), height: U(P(67, 69)), fontSize: U(40) }}>{tr("SCAN HERE TO GET YOUR FILE", { id: "PINDAI DI SINI UNTUK MENGAMBIL FILE ANDA", en: "SCAN HERE TO GET YOUR FILE" })}</div>
-        )}
-
-        {!previewOnly && (<>
-        {/* Panel QR */}
-        <div className="strip-panel" style={{ left: U(PANEL.x), top: U(PANEL.y), width: U(PANEL.w), height: U(PANEL.h) }} />
-        <div className="strip-tray" style={{ left: U(P(X(882, 612), 276, 538)), top: U(PANEL.y + 18), width: U(P(612, 528)), height: U(P(560, 488)), borderRadius: U(85), display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", gap: U(14) }}>
-          {error ? (
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: U(24), padding: `0 ${U(60)}` }}>
-              <p style={{ margin: 0, fontWeight: 700, fontSize: U(30), color: "#B81C34" }}>{error}</p>
-              <button onClick={() => setAttempt((n) => n + 1)} className="strip-btn" style={{ width: U(260), height: U(64), fontSize: U(30) }}>{tr("Coba lagi", { id: "Coba lagi", en: "Try again" })}</button>
+        {/* Kolom kanan: judul + QR (mode QR) atau ucapan terima kasih (offline / pratinjau) */}
+        <div style={{ position: "absolute", left: U(PL.cx - PL.colW / 2), top: U(qrMode ? PL.flowTop : PL.offTop), width: U(PL.colW), display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center" }}>
+          {qrMode && sharing.showLabels && (useScanImg ? (
+            <img src={titleScanUrl} alt={scanTitle} draggable={false} style={{ width: U(PL.titleW), height: "auto", display: "block" }} />
+          ) : (<>
+            <p className="res-script" style={{ fontSize: U(PL.big) }}>{scanTitle}</p>
+            <p className="res-script" style={{ fontSize: U(PL.sub), marginTop: U(-PL.big * 0.06) }}>{tr("to get your file", { id: "untuk ambil file kamu", en: "to get your file" })}</p>
+          </>))}
+          {qrMode && (
+            <div style={{ marginTop: U(PL.qrGap), display: "flex", flexDirection: "column", alignItems: "center" }}>
+              {error ? (
+                <div style={{ width: U(PL.qr + 40), minHeight: U(PL.qr + 40), display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: U(24) }}>
+                  <p className="res-txt" style={{ fontSize: U(PL.msg), color: "#8E1217" }}>{error}</p>
+                  <button type="button" onClick={() => setAttempt((n) => n + 1)} className="sess-red" style={{ position: "relative", width: U(PL.aw), height: U(PL.bh), fontSize: U(PL.fs) }}>{tr("Coba lagi", { id: "Coba lagi", en: "Try again" })}</button>
+                </div>
+              ) : hideQr ? (
+                <div style={{ width: U(PL.qr + 40), minHeight: U(PL.qr + 40), display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  <p className="res-txt res-txt--red" style={{ fontSize: U(PL.msg + 4) }}>{tr("Waktu download sudah berakhir", { id: "Waktu download sudah berakhir", en: "Download time has ended" })}</p>
+                </div>
+              ) : qrUrl ? (
+                <>
+                  <RoundedQR value={qrUrl} size={428} level="Q" color="#3B302B" rounded={sharing.qrStyle !== "square"} style={{ width: U(PL.qr), height: U(PL.qr), display: "block" }} />
+                  {shareCode && <div style={{ marginTop: U(PL.codeGap), fontFamily: '"Space Mono", monospace', fontWeight: 400, fontSize: U(PL.code), lineHeight: 1.1, letterSpacing: ".08em", color: "#7B746C" }}>{shareCode}</div>}
+                </>
+              ) : (
+                <div style={{ width: U(PL.qr + 40), minHeight: U(PL.qr + 40), display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  <p className="res-txt" style={{ fontSize: U(PL.msg + 4), fontStyle: "italic" }}>{tr("Menyiapkan file...", { id: "Menyiapkan file...", en: "Preparing your files..." })}</p>
+                </div>
+              )}
             </div>
-          ) : hideQr ? (
-            <p style={{ margin: 0, fontWeight: 800, fontStyle: "italic", fontSize: U(38), color: "#55606E", padding: `0 ${U(60)}` }}>{tr("Waktu download sudah berakhir", { id: "Waktu download sudah berakhir", en: "Download time has ended" })}</p>
-          ) : qrUrl ? (
-            <>
-              <RoundedQR value={qrUrl} size={428} level="Q" rounded={sharing.qrStyle !== "square"} style={{ width: U(P(428, 380)), height: U(P(428, 380)) }} />
-              {shareCode && <div style={{ fontFamily: '"Space Mono", monospace', fontWeight: 700, fontSize: U(P(34, 30)), letterSpacing: ".06em", color: "#181B23" }}>{shareCode}</div>}
-            </>
-          ) : (
-            <p style={{ margin: 0, fontSize: U(32), fontStyle: "italic", color: "#55606E" }}>{tr("Menyiapkan file...", { id: "Menyiapkan file...", en: "Preparing your files..." })}</p>
+          )}
+          {!qrMode && !error && (thanksOn || offline) && (<>
+            {thanksOn && sharing.thanksTitle && (useThanksImg ? (
+              <img src={titleThanksUrl} alt={thanksTitleShown} draggable={false} style={{ width: U(PL.thW), height: "auto", display: "block" }} />
+            ) : (<>
+              <p className="res-script" style={{ fontSize: U(Math.min(PL.big, (PL.colW * 0.92) / (Math.max(thanks.big.length, 6) * 0.42))) }}>{thanks.big}</p>
+              {thanks.sub && <p className="res-script" style={{ fontSize: U(Math.min(PL.sub, (PL.colW * 0.92) / (Math.max(thanks.sub.length, 10) * 0.4))), marginTop: U(-PL.big * 0.04) }}>{thanks.sub}</p>}
+            </>))}
+            {msg && <div style={{ marginTop: U(thanksOn && sharing.thanksTitle ? PL.offGap : 0), width: U(PL.msgW) }}>{sentences(msg).map((t, i) => <p key={i} className="res-txt res-txt--wrap" style={{ fontSize: U(PL.msgOff), lineHeight: 1.0 }}>{t}</p>)}</div>}
+            {both && sharing.thanksTitleEn && <p className="res-txt res-txt--red" style={{ fontSize: U(PL.msgOff - 4), marginTop: U(18) }}>{sharing.thanksTitleEn}</p>}
+            {both && msgEn && <p className="res-txt" style={{ fontSize: U(PL.msgOff - 6), marginTop: U(6), width: U(PL.msgW), opacity: .85 }}>{msgEn}</p>}
+          </>)}
+          {qrMode && !error && !hideQr && !printMsg && !animating && thanksOn && (
+            <div style={{ marginTop: U(PL.txtGap), width: U(PL.colW) }}>
+              {sharing.thanksTitle && <p className="res-txt res-txt--red" style={{ fontSize: U(PL.txt), lineHeight: .95 }}>{thanksTitleShown}</p>}
+              {msg && !both && <div style={{ margin: "0 auto", width: U(PL.msgW) }}>{sentences(msg, true).map((t, i) => <p key={i} className="res-txt res-txt--wrap" style={{ fontSize: U(PL.txt), lineHeight: .95 }}>{t}</p>)}</div>}
+              {both && sharing.thanksTitleEn && <p className="res-txt" style={{ fontSize: U(PL.txt - 2), lineHeight: 1.1, marginTop: U(6) }}>{sharing.thanksTitleEn}</p>}
+            </div>
+          )}
+          {animating && (
+            <p className="res-txt" style={{ marginTop: U(qrMode ? PL.txtGap : 34), fontSize: U(PL.txt - 2), fontStyle: "italic", color: "#7A2E2A", width: U(PL.msgW) }}>{previewOnly ? tr("Membuat video Live & GIF…", { id: "Membuat video Live & GIF…", en: "Making Live video & GIF…" }) : tr("Membuat video Live & GIF… QR sudah bisa dipindai, file menyusul di halaman unduh.", { id: "Membuat video Live & GIF… QR sudah bisa dipindai, file menyusul di halaman unduh.", en: "Making Live video & GIF… You can scan the QR now, files will follow on the download page." })}</p>
+          )}
+          {!printMsg && printWarn && <p className="res-txt" style={{ marginTop: U(20), fontSize: U(PL.txt - 4), fontStyle: "italic", color: "#8E1217", width: U(PL.msgW) }}>{printWarn}</p>}
+          {printMsg && <p className="res-txt" style={{ marginTop: U(20), fontSize: U(PL.txt), fontStyle: "italic", color: printMsg.err ? "#8E1217" : "#5B4A45", width: U(PL.msgW) }}>{printMsg.t}</p>}
+          {!qrMode && error && (
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: U(24), width: U(PL.msgW) }}>
+              <p className="res-txt" style={{ fontSize: U(PL.msgOff), color: "#8E1217" }}>{error}</p>
+              <button type="button" onClick={() => setAttempt((n) => n + 1)} className="sess-red" style={{ position: "relative", width: U(PL.aw), height: U(PL.bh), fontSize: U(PL.fs) }}>{tr("Coba lagi", { id: "Coba lagi", en: "Try again" })}</button>
+            </div>
           )}
         </div>
+        {staffWarn && <div role="status" style={{ position: "fixed", left: 10, bottom: 8, maxWidth: "60vw", fontSize: 13, color: "#ffe9a8", background: "rgba(0,0,0,.55)", padding: "4px 8px", borderRadius: 6, zIndex: 5, pointerEvents: "none" }}>⚠ Info staf: {staffWarn}</div>}
 
-        </>)}
-
-        {/* Tombol tampilan: Foto | Live | GIF (muncul sesuai yang tersedia) */}
+        {/* Tab Photo | GIF | Video (kiri bawah panel) */}
         {showTabs && (() => {
-          const w = 150 * views.length, seg = 100 / views.length, idx = views.findIndex(([id]) => id === activeView);
-          const tabX = previewOnly ? rowX : (shape === "landscape" ? X(cardF.x, cardF.w) : cardF.x) + cardF.w / 2 - w / 2;
+          const n = views.length, seg = PL.seg, idx = views.findIndex(([id]) => id === activeView);
           return (
-            <div style={{ left: U(tabX), top: U(cardF.y + cardF.h + 24), width: U(w), height: U(64), borderRadius: U(32), background: "#DBDBDB", overflow: "hidden" }}>
-              <div style={{ position: "absolute", top: 0, height: "100%", width: `${seg}%`, left: `${idx * seg}%`, borderRadius: U(32), background: "#E02843", transition: "left .2s ease" }} />
+            <div className="res-tabs" role="tablist" style={{ left: U(PL.panel.x - 4), top: U(PL.btnY), width: U(seg * n + 14), height: U(PL.tabH), fontSize: U(PL.tabFs) }}>
+              <div className="res-tabs__on" style={{ left: U(4 + idx * seg), width: U(seg) }} />
               {views.map(([id, label, pending], i) => (
-                <button key={id} type="button" disabled={!!pending} onClick={() => { picked.current = true; setView(id); }}
-                  style={{ opacity: pending ? 0.45 : 1, position: "absolute", top: 0, height: "100%", left: `${i * seg}%`, width: `${seg}%`, background: "transparent", border: 0, padding: 0, color: "#fff", fontStyle: "italic", fontWeight: 800, fontSize: U(30), display: "flex", alignItems: "center", justifyContent: "center", gap: U(8) }}>{React.createElement(ICONS[id], { "aria-hidden": true, strokeWidth: 2.2, style: { width: U(30), height: U(30) } })}{label}</button>
+                <button key={id} type="button" role="tab" aria-selected={id === activeView} disabled={!!pending} onClick={() => { picked.current = true; setView(id); }}
+                  className={`res-tab${id === activeView ? " is-on" : ""}`} style={{ left: U(4 + i * seg), width: U(seg), opacity: pending ? 0.5 : 1 }}>{label}</button>
               ))}
             </div>
           );
         })()}
 
-        {animating && (
-          <p style={{ left: U(previewOnly ? CW / 2 - 300 : PANEL.x), top: U(previewOnly ? belowY : P(1004, 1750, 1030)), margin: 0, fontSize: U(P(24, 22)), fontStyle: "italic", color: previewOnly ? "#fff" : "#55606E", width: U(previewOnly ? 600 : PANEL.w), textAlign: "center" }}>{previewOnly ? tr("Membuat video Live & GIF…", { id: "Membuat video Live & GIF…", en: "Making Live video & GIF…" }) : tr("Membuat video Live & GIF… QR sudah bisa dipindai, file menyusul di halaman unduh.", { id: "Membuat video Live & GIF… QR sudah bisa dipindai, file menyusul di halaman unduh.", en: "Making Live video & GIF… You can scan the QR now, files will follow on the download page." })}</p>
-        )}
-
-        {/* Tombol akhir (desain): Add Print (merah) + Finish (hijau) berdampingan di bawah QR */}
+        {/* Tombol akhir: Add Print (merah) + Finish (hijau) di kanan bawah panel */}
         {(() => {
           const showRetry = canPrint && owed > 0 && !!finalImage; // cetak ulang gratis untuk lembar yang sudah dibayar
           const showAdd = showRetry || canPrint && pcfg.showButton && !!finalImage && printPayOpts.length > 0; // gratis = selalu; berbayar = ada cara bayar yang bisa dipakai (QRIS butuh internet, tunai tidak)
           const showFin = !sharing.hideDone;
-          const aw = P(297, 250), fw = P(260, 220), bh = P(69, 64), gap = P(103, 40), fs = P(40, 34);
-          const total = (showAdd ? aw : 0) + (showAdd && showFin ? gap : 0) + (showFin ? fw : 0);
-          const cx = previewOnly ? CW / 2 : PANEL.x + PANEL.w / 2;
-          const y = previewOnly ? doneY : P(885, 1676, 954);
-          const x0 = cx - total / 2;
+          const fx = PL.panel.x + PL.panel.w - PL.fw, ax = (showFin ? fx - PL.gap : PL.panel.x + PL.panel.w) - PL.aw;
           return (<>
-            {showAdd && <button type="button" className="strip-btn" onClick={() => (showRetry ? doPrint(owed, owed) : openAddPrint())}
-              style={{ left: U(x0), top: U(y), width: U(aw), height: U(bh), fontSize: U(showRetry ? fs - 8 : fs), background: "#E02843", color: "#fff" }}>{showRetry ? tr("Cetak ulang {n}×", { id: "Cetak ulang {n}×", en: "Reprint {n}×" }, { n: owed }) : tr("Add Print", { id: "Tambah Cetak", en: "Add Print" })}</button>}
-            {showFin && <button type="button" className="strip-btn" onClick={() => dispatch({ type: "DONE" })}
-              style={{ left: U(x0 + (showAdd ? aw + gap : 0)), top: U(y), width: U(fw), height: U(bh), fontSize: U(fs), background: "#ABDBAB", color: "#565656" }}>{tr("Finish", { id: "Selesai", en: "Finish" })}</button>}
-            {!printMsg && printWarn && <p style={{ left: U(cx - 300), top: U(y + bh + 14), width: U(600), margin: 0, textAlign: "center", fontSize: U(24), fontStyle: "italic", fontWeight: 700, color: "#ffd0d0", textShadow: "0 1px 3px rgba(0,0,0,.4)" }}>{printWarn}</p>}
-            {staffWarn && <div role="status" style={{ position: "fixed", left: 10, bottom: 8, maxWidth: "60vw", fontSize: 13, color: "#ffe9a8", background: "rgba(0,0,0,.55)", padding: "4px 8px", borderRadius: 6, zIndex: 5, pointerEvents: "none" }}>⚠ Info staf: {staffWarn}</div>}
-            {printMsg && <p style={{ left: U(cx - 300), top: U(y + bh + 14), width: U(600), margin: 0, textAlign: "center", fontSize: U(24), fontStyle: "italic", fontWeight: 700, color: printMsg.err ? "#ffd0d0" : "#fff", textShadow: "0 1px 3px rgba(0,0,0,.4)" }}>{printMsg.t}</p>}
+            {showAdd && <button type="button" className="sess-red" onClick={() => (showRetry ? doPrint(owed, owed) : openAddPrint())}
+              style={{ left: U(ax), top: U(PL.btnY), width: U(PL.aw), height: U(PL.bh), fontSize: U(showRetry ? PL.fs - 8 : PL.fs), boxShadow: "none" }}>{showRetry ? tr("Cetak ulang {n}×", { id: "Cetak ulang {n}×", en: "Reprint {n}×" }, { n: owed }) : tr("Add Print", { id: "Tambah Cetak", en: "Add Print" })}</button>}
+            {showFin && <button type="button" className="sess-red" onClick={() => dispatch({ type: "DONE" })}
+              style={{ left: U(fx), top: U(PL.btnY), width: U(PL.fw), height: U(PL.bh), fontSize: U(PL.fs), background: "#719262", boxShadow: "none" }}>{tr("Finish", { id: "Selesai", en: "Finish" })}</button>}
           </>);
         })()}
-        {sharing.thanksOn !== false && !(previewOnly && error) && !printMsg && !(animating && !previewOnly) && (() => {
-          const both = sharing.thanksLang === "both";
-          const side = shape === "landscape" && previewOnly; // layar lebar: teks di samping kartu hasil (di bawah tombol Done tidak muat)
-          const sideX = cardF.x + cardF.w + 50;
-          // Mode QR: ucapan di bawah tombol Finish. Layar tegak sisa ruangnya sempit -> hanya judul ucapan, satu baris.
-          const qrMode = !previewOnly;
-          const qrCx = PANEL.x + PANEL.w / 2, qrW = Math.min(820, 2 * (CW - qrCx) - 30, 2 * qrCx - 30), qrTop = P(885, 1676, 954) + P(69, 64) + 16;
-          const slim = qrMode && shape !== "landscape";
-          const OLD_OFF = "Koneksi internet sedang terputus. Foto Anda akan dikirim oleh tim kami lewat WhatsApp.";
-          const msg = offline ? (!sharing.offlineText || sharing.offlineText === OLD_OFF ? tr("Koneksi internet sedang terputus. Hasil foto akan kami kirim melalui WhatsApp.", { id: "Koneksi internet sedang terputus. Hasil foto akan kami kirim melalui WhatsApp.", en: "The internet connection is down. We will send your photos via WhatsApp." }) : sharing.offlineText) : (sharing.thanksText ?? "");
-          const msgEn = offline ? sharing.offlineTextEn : sharing.thanksTextEn;
-          const shadow = "0 1px 3px rgba(0,0,0,.4)";
-          return (
-            <div style={{ ...(side ? { left: U(sideX), top: U(cardF.y + cardF.h / 2 - 90), width: U(CW - 40 - sideX) } : qrMode ? { left: U(qrCx - qrW / 2), top: U(qrTop), width: U(qrW) } : { left: U(CW / 2 - 440), top: U(Math.min(belowY + 8 + (animating && previewOnly ? 40 : 0), P(1117, 1800, 1200) - (both ? 175 : 105))), width: U(880) }), textAlign: "center", color: "#fff", textShadow: shadow, display: "flex", flexDirection: "column", gap: U(6) }}>
-              {sharing.thanksTitle && <p style={{ margin: 0, fontSize: U(slim ? 28 : P(34, 30)), fontWeight: 800, fontStyle: "italic", whiteSpace: slim ? "nowrap" : undefined }}>{sharing.thanksTitle}</p>}
-              {msg && !slim && !(qrMode && both) && <p style={{ margin: 0, fontSize: U(P(28, 25)), fontWeight: 600 }}>{msg}</p>}
-              {both && !slim && (sharing.thanksTitleEn || (!qrMode && msgEn)) && (
-                <div style={{ marginTop: U(8), opacity: .88 }}>
-                  {sharing.thanksTitleEn && <p style={{ margin: 0, fontSize: U(P(24, 21)), fontWeight: 700, fontStyle: "italic" }}>{sharing.thanksTitleEn}</p>}
-                  {msgEn && !qrMode && <p style={{ margin: 0, fontSize: U(P(22, 19)), fontWeight: 500 }}>{msgEn}</p>}
-                </div>
-              )}
-            </div>
-          );
-        })()}
-        {previewOnly && error && (
-          <div style={{ left: U(CW / 2 - 300), top: U(belowY), width: U(600), textAlign: "center", color: "#fff", fontWeight: 700, fontSize: U(26) }}>
-            {error} <button onClick={() => setAttempt((n) => n + 1)} className="strip-btn" style={{ width: U(200), height: U(54), fontSize: U(26), marginLeft: U(12) }}>{tr("Coba lagi", { id: "Coba lagi", en: "Try again" })}</button>
-          </div>
-        )}
         </>)}
 
-        {/* ===== Add Print: pilih jumlah salinan (desain "ADD PRINT  − n +  NEXT") ===== */}
-        {step === "copies" && (() => {
-          const CH = P(1117, 1800, 1200), pw = P(882, 820), ph = 321;
-          const x0 = CW / 2 - pw / 2, y0 = CH / 2 - 197.5;
-          const pillW = pw - 303, pillX = x0 + (pw - pillW) / 2, maxN = Math.max(1, Math.min(pcfg.copies || 1, room ?? 9));
-          const circle = { position: "absolute", width: U(68), height: U(68), padding: 0, borderRadius: "50%", fontSize: U(60), lineHeight: 1, display: "flex", alignItems: "center", justifyContent: "center", background: "#E02843", color: "#fff" };
+        {/* ===== Add Print: pilih jumlah salinan (tema Papyrus) ===== */}
+        {step === "copies" && chooseFor === null && (() => {
+          const maxN = Math.max(1, Math.min(pcfg.copies || 1, room ?? 9));
           const total = (pcfg.price || 0) * copiesN;
-          return (<>
-            <div className="strip-panel" style={{ left: U(x0), top: U(y0), width: U(pw), height: U(ph), borderRadius: U(57) }} />
-            <div className="pay-title" style={{ left: U(x0 + (pw - (pw - 207)) / 2), top: U(y0 + 43), width: U(pw - 207), height: U(67), fontSize: U(40) }}>{tr("ADD PRINT", { id: "TAMBAH CETAK", en: "ADD PRINT" })}</div>
-            <div className="strip-tray" style={{ left: U(pillX), top: U(y0 + 138), width: U(pillW), height: U(120), borderRadius: U(60), display: "flex", alignItems: "center", justifyContent: "center", fontSize: U(110), fontWeight: 800, color: "#000" }}>{copiesN}</div>
-            <button type="button" className="strip-btn" aria-label={tr("Kurangi", { id: "Kurangi", en: "Decrease" })} disabled={copiesN <= 1} onClick={() => setCopiesN((n) => Math.max(1, n - 1))} style={{ ...circle, left: U(pillX - 35), top: U(y0 + 168), opacity: copiesN <= 1 ? 0.55 : 1 }}>−</button>
-            <button type="button" className="strip-btn" aria-label={tr("Tambah", { id: "Tambah", en: "Increase" })} disabled={copiesN >= maxN} onClick={() => setCopiesN((n) => Math.min(maxN, n + 1))} style={{ ...circle, left: U(pillX + pillW - 34), top: U(y0 + 168), opacity: copiesN >= maxN ? 0.55 : 1 }}>+</button>
-            <p style={{ left: U(x0), top: U(y0 + 268), width: U(pw), margin: 0, textAlign: "center", fontSize: U(30), fontStyle: "italic", fontWeight: 800, color: "#000" }}>
-              {pcfg.price > 0 ? tr("{n} lembar × Rp {price} = Rp {total}", { id: "{n} lembar × Rp {price} = Rp {total}", en: "{n} sheets × Rp {price} = Rp {total}" }, { n: copiesN, price: Number(pcfg.price).toLocaleString("id-ID"), total: Number(total).toLocaleString("id-ID") }) : tr("Gratis", { id: "Gratis", en: "Free" })}
-            </p>
-            <button type="button" className="strip-btn" onClick={() => addPrint(copiesN)} style={{ left: U(CW / 2 - 90), top: U(y0 + 368), width: U(180), height: U(63), fontSize: U(36), background: "#E02843", color: "#fff" }}>{tr("NEXT", { id: "LANJUT", en: "NEXT" })}</button>
-            <button type="button" onClick={() => setStep("main")} style={{ left: U(CW / 2 - 150), top: U(y0 + 368 + 63 + 22), width: U(300), height: U(50), background: "transparent", border: 0, color: "#fff", fontSize: U(28), fontStyle: "italic", fontWeight: 700, textDecoration: "underline" }}>{tr("Kembali", { id: "Kembali", en: "Back" })}</button>
-          </>);
+          const circ = { width: U(92), height: U(92), top: U(84), padding: 0, borderRadius: "50%", fontSize: U(70), lineHeight: 1, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "none" };
+          return subFrame({
+            title: tr("Add Print", { id: "Tambah Cetak", en: "Add Print" }), onBack: () => setStep("main"), onNext: () => addPrint(copiesN),
+            children: (<>
+              <button type="button" className="sess-red" aria-label={tr("Kurangi", { id: "Kurangi", en: "Decrease" })} disabled={copiesN <= 1} onClick={() => setCopiesN((n) => Math.max(1, n - 1))} style={{ ...circ, left: U(70), opacity: copiesN <= 1 ? 0.45 : 1 }}>−</button>
+              <p className="papy-paid" style={{ top: U(44), fontSize: U(150), lineHeight: 1.1 }}>{copiesN}</p>
+              <button type="button" className="sess-red" aria-label={tr("Tambah", { id: "Tambah", en: "Increase" })} disabled={copiesN >= maxN} onClick={() => setCopiesN((n) => Math.min(maxN, n + 1))} style={{ ...circ, left: U(474), opacity: copiesN >= maxN ? 0.45 : 1 }}>+</button>
+              <p className="papy-pay-price" style={{ left: 0, right: 0, top: U(250), fontSize: U(32) }}>
+                {pcfg.price > 0 ? tr("{n} lembar × Rp {price} = Rp {total}", { id: "{n} lembar × Rp {price} = Rp {total}", en: "{n} sheets × Rp {price} = Rp {total}" }, { n: copiesN, price: Number(pcfg.price).toLocaleString("id-ID"), total: Number(total).toLocaleString("id-ID") }) : tr("Gratis", { id: "Gratis", en: "Free" })}
+              </p>
+            </>),
+          });
         })()}
 
         {/* ===== Add Print: pilih cara bayar (QRIS / tunai) bila dua-duanya aktif ===== */}
         {chooseFor !== null && step === "copies" && (() => {
-          const CH = P(1117, 1800, 1200), pw = P(882, 820), ph = 321;
-          const x0 = CW / 2 - pw / 2, y0 = CH / 2 - 197.5, total = (pcfg.price || 0) * chooseFor;
-          return (<>
-            <div className="strip-panel" style={{ left: U(x0), top: U(y0), width: U(pw), height: U(ph), borderRadius: U(57) }} />
-            <div className="pay-title" style={{ left: U(x0 + 52), top: U(y0 + 30), width: U(pw - 104), height: U(67), fontSize: U(40) }}>{tr("CARA BAYAR", { id: "CARA BAYAR", en: "PAYMENT METHOD" })}</div>
-            <p style={{ left: U(x0), top: U(y0 + 108), width: U(pw), margin: 0, textAlign: "center", fontSize: U(30), fontStyle: "italic", fontWeight: 800, color: "#000" }}>{tr("{n} lembar = Rp {total}", { id: "{n} lembar = Rp {total}", en: "{n} sheets = Rp {total}" }, { n: chooseFor, total: Number(total).toLocaleString("id-ID") })}</p>
-            <button type="button" className="strip-btn" onClick={() => { const n = chooseFor; setChooseFor(null); startQris(n); }} style={{ left: U(x0 + 60), top: U(y0 + 190), width: U(pw / 2 - 90), height: U(80), fontSize: U(40), background: "#E02843", color: "#fff" }}>QRIS</button>
-            <button type="button" className="strip-btn" onClick={() => { const n = chooseFor; setChooseFor(null); setCashFor(n); }} style={{ left: U(x0 + pw / 2 + 30), top: U(y0 + 190), width: U(pw / 2 - 90), height: U(80), fontSize: U(40), background: "#ABDBAB", color: "#565656" }}>{tr("TUNAI", { id: "TUNAI", en: "CASH" })}</button>
-            <button type="button" onClick={() => setChooseFor(null)} style={{ left: U(CW / 2 - 150), top: U(y0 + ph + 22), width: U(300), height: U(50), background: "transparent", border: 0, color: "#fff", fontSize: U(28), fontStyle: "italic", fontWeight: 700, textDecoration: "underline" }}>{tr("Kembali", { id: "Kembali", en: "Back" })}</button>
-          </>);
+          const total = (pcfg.price || 0) * chooseFor;
+          const pill = { top: U(180), width: U(270), height: U(92), fontSize: U(46), boxShadow: "none" };
+          return subFrame({
+            title: tr("Payment Method", { id: "Cara Bayar", en: "Payment Method" }), onBack: () => setChooseFor(null),
+            children: (<>
+              <p className="papy-pay-price" style={{ left: 0, right: 0, top: U(52), fontSize: U(38) }}>{tr("{n} lembar = Rp {total}", { id: "{n} lembar = Rp {total}", en: "{n} sheets = Rp {total}" }, { n: chooseFor, total: Number(total).toLocaleString("id-ID") })}</p>
+              <button type="button" className="sess-red" onClick={() => { const n = chooseFor; setChooseFor(null); startQris(n); }} style={{ ...pill, left: U(46) }}>QRIS</button>
+              <button type="button" className="sess-red" onClick={() => { const n = chooseFor; setChooseFor(null); setCashFor(n); }} style={{ ...pill, left: U(320), background: "#719262" }}>{tr("Cash", { id: "Tunai", en: "Cash" })}</button>
+            </>),
+          });
         })()}
+
 
         {/* ===== Add Print TUNAI: staf memasukkan PIN kasir sesudah menerima uang ===== */}
         {cashFor !== null && createPortal(
@@ -543,30 +552,31 @@ export default function ResultScreen({ session, dispatch }) {
             onCancel={() => setCashFor(null)}
           />, document.body)}
 
-        {/* ===== Add Print: bayar QRIS (desain "SCAN HERE TO PAY ADD PRINT") ===== */}
+        {/* ===== Add Print: bayar QRIS (tema Papyrus, mengikuti layar "Scan Here" pembayaran) ===== */}
         {step === "pay" && pay && (() => {
-          const CH = P(1117, 1800, 1200), dy = CH / 2 - 558.5, px = CW / 2 - 324;
-          const qrSize = 430;
-          return (<>
-            <div className="pay-title" style={{ left: U(CW / 2 - 337.5), top: U(164 + dy), width: U(675), height: U(67), fontSize: U(40) }}>{tr("SCAN HERE TO PAY ADD PRINT", { id: "PINDAI DI SINI UNTUK BAYAR TAMBAH CETAK", en: "SCAN HERE TO PAY ADD PRINT" })}</div>
-            <div className="strip-panel" style={{ left: U(px), top: U(257 + dy), width: U(648), height: U(596), borderRadius: 0 }} />
-            <div className="strip-tray" style={{ left: U(px + 18), top: U(275 + dy), width: U(612), height: U(560), borderRadius: U(85), display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center" }}>
-              {pay.error ? (
-                <p style={{ margin: 0, padding: `0 ${U(70)}`, fontSize: U(32), fontWeight: 700, color: "#B81C34" }}>{pay.error}</p>
-              ) : pay.qrImageUrl ? (
-                <img src={pay.qrImageUrl} alt="QRIS" style={{ width: U(qrSize), height: U(qrSize), objectFit: "contain" }} draggable={false} />
-              ) : pay.qrString ? (
-                <div style={{ width: U(qrSize), height: U(qrSize) }}><QRCodeSVG value={pay.qrString} style={{ width: "100%", height: "100%" }} /></div>
-              ) : (
-                <p style={{ margin: 0, fontSize: U(32), fontStyle: "italic", fontWeight: 700, color: "#55606E" }}>{tr("Menyiapkan QRIS…", { id: "Menyiapkan QRIS…", en: "Preparing QRIS…" })}</p>
-              )}
-            </div>
-            <button type="button" className="strip-btn" onClick={() => { cancelPay(); setStep("copies"); }} style={{ left: U(CW / 2 - 330), top: U(885 + dy), width: U(297), height: U(69), fontSize: U(40), background: "#E02843", color: "#fff" }}>{tr("Add Print", { id: "Tambah Cetak", en: "Add Print" })}</button>
-            <button type="button" className="strip-btn" onClick={() => { cancelPay(); dispatch({ type: "DONE" }); }} style={{ left: U(CW / 2 + 70), top: U(885 + dy), width: U(260), height: U(69), fontSize: U(40), background: "#ABDBAB", color: "#565656" }}>{tr("Finish", { id: "Selesai", en: "Finish" })}</button>
-            <p style={{ left: U(CW / 2 - Math.min(CW - 80, 1100) / 2), top: U(972 + dy), width: U(Math.min(CW - 80, 1100)), margin: 0, textAlign: "center", fontSize: U(26), fontStyle: "italic", fontWeight: 700, color: "#fff", textShadow: "0 1px 3px rgba(0,0,0,.4)" }}>
-              {tr("{n} salinan · Rp {amt}", { id: "{n} salinan · Rp {amt}", en: "{n} copies · Rp {amt}" }, { n: pay.copies, amt: Number(pay.amount).toLocaleString("id-ID") })}{pay.error ? "" : tr(" · otomatis tercetak setelah lunas ({left} dtk)", { id: " · otomatis tercetak setelah lunas ({left} dtk)", en: " · prints automatically once paid ({left} s)" }, { left: pay.left })}
-            </p>
-          </>);
+          const qrSize = 428;
+          return subFrame({
+            title: tr("Scan Here to Pay Add Print", { id: "Pindai untuk Bayar Cetak", en: "Scan Here to Pay Add Print" }), boxW: 535, boxH: 535,
+            onBack: () => { cancelPay(); setStep("copies"); }, nextLabel: tr("FINISH", { id: "SELESAI", en: "FINISH" }), onNext: () => { cancelPay(); dispatch({ type: "DONE" }); },
+            below: (
+              <p className="papy-pay-price" style={{ left: U(CW / 2 - 550), width: U(1100), top: U(SUB.box.top + 535 + 16), fontSize: U(28) }}>
+                {tr("{n} salinan · Rp {amt}", { id: "{n} salinan · Rp {amt}", en: "{n} copies · Rp {amt}" }, { n: pay.copies, amt: Number(pay.amount).toLocaleString("id-ID") })}{pay.error ? "" : tr(" · otomatis tercetak setelah lunas ({left} dtk)", { id: " · otomatis tercetak setelah lunas ({left} dtk)", en: " · prints automatically once paid ({left} s)" }, { left: pay.left })}
+              </p>
+            ),
+            children: (
+              <div className="absolute flex items-center justify-center text-center" style={{ left: U(41.5), top: U(41.5), width: U(qrSize), height: U(qrSize) }}>
+                {pay.error ? (
+                  <p className="papy-err" style={{ fontSize: U(32), lineHeight: 1.2 }}>{pay.error}</p>
+                ) : pay.qrImageUrl ? (
+                  <img src={pay.qrImageUrl} alt="QRIS" className="w-full h-full object-contain" draggable={false} style={{ mixBlendMode: "multiply" }} />
+                ) : pay.qrString ? (
+                  <QRCodeSVG value={pay.qrString} bgColor="transparent" fgColor="#1a1a1a" className="w-full h-full" />
+                ) : (
+                  <p className="papy-err" style={{ fontSize: U(32), fontStyle: "italic" }}>{tr("Menyiapkan QRIS…", { id: "Menyiapkan QRIS…", en: "Preparing QRIS…" })}</p>
+                )}
+              </div>
+            ),
+          });
         })()}
       </div>
     </div>

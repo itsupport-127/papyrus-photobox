@@ -511,3 +511,14 @@ textarea:not([readonly]) {
 .zm-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: calc(var(--u) * 30); height: calc(var(--u) * 30); border-radius: 50%; background: #C12128; border: calc(var(--u) * 4) solid #EAE5D3; box-shadow: 0 0 0 calc(var(--u) * 2) #C12128; }
 .zm-range::-moz-range-track { background: transparent; height: calc(var(--u) * 30); }
 .zm-range::-moz-range-thumb { width: calc(var(--u) * 22); height: calc(var(--u) * 22); border-radius: 50%; background: #C12128; border: calc(var(--u) * 4) solid #EAE5D3; box-shadow: 0 0 0 calc(var(--u) * 2) #C12128; }
+
+/* ===== Layar hasil: Scan Here / Terimakasih (Papyrus) ===== */
+@font-face { font-family: "Yellowtail"; font-style: normal; font-weight: 400; font-display: swap; src: url("./assets/fonts/yellowtail-latin-400-normal.woff2") format("woff2"); }
+.res-script { text-shadow: 0 0 calc(var(--u) * 6) #EAE5D3, 0 0 calc(var(--u) * 10) #EAE5D3; margin: 0; font-family: "Yellowtail", "Instrument Serif", cursive; font-weight: 400; color: #C12128; line-height: 1.05; white-space: nowrap; }
+.res-txt { margin: 0; font-family: "Instrument Serif", Georgia, serif; font-weight: 400; line-height: 1.12; color: #6E5F5C; text-wrap: balance; text-shadow: 0 0 calc(var(--u) * 4) #EAE5D3, 0 0 calc(var(--u) * 7) #EAE5D3, 0 0 calc(var(--u) * 10) #EAE5D3; } /* halo krem: teks tetap terbaca di atas butiran panel */
+.res-txt--red { color: #C12128; }
+.res-txt--wrap { text-wrap: wrap; }
+.res-tabs { position: absolute; z-index: 3; box-sizing: border-box; border: calc(var(--u) * 3) solid #C12128; border-radius: 9999px; background: #E8E2CF; }
+.res-tabs__on { position: absolute; top: calc(var(--u) * 4); bottom: calc(var(--u) * 4); border-radius: 9999px; background: #C12128; transition: left .2s ease; }
+.res-tab { position: absolute; top: 0; height: 100%; padding: 0; border: 0; background: transparent; color: #B9B19A; font-family: "Instrument Serif", Georgia, serif; font-size: inherit; line-height: 1; cursor: pointer; transition: color .2s ease; }
+.res-tab.is-on { color: #F2EADE; }

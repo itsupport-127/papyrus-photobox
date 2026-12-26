@@ -4,6 +4,7 @@ import { LayerContent, LayerBox, containerStyle } from "./TemplatePreview";
 import { photoSlotPlan } from "../utils/templatePhotos";
 import WelcomeDecor, { WELCOME_BG } from "./WelcomeDecor";
 import PapyScrollBar from "./PapyScrollBar";
+import BrandLogo from "./BrandLogo";
 import edLandUrl from "../assets/papy/ed-land.png";
 import edPortUrl from "../assets/papy/ed-port.png";
 import edSqUrl from "../assets/papy/ed-sq.png";
@@ -25,21 +26,21 @@ const LAYOUT = {
     preview: { x: 122, y: 168, w: 572, h: 853 },
     pal: { left: 742, top: 176, width: 865, height: 835, r: 190 }, tabs: { left: 795, top: 205, width: 757 },
     grid: { left: 795, top: 240, topTabs: 270, width: 757, bottom: 912 }, cols: 9, cell: 76, gap: 9, bar: { left: 1574 },
-    hint: { left: 880, top: 925, width: 560, height: 72, font: 30 }, back: { left: 790, top: 917 }, finish: { left: 1504, top: 917 }, btn: 68,
+    hint: { left: 868, top: 925, width: 622, height: 72, font: 28 }, logo: { left: 70, top: 16, width: 150 }, back: { left: 790, top: 917 }, finish: { left: 1504, top: 917 }, btn: 68,
   },
   square: {
     panel: { x: 15, y: 65, w: 1170, h: 1110 }, title: { left: 468, top: 14 }, timer: { left: 1010, top: 18, w: 167, h: 55, fs: 40 },
     preview: { x: 90, y: 145, w: 300, h: 900 },
     pal: { left: 420, top: 140, width: 700, height: 940, r: 110 }, tabs: { left: 455, top: 170, width: 600 },
     grid: { left: 455, top: 200, topTabs: 232, width: 600, bottom: 980 }, cols: 6, cell: 90, gap: 12, bar: { left: 1075 },
-    hint: { left: 545, top: 990, width: 450, height: 70, font: 26 }, back: { left: 450, top: 992 }, finish: { left: 1030, top: 992 }, btn: 66,
+    hint: { left: 530, top: 990, width: 490, height: 70, font: 24 }, logo: { left: 35, top: 12, width: 130 }, back: { left: 450, top: 992 }, finish: { left: 1030, top: 992 }, btn: 66,
   },
   portrait: {
     panel: { x: 10, y: 75, w: 1060, h: 1690 }, title: { left: 408, top: 22 }, timer: { left: 893, top: 18, w: 167, h: 55, fs: 40 },
     preview: { x: 90, y: 160, w: 900, h: 770 },
     pal: { left: 90, top: 950, width: 900, height: 745, r: 120 }, tabs: { left: 125, top: 985, width: 800 },
     grid: { left: 120, top: 990, topTabs: 1030, width: 800, bottom: 1600 }, cols: 8, cell: 92, gap: 8, bar: { left: 944 },
-    hint: { left: 230, top: 1612, width: 560, height: 70, font: 28 }, back: { left: 125, top: 1614 }, finish: { left: 880, top: 1614 }, btn: 68,
+    hint: { left: 200, top: 1612, width: 650, height: 70, font: 28 }, logo: { left: 40, top: 14, width: 140 }, back: { left: 125, top: 1614 }, finish: { left: 880, top: 1614 }, btn: 68,
   },
 };
 const DEFAULT_W = 20; // lebar stiker baru (% lebar kanvas)
@@ -190,6 +191,7 @@ export default function StickerStep({ session, dispatch, photoAssignment, timerT
         <div className="sess-rvframe" style={{ left: U(L.panel.x), top: U(L.panel.y), width: U(L.panel.w), height: U(L.panel.h), backgroundImage: `url(${FRAME_URL[shape]})`, zIndex: 0 }} />
         <div className="sess-rvtray" style={{ left: U(L.panel.x + EDF), top: U(L.panel.y + EDF), width: U(L.panel.w - 2 * EDF), height: U(L.panel.h - 2 * EDF), zIndex: 0 }} />
         <div className="sess-red ed-cap" style={{ left: U(L.title.left), top: U(L.title.top), width: U(264), height: U(86), borderRadius: U(36), fontSize: U(62), zIndex: 4, pointerEvents: "none" }}>{tr("Add sticker", { id: "Tambah stiker", en: "Add sticker" }).replace(/\b\w/g, (m) => m.toUpperCase())}</div>
+        <BrandLogo draggable={false} className="strip-logo" style={{ left: U(L.logo.left), top: U(L.logo.top), width: U(L.logo.width) }} />
         <div className="pay-timer sess-timer" role="timer" style={{ left: U(L.timer.left), top: U(L.timer.top), width: U(L.timer.w), height: U(L.timer.h), fontSize: U(L.timer.fs), zIndex: 3 }}><Timer aria-hidden="true" strokeWidth={2.6} style={{ width: U(28), height: U(28) }} />{timerText.replace(".", ":")}</div>
 
         {/* Panel krem tempat daftar stiker */}
