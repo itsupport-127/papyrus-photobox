@@ -63,46 +63,46 @@ export default function TemplatePicker({ templates, categories = [], activeId, l
           onClick={onToggleFavorite} disabled={disabled}
           title={isFavorite ? "Live (favorit) — tampil di booth. Klik untuk menjadikan Draft." : "Draft — tidak tampil di booth. Klik untuk menjadikan Live (favorit)."}
           aria-pressed={isFavorite} aria-label="Favorit"
-          className={`flex-shrink-0 disabled:opacity-30 ${isFavorite ? "text-[#f5b800]" : "text-[#55606E] hover:text-[#181B23]"}`}
+          className={`flex-shrink-0 disabled:opacity-30 ${isFavorite ? "text-[#f5b800]" : "text-[#6E5550] hover:text-[#3B2420]"}`}
         >
           <Icon name="star" size={22} fill={isFavorite} />
         </button>
-        <button onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex items-center gap-2 text-[15px] text-[#181B23] min-w-0">
+        <button onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex items-center gap-2 text-[15px] text-[#3B2420] min-w-0">
           <span className="truncate" data-testid="active-template-name">{name ?? "Belum ada template"}</span>
           <Icon name="chevD" size={14} className="flex-shrink-0" />
-          {name != null && <span className="text-[12px] text-[#55606E] flex-shrink-0">- {dirty ? "Belum disimpan" : "Tersimpan"}</span>}
-          {name != null && <span className={`flex-shrink-0 px-1.5 py-px rounded-full text-[10px] font-bold ${isFavorite ? "bg-[#E6F6EE] text-[#0F5C52]" : "bg-[#FFF6D6] text-[#7A5A00]"}`}>{isFavorite ? "LIVE" : "DRAFT"}</span>}
+          {name != null && <span className="text-[12px] text-[#6E5550] flex-shrink-0">- {dirty ? "Belum disimpan" : "Tersimpan"}</span>}
+          {name != null && <span className={`flex-shrink-0 px-1.5 py-px rounded-full text-[10px] font-bold ${isFavorite ? "bg-[#E4EEDC] text-[#3F5A35]" : "bg-[#FFF6D6] text-[#7A5A00]"}`}>{isFavorite ? "LIVE" : "DRAFT"}</span>}
         </button>
       </div>
 
       {open && (
-        <div className="absolute left-1/2 -translate-x-1/2 top-full mt-1 z-40 w-[470px] bg-[#F4F7FA] border border-[#C7D0DA] shadow-2xl" role="listbox">
-          <div className="flex items-center gap-2 p-2 border-b border-[#D5DCE4]">
-            <label htmlFor="template-picker-name" className="text-[13px] text-[#262A38] pl-1">Nama:</label>
+        <div className="absolute left-1/2 -translate-x-1/2 top-full mt-1 z-40 w-[470px] bg-[#F4EFE1] border border-[#D3C7AA] shadow-2xl" role="listbox">
+          <div className="flex items-center gap-2 p-2 border-b border-[#DDD2B8]">
+            <label htmlFor="template-picker-name" className="text-[13px] text-[#4A302B] pl-1">Nama:</label>
             <input
               id="template-picker-name"
               value={name ?? ""} disabled={!live} maxLength={60}
               onChange={(e) => onRename(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-              className="flex-1 min-w-0 bg-[#E8EEF4] border border-[#C7D0DA] text-[#181B23] px-2 py-1.5 text-[14px] outline-none focus:border-[#4082AE]"
+              className="flex-1 min-w-0 bg-[#EAE2CD] border border-[#D3C7AA] text-[#3B2420] px-2 py-1.5 text-[14px] outline-none focus:border-[#C12128]"
             />
             <button
               onClick={cycleSort} title={`Urutan: ${SORT_LABEL[sort]} (klik untuk ganti)`}
-              className={`flex items-center gap-1 px-3 py-1.5 border text-[13px] font-semibold ${sort === "recent" ? "border-[#C7D0DA] bg-[#E8EEF4] text-[#262A38]" : "border-[#4082AE] bg-[#DCEBF6] text-[#181B23]"}`}
+              className={`flex items-center gap-1 px-3 py-1.5 border text-[13px] font-semibold ${sort === "recent" ? "border-[#D3C7AA] bg-[#EAE2CD] text-[#4A302B]" : "border-[#C12128] bg-[#F2D6D4] text-[#3B2420]"}`}
             >
               {sort === "za" ? "Z-A" : "A-Z"}
               <Icon name={sort === "za" ? "up" : "down"} size={12} />
             </button>
           </div>
 
-          <div className="flex items-center gap-1.5 px-2 py-1.5 border-b border-[#D5DCE4] flex-wrap">
+          <div className="flex items-center gap-1.5 px-2 py-1.5 border-b border-[#DDD2B8] flex-wrap">
             {[["all", "Semua"], ["live", "Live"], ["draft", "Draft"]].map(([id, label]) => (
               <button
                 key={id} type="button" onClick={() => setStatusFilter(id)} aria-pressed={statusFilter === id}
-                className={`px-2.5 py-0.5 text-[12px] font-bold rounded-full border ${statusFilter === id ? "bg-[#181B23] text-white border-[#181B23]" : "bg-white text-[#262A38] border-[#C7D0DA] hover:border-[#4082AE]"}`}
+                className={`px-2.5 py-0.5 text-[12px] font-bold rounded-full border ${statusFilter === id ? "bg-[#3B2420] text-white border-[#3B2420]" : "bg-white text-[#4A302B] border-[#D3C7AA] hover:border-[#C12128]"}`}
               >{label} ({counts[id]})</button>
             ))}
-            <select value={catFilter} onChange={(e) => setCatFilter(e.target.value)} aria-label="Filter kategori" className="ml-auto max-w-[170px] bg-[#E8EEF4] border border-[#C7D0DA] text-[#181B23] px-2 py-0.5 text-[12px] outline-none focus:border-[#4082AE]">
+            <select value={catFilter} onChange={(e) => setCatFilter(e.target.value)} aria-label="Filter kategori" className="ml-auto max-w-[170px] bg-[#EAE2CD] border border-[#D3C7AA] text-[#3B2420] px-2 py-0.5 text-[12px] outline-none focus:border-[#C12128]">
               <option value="all">Semua kategori</option>
               {categories.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
             </select>
@@ -116,31 +116,31 @@ export default function TemplatePicker({ templates, categories = [], activeId, l
                   key={t.id} role="option" aria-selected={active} tabIndex={0}
                   onClick={() => { setOpen(false); onSelect(t); }}
                   onKeyDown={(e) => { if (e.key === "Enter") { setOpen(false); onSelect(t); } }}
-                  className={`flex items-center gap-4 px-2 h-[66px] border-b border-[#D5DCE4] cursor-pointer ${active ? "bg-[#E8EEF4]" : "hover:bg-[#F4F7FA]"}`}
+                  className={`flex items-center gap-4 px-2 h-[66px] border-b border-[#DDD2B8] cursor-pointer ${active ? "bg-[#EAE2CD]" : "hover:bg-[#F4EFE1]"}`}
                 >
                   <div className="h-14 flex items-center justify-center w-16 flex-shrink-0">
-                    <div className="h-14 bg-white border border-[#C7D0DA]" style={{ aspectRatio: `${t.canvasWidth} / ${t.canvasHeight}`, maxWidth: 64 }}>
+                    <div className="h-14 bg-white border border-[#D3C7AA]" style={{ aspectRatio: `${t.canvasWidth} / ${t.canvasHeight}`, maxWidth: 64 }}>
                       <TemplatePreview template={t} className="h-full w-full" />
                     </div>
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="truncate text-[15px] text-[#181B23]">{t.name}</div>
+                    <div className="truncate text-[15px] text-[#3B2420]">{t.name}</div>
                     <div className="flex items-center gap-1.5 mt-0.5 text-[11px]">
-                      <span className={`px-1.5 py-px rounded-full font-bold ${t.favorite ? "bg-[#E6F6EE] text-[#0F5C52]" : "bg-[#FFF6D6] text-[#7A5A00]"}`}>{t.favorite ? "LIVE" : "DRAFT"}</span>
-                      <span className="text-[#55606E] truncate">{catLabel(t.category)}</span>
+                      <span className={`px-1.5 py-px rounded-full font-bold ${t.favorite ? "bg-[#E4EEDC] text-[#3F5A35]" : "bg-[#FFF6D6] text-[#7A5A00]"}`}>{t.favorite ? "LIVE" : "DRAFT"}</span>
+                      <span className="text-[#6E5550] truncate">{catLabel(t.category)}</span>
                     </div>
                   </div>
                   <button
                     onClick={(e) => { e.stopPropagation(); onToggleFavoriteOf(t); }}
                     title={t.favorite ? "Live — klik untuk jadikan Draft" : "Draft — klik untuk jadikan Live (favorit)"} aria-pressed={!!t.favorite} aria-label={`Favorit ${t.name}`}
-                    className={`flex-shrink-0 p-1 ${t.favorite ? "text-[#f5b800]" : "text-[#55606E] hover:text-[#262A38]"}`}
+                    className={`flex-shrink-0 p-1 ${t.favorite ? "text-[#f5b800]" : "text-[#6E5550] hover:text-[#4A302B]"}`}
                   >
                     <Icon name="star" size={22} fill={!!t.favorite} />
                   </button>
                 </div>
               );
             })}
-            {rows.length === 0 && <p className="px-3 py-6 text-center text-[#6B7684] text-[13px]">{templates.length === 0 ? "Belum ada template." : "Tidak ada template yang cocok dengan filter ini."}</p>}
+            {rows.length === 0 && <p className="px-3 py-6 text-center text-[#7F6A64] text-[13px]">{templates.length === 0 ? "Belum ada template." : "Tidak ada template yang cocok dengan filter ini."}</p>}
           </div>
         </div>
       )}

@@ -44,7 +44,7 @@ const ACTIONS = {
   "template.unfavorite": ["Lepas template favorit", ""],
   "settings.upload": ["Unggah gambar pengaturan", ""],
 };
-const TONE = { ok: "text-emerald-600", warn: "text-amber-600", bad: "text-red-600", "": "text-[#181B23]" };
+const TONE = { ok: "text-emerald-600", warn: "text-amber-600", bad: "text-red-600", "": "text-[#3B2420]" };
 
 const CATEGORIES = [
   ["", "Semua aktivitas"], ["auth", "Login & logout"], ["account", "Akun sendiri"], ["user", "Pengguna"], ["role", "Hak akses peran"],
@@ -135,12 +135,12 @@ export default function ActivityPage() {
       <Card>
         {/* HP: 1 kolom | tablet / layar sedang: 2 kolom | layar lebar: satu baris (6 kolom) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-6 gap-3 text-[12px]">
-          <label className="flex flex-col gap-1 min-w-0 sm:col-span-2 text-[#262A38]">Cari<input className={`${inputCls} w-full min-w-0`} placeholder="Nama pengguna, template, kode voucher..." value={filters.q} onChange={(e) => set({ q: e.target.value })} /></label>
-          <label className="flex flex-col gap-1 min-w-0 text-[#262A38]">Jenis<select className={`${inputCls} w-full min-w-0`} value={filters.cat} onChange={(e) => set({ cat: e.target.value })}>{CATEGORIES.map(([id, l]) => <option key={id} value={id}>{l}</option>)}</select></label>
-          <label className="flex flex-col gap-1 min-w-0 text-[#262A38]">Pengguna<select className={`${inputCls} w-full min-w-0`} value={filters.user} onChange={(e) => set({ user: e.target.value })}><option value="">Semua</option>{users.map((u) => <option key={u} value={u}>{u}</option>)}</select></label>
+          <label className="flex flex-col gap-1 min-w-0 sm:col-span-2 text-[#4A302B]">Cari<input className={`${inputCls} w-full min-w-0`} placeholder="Nama pengguna, template, kode voucher..." value={filters.q} onChange={(e) => set({ q: e.target.value })} /></label>
+          <label className="flex flex-col gap-1 min-w-0 text-[#4A302B]">Jenis<select className={`${inputCls} w-full min-w-0`} value={filters.cat} onChange={(e) => set({ cat: e.target.value })}>{CATEGORIES.map(([id, l]) => <option key={id} value={id}>{l}</option>)}</select></label>
+          <label className="flex flex-col gap-1 min-w-0 text-[#4A302B]">Pengguna<select className={`${inputCls} w-full min-w-0`} value={filters.user} onChange={(e) => set({ user: e.target.value })}><option value="">Semua</option>{users.map((u) => <option key={u} value={u}>{u}</option>)}</select></label>
           <div className="flex gap-2 min-w-0 sm:col-span-2">
-            <label className="flex flex-col gap-1 min-w-0 text-[#262A38] flex-1">Dari<input type="date" className={`${inputCls} w-full min-w-0`} value={filters.from} onChange={(e) => set({ from: e.target.value })} /></label>
-            <label className="flex flex-col gap-1 min-w-0 text-[#262A38] flex-1">Sampai<input type="date" className={`${inputCls} w-full min-w-0`} value={filters.to} onChange={(e) => set({ to: e.target.value })} /></label>
+            <label className="flex flex-col gap-1 min-w-0 text-[#4A302B] flex-1">Dari<input type="date" className={`${inputCls} w-full min-w-0`} value={filters.from} onChange={(e) => set({ from: e.target.value })} /></label>
+            <label className="flex flex-col gap-1 min-w-0 text-[#4A302B] flex-1">Sampai<input type="date" className={`${inputCls} w-full min-w-0`} value={filters.to} onChange={(e) => set({ to: e.target.value })} /></label>
           </div>
         </div>
       </Card>
@@ -149,7 +149,7 @@ export default function ActivityPage() {
 
       <Card>
         <div className="overflow-x-auto"><table className="w-full min-w-[680px] text-[13px]">
-          <thead className="text-left text-[#6B7684] text-[12px]">
+          <thead className="text-left text-[#7F6A64] text-[12px]">
             <tr><th className="pb-2 w-[170px]">Waktu</th><th className="w-[130px]">Pengguna</th><th className="w-[170px]">Aksi</th><th>Objek &amp; rincian</th><th className="w-[110px]">IP</th></tr>
           </thead>
           <tbody>
@@ -157,19 +157,19 @@ export default function ActivityPage() {
               const [label, tone] = ACTIONS[r.action] || [r.action, ""];
               const d = describe(r.detail);
               return (
-                <tr key={r.id} className="border-t border-[#D5DCE4] align-top">
-                  <td className="py-2 text-[#55606E] whitespace-nowrap">{fmtTime(r.at)}</td>
-                  <td className="text-[#181B23]">{r.username || "—"}</td>
+                <tr key={r.id} className="border-t border-[#DDD2B8] align-top">
+                  <td className="py-2 text-[#6E5550] whitespace-nowrap">{fmtTime(r.at)}</td>
+                  <td className="text-[#3B2420]">{r.username || "—"}</td>
                   <td className={TONE[tone]}>{label}</td>
-                  <td className="pr-3"><span className="text-[#181B23] break-words">{r.target || ""}</span>{d && <div className="text-[12px] text-[#6B7684] break-words">{d}</div>}</td>
-                  <td className="text-[#6B7684]">{r.ip || "—"}</td>
+                  <td className="pr-3"><span className="text-[#3B2420] break-words">{r.target || ""}</span>{d && <div className="text-[12px] text-[#7F6A64] break-words">{d}</div>}</td>
+                  <td className="text-[#7F6A64]">{r.ip || "—"}</td>
                 </tr>
               );
             })}
-            {!rows.length && !loading && <tr><td colSpan={5} className="py-8 text-center text-[#6B7684]">Belum ada aktivitas yang cocok.</td></tr>}
+            {!rows.length && !loading && <tr><td colSpan={5} className="py-8 text-center text-[#7F6A64]">Belum ada aktivitas yang cocok.</td></tr>}
           </tbody>
         </table></div>
-        {loading && <p className="text-center text-[#6B7684] text-[12px] pt-3">Memuat...</p>}
+        {loading && <p className="text-center text-[#7F6A64] text-[12px] pt-3">Memuat...</p>}
         {nextBefore && !loading && <div className="text-center pt-3"><Btn onClick={() => load(filters, nextBefore)}>Muat lebih banyak</Btn></div>}
       </Card>
     </Page>

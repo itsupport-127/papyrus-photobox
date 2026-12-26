@@ -22,12 +22,12 @@ export default function LibraryRow() {
   };
   return (
     <Row label="Folder pustaka" hint="Salinan otomatis seluruh pengaturan dan template, bisa dibuka di File Explorer: Settings (pengaturan, tanpa kunci pembayaran & PIN) dan Templates (satu folder per template beserta gambarnya). Diperbarui otomatis tiap ada perubahan. PC baru tanpa akun memulihkannya sendiri dari folder ini.">
-      <p className="text-[12px] text-[#6B7684]">Lokasi: <span className="font-mono">{st?.dir || "—"}</span></p>
-      {st && <p className="text-[12px] text-[#6B7684] mt-0.5">{st.settingsFile ? "Pengaturan tersimpan" : "Pengaturan belum ditulis"} · {st.templates} template{st.lastOkAt ? ` · diperbarui ${new Date(st.lastOkAt).toLocaleString("id-ID")}` : ""}{st.lastError ? ` · galat: ${st.lastError}` : ""}</p>}
+      <p className="text-[12px] text-[#7F6A64]">Lokasi: <span className="font-mono">{st?.dir || "—"}</span></p>
+      {st && <p className="text-[12px] text-[#7F6A64] mt-0.5">{st.settingsFile ? "Pengaturan tersimpan" : "Pengaturan belum ditulis"} · {st.templates} template{st.lastOkAt ? ` · diperbarui ${new Date(st.lastOkAt).toLocaleString("id-ID")}` : ""}{st.lastError ? ` · galat: ${st.lastError}` : ""}</p>}
       <div className="flex items-center gap-2 mt-2">
         <Btn onClick={sync} disabled={busy}>Perbarui sekarang</Btn>
         <Btn onClick={restore} disabled={busy}>Pulihkan dari folder</Btn>
-        {msg && <span className={`text-[12px] ${msg.tone === "err" ? "text-red-600" : "text-[#0F5C52]"}`}>{msg.t}</span>}
+        {msg && <span className={`text-[12px] ${msg.tone === "err" ? "text-red-600" : "text-[#3F5A35]"}`}>{msg.t}</span>}
       </div>
     </Row>
   );

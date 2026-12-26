@@ -320,8 +320,8 @@ export default function EditorScreen({ session, dispatch }) {
           {/* Mirror / No Mirror */}
           <div style={{ display: mirrorChoice ? undefined : "none", position: "absolute", left: U(L.mirror.left), top: U(L.mirror.top), width: U(331), height: U(57), borderRadius: 9999, background: "#EAE5D3", overflow: "hidden", transform: L.mirror.scale !== 1 ? `scale(${L.mirror.scale})` : undefined, transformOrigin: "left top" }}>
             <div style={{ position: "absolute", top: U(2), height: U(53), borderRadius: 9999, background: "#C12128", transition: "left .2s ease, width .2s ease", left: mirror ? U(2) : U(148), width: mirror ? U(146) : U(181) }} />
-            <button type="button" tabIndex={locked ? -1 : 0} onClick={() => dispatch({ type: "SET_MIRROR", payload: { mirror: true } })} style={toggleText(0, 150, mirror)}>{tr("Mirror", { id: "Mirror", en: "Mirror" })}</button>
-            <button type="button" tabIndex={locked ? -1 : 0} onClick={() => dispatch({ type: "SET_MIRROR", payload: { mirror: false } })} style={toggleText(148, 183, !mirror)}>{tr("No Mirror", { id: "Tanpa Mirror", en: "No Mirror" })}</button>
+            <button type="button" tabIndex={locked ? -1 : 0} onClick={() => dispatch({ type: "SET_MIRROR", payload: { mirror: true } })} style={toggleText(2, 146, mirror)}>{tr("Mirror", { id: "Mirror", en: "Mirror" })}</button>
+            <button type="button" tabIndex={locked ? -1 : 0} onClick={() => dispatch({ type: "SET_MIRROR", payload: { mirror: false } })} style={toggleText(148, 181, !mirror)}>{tr("No Mirror", { id: "Tanpa Mirror", en: "No Mirror" })}</button>
           </div>
 
         </div>

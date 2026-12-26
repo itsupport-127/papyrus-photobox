@@ -145,7 +145,7 @@ export default function CameraSettingsPage() {
   }
 
   return (
-    <Page title="Setelan Kamera" subtitle="Atur eksposur kamera Canon/Nikon seperti di dslrBooth. Tersimpan di kamera dan dipakai untuk semua foto." right={<Link to="/admin/tools" className="text-[13px] text-[#4082AE] underline">← Tools</Link>}>
+    <Page title="Setelan Kamera" subtitle="Atur eksposur kamera Canon/Nikon seperti di dslrBooth. Tersimpan di kamera dan dipakai untuk semua foto." right={<Link to="/admin/tools" className="text-[13px] text-[#C12128] underline">← Tools</Link>}>
       {err && <Notice tone="error">{err}</Notice>}
       {msg && <Notice tone="ok">{msg}</Notice>}
 
@@ -158,48 +158,48 @@ export default function CameraSettingsPage() {
       )}
 
       <Card title="PROFIL LIVE & FOTO" hint="Atur ISO / shutter / aperture / WB berbeda untuk tampilan live dan untuk foto, lalu diganti otomatis. Hanya Canon / Nikon langsung.">
-        <label className="flex items-center gap-2 text-[14px] font-semibold text-[#181B23]">
+        <label className="flex items-center gap-2 text-[14px] font-semibold text-[#3B2420]">
           <input type="checkbox" checked={ex.split} disabled={busy || !info} onChange={(e) => toggleSplit(e.target.checked)} />
           Pisahkan pengaturan Live dan Foto
         </label>
         {ex.split && (
           <div className="mt-3">
-            <div className="inline-flex rounded-xl border border-[#C7D0DA] overflow-hidden">
+            <div className="inline-flex rounded-xl border border-[#D3C7AA] overflow-hidden">
               {[["photo", "Foto"], ["live", "Live view"]].map(([k, l]) => (
-                <button key={k} onClick={() => switchTab(k)} disabled={busy} className={`px-4 py-2 text-[14px] font-bold ${tab === k ? "bg-[#E02843] text-white" : "bg-white text-[#262A38]"}`}>{l}</button>
+                <button key={k} onClick={() => switchTab(k)} disabled={busy} className={`px-4 py-2 text-[14px] font-bold ${tab === k ? "bg-[#C12128] text-white" : "bg-white text-[#4A302B]"}`}>{l}</button>
               ))}
             </div>
-            <div className="text-[12px] text-[#55606E] mt-2">Sedang mengedit profil <b>{tab === "photo" ? "Foto" : "Live view"}</b>: perubahan di bawah hanya tersimpan untuk profil ini. Contoh: Live view ISO tinggi supaya terang, Foto ISO rendah. Saat ini "Auto Exposure" bawaan dimatikan otomatis.</div>
+            <div className="text-[12px] text-[#6E5550] mt-2">Sedang mengedit profil <b>{tab === "photo" ? "Foto" : "Live view"}</b>: perubahan di bawah hanya tersimpan untuk profil ini. Contoh: Live view ISO tinggi supaya terang, Foto ISO rendah. Saat ini "Auto Exposure" bawaan dimatikan otomatis.</div>
           </div>
         )}
       </Card>
 
       <Card title="JADWAL OTOMATIS (siang / malam)" hint="Ganti setelan kamera (ISO / shutter / aperture / WB, Live dan Foto) otomatis menurut jam. Hanya Canon / Nikon langsung. Bisa dimatikan kapan saja; saat OFF, setelan dasar di atas yang dipakai.">
-        <label className="flex items-center gap-2 text-[14px] font-semibold text-[#181B23]">
+        <label className="flex items-center gap-2 text-[14px] font-semibold text-[#3B2420]">
           <input type="checkbox" checked={sch.enabled} onChange={(e) => saveSch({ ...sch, enabled: e.target.checked })} />
           Aktifkan jadwal otomatis
         </label>
-        <p className="text-[12px] text-[#55606E] mt-1">{sch.enabled ? (activeP ? <>Sekarang jam {String(new Date().getHours()).padStart(2, "0")}:{String(new Date().getMinutes()).padStart(2, "0")} → periode aktif: <b>{activeP.label}</b>.</> : "Sekarang tidak masuk periode mana pun, jadi setelan dasar yang dipakai.") : "Jadwal OFF: setelan dasar dipakai sepanjang hari."}</p>
+        <p className="text-[12px] text-[#6E5550] mt-1">{sch.enabled ? (activeP ? <>Sekarang jam {String(new Date().getHours()).padStart(2, "0")}:{String(new Date().getMinutes()).padStart(2, "0")} → periode aktif: <b>{activeP.label}</b>.</> : "Sekarang tidak masuk periode mana pun, jadi setelan dasar yang dipakai.") : "Jadwal OFF: setelan dasar dipakai sepanjang hari."}</p>
         <div className="flex flex-col gap-3 mt-3">
           {sch.periods.map((p, i) => (
-            <div key={p.id} className={`border rounded-xl p-3 ${activeP?.id === p.id ? "border-[#E02843] bg-[#FFF5F6]" : "border-[#D5DCE4] bg-white"}`}>
+            <div key={p.id} className={`border rounded-xl p-3 ${activeP?.id === p.id ? "border-[#C12128] bg-[#FFF5F6]" : "border-[#DDD2B8] bg-white"}`}>
               <div className="flex flex-wrap items-center gap-2">
-                <input className="w-36 border border-[#C7D0DA] rounded-lg px-2 py-1.5 text-[14px]" value={p.label} maxLength={24} onChange={(e) => patchP(i, { label: e.target.value })} aria-label="Nama periode" />
+                <input className="w-36 border border-[#D3C7AA] rounded-lg px-2 py-1.5 text-[14px]" value={p.label} maxLength={24} onChange={(e) => patchP(i, { label: e.target.value })} aria-label="Nama periode" />
                 <span className="text-[13px]">dari</span>
-                <input type="time" className="border border-[#C7D0DA] rounded-lg px-2 py-1.5 text-[14px]" value={p.from} onChange={(e) => e.target.value && patchP(i, { from: e.target.value })} />
+                <input type="time" className="border border-[#D3C7AA] rounded-lg px-2 py-1.5 text-[14px]" value={p.from} onChange={(e) => e.target.value && patchP(i, { from: e.target.value })} />
                 <span className="text-[13px]">sampai</span>
-                <input type="time" className="border border-[#C7D0DA] rounded-lg px-2 py-1.5 text-[14px]" value={p.to} onChange={(e) => e.target.value && patchP(i, { to: e.target.value })} />
+                <input type="time" className="border border-[#D3C7AA] rounded-lg px-2 py-1.5 text-[14px]" value={p.to} onChange={(e) => e.target.value && patchP(i, { to: e.target.value })} />
                 <Btn onClick={() => fillP(i)} disabled={busy || !info}>Pakai setelan kamera sekarang</Btn>
                 <Btn variant="danger" onClick={async () => { if (await confirmBox(`Hapus periode "${p.label}"?`)) saveSch({ ...sch, periods: sch.periods.filter((_, k) => k !== i) }); }}>Hapus</Btn>
               </div>
-              <div className="text-[12px] text-[#55606E] mt-2">Live: {sum(p.live)}<br />Foto: {sum(p.photo)}</div>
+              <div className="text-[12px] text-[#6E5550] mt-2">Live: {sum(p.live)}<br />Foto: {sum(p.photo)}</div>
             </div>
           ))}
         </div>
         <div className="flex gap-2 flex-wrap mt-3">
           <Btn variant="primary" disabled={sch.periods.length >= 6} onClick={() => saveSch({ ...sch, periods: [...sch.periods, { id: "p" + Math.random().toString(36).slice(2, 7), label: sch.periods.length ? "Malam" : "Siang", from: sch.periods.length ? "18:00" : "06:00", to: sch.periods.length ? "06:00" : "18:00", live: {}, photo: {} }] })}>+ Tambah periode</Btn>
         </div>
-        <ol className="list-decimal pl-5 text-[12px] text-[#55606E] mt-3 space-y-0.5">
+        <ol className="list-decimal pl-5 text-[12px] text-[#6E5550] mt-3 space-y-0.5">
           <li>Tambah periode (mis. Siang 06:00–18:00 dan Malam 18:00–06:00; jam boleh melewati tengah malam).</li>
           <li>Atur ISO / shutter / aperture untuk Live dan Foto di bagian "Profil Live &amp; Foto" dan "Eksposur" di bawah sampai hasilnya pas.</li>
           <li>Klik <b>Pakai setelan kamera sekarang</b> di periode yang cocok. Ulangi untuk periode lain.</li>
@@ -209,7 +209,7 @@ export default function CameraSettingsPage() {
 
       <Card title="EKSPOSUR" hint="Pilihan diambil dari kamera yang tersambung. Klik panah atau pilih dari daftar.">
         {!info ? (
-          <div className="text-[13px] text-[#55606E]">{busy ? "Membaca kamera…" : "Kamera belum terbaca."} <Btn onClick={load} disabled={busy} className="ml-2">Coba lagi</Btn></div>
+          <div className="text-[13px] text-[#6E5550]">{busy ? "Membaca kamera…" : "Kamera belum terbaca."} <Btn onClick={load} disabled={busy} className="ml-2">Coba lagi</Btn></div>
         ) : (
           <div className="grid sm:grid-cols-2 gap-4">
             {PROPS.map(({ key, label }) => {
@@ -217,11 +217,11 @@ export default function CameraSettingsPage() {
               const idx = p ? p.opts.findIndex(([v]) => v === p.cur) : -1;
               return (
                 <div key={key}>
-                  <div className="text-[12px] font-bold text-[#55606E] mb-1">{label}</div>
-                  {!p || !p.opts.length ? <div className="text-[13px] text-[#8793A1]">Tidak bisa diatur dari sini (atur di kamera)</div> : (
+                  <div className="text-[12px] font-bold text-[#6E5550] mb-1">{label}</div>
+                  {!p || !p.opts.length ? <div className="text-[13px] text-[#9A8680]">Tidak bisa diatur dari sini (atur di kamera)</div> : (
                     <div className="flex items-center gap-2">
                       <Btn onClick={() => step(key, -1)} disabled={busy || idx <= 0}>◀</Btn>
-                      <select value={p.cur ?? ""} disabled={busy} onChange={(e) => change(key, e.target.value)} className="flex-1 border border-[#C7D0DA] rounded-xl px-3 py-2 text-[14px] bg-white">
+                      <select value={p.cur ?? ""} disabled={busy} onChange={(e) => change(key, e.target.value)} className="flex-1 border border-[#D3C7AA] rounded-xl px-3 py-2 text-[14px] bg-white">
                         {p.cur == null && <option value="">—</option>}
                         {p.opts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                       </select>
@@ -238,17 +238,17 @@ export default function CameraSettingsPage() {
           <Btn onClick={() => setWizard(true)} disabled={busy || !info}>Wizard flash</Btn>
           <Btn onClick={load} disabled={busy}>Baca ulang dari kamera</Btn>
         </div>
-        {photo && <img src={photo} alt="Foto tes" className="mt-4 max-h-[420px] rounded-xl border border-[#D5DCE4]" />}
+        {photo && <img src={photo} alt="Foto tes" className="mt-4 max-h-[420px] rounded-xl border border-[#DDD2B8]" />}
       </Card>
 
       {wizard && (
         <Card title="WIZARD KAMERA" hint="Apakah kamu memakai flash? Pilihanmu mengisi ISO, shutter, aperture, dan white balance awal yang cocok. Setelah itu sesuaikan dengan foto tes.">
           <div className="grid grid-cols-2 gap-3">
             {FLASH_PRESETS.map((pr) => (
-              <button key={pr.id} onClick={() => applyPreset(pr)} className="text-left px-4 py-3 rounded-2xl border border-[#C7D0DA] hover:border-[#E02843] hover:bg-[#FFF5F6]">
-                <div className="text-[15px] font-extrabold text-[#181B23]">{pr.title}</div>
-                <div className="text-[12px] text-[#55606E]">{pr.sub}</div>
-                <div className="text-[12px] text-[#8793A1] mt-1">ISO {pr.iso} · {pr.tv < 1 ? `1/${Math.round(1 / pr.tv)}` : pr.tv}s · f/{pr.av}</div>
+              <button key={pr.id} onClick={() => applyPreset(pr)} className="text-left px-4 py-3 rounded-2xl border border-[#D3C7AA] hover:border-[#C12128] hover:bg-[#FFF5F6]">
+                <div className="text-[15px] font-extrabold text-[#3B2420]">{pr.title}</div>
+                <div className="text-[12px] text-[#6E5550]">{pr.sub}</div>
+                <div className="text-[12px] text-[#9A8680] mt-1">ISO {pr.iso} · {pr.tv < 1 ? `1/${Math.round(1 / pr.tv)}` : pr.tv}s · f/{pr.av}</div>
               </button>
             ))}
           </div>
@@ -257,7 +257,7 @@ export default function CameraSettingsPage() {
       )}
 
       <Card title="CATATAN">
-        <ul className="list-disc pl-5 text-[13px] text-[#262A38] space-y-1">
+        <ul className="list-disc pl-5 text-[13px] text-[#4A302B] space-y-1">
           <li>Dengan flash/strobe, foto biasanya tajam dan terang walau live view terlihat gelap. Untuk live view lebih terang pakai <b>Admin → Pengaturan → Kamera → Auto Exposure</b> (tidak mengubah foto).</li>
           <li>Kalau ISO kamera tertinggal tinggi setelah aplikasi lain, atur ISO di sini lalu <b>Foto tes</b>.</li>
           <li>Nilai di sini dikirim ke kamera lewat USB. Kamera yang tidak mengizinkannya akan menampilkan pesan penolakan.</li>

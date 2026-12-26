@@ -109,15 +109,15 @@ export function Icon({ name, size = 18, className = "", fill = false }) {
   );
 }
 
-export const inputCls = "bg-[#F4F7FA] border border-[#C7D0DA] text-[#181B23] px-2 py-1 text-[13px] w-full outline-none focus:border-[#4082AE] disabled:opacity-40";
+export const inputCls = "bg-[#F4EFE1] border border-[#D3C7AA] text-[#3B2420] px-2 py-1 text-[13px] w-full outline-none focus:border-[#C12128] disabled:opacity-40";
 
 export function PanelHeader({ children }) {
-  return <div className="px-4 py-2.5 text-[13px] text-[#262A38] tracking-wide">{children}</div>;
+  return <div className="px-4 py-2.5 text-[13px] text-[#4A302B] tracking-wide">{children}</div>;
 }
 
 export function Field({ label, children, className = "" }) {
   return (
-    <label className={`flex flex-col gap-1 text-[12px] text-[#262A38] ${className}`}>
+    <label className={`flex flex-col gap-1 text-[12px] text-[#4A302B] ${className}`}>
       {label}
       {children}
     </label>
@@ -162,7 +162,7 @@ export function NumInput({ value, onCommit, step = 1, min, disabled, className =
 export function ToolbarButton({ icon, label, onClick, disabled, active }) {
   return (
     <button onClick={onClick} disabled={disabled}
-      className={`flex flex-col items-center gap-1 px-2.5 max-[1100px]:px-1.5 py-1 text-[13px] max-[1100px]:text-[11px] hover:text-[#E02843] disabled:opacity-30 disabled:hover:text-[#262A38] ${active ? "text-[#181B23]" : "text-[#262A38]"}`}>
+      className={`flex flex-col items-center gap-1 px-2.5 max-[1100px]:px-1.5 py-1 text-[13px] max-[1100px]:text-[11px] hover:text-[#C12128] disabled:opacity-30 disabled:hover:text-[#4A302B] ${active ? "text-[#3B2420]" : "text-[#4A302B]"}`}>
       <Icon name={icon} size={26} />
       <span className="whitespace-nowrap">{label}</span>
     </button>
@@ -172,10 +172,10 @@ export function ToolbarButton({ icon, label, onClick, disabled, active }) {
 export function Modal({ title, onClose, children, width = "w-[460px]" }) {
   return (
     <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4" onPointerDown={onClose}>
-      <div className={`${width} max-w-full max-h-[90vh] overflow-y-auto bg-[#F4F7FA] border border-[#C7D0DA] text-[#181B23]`} onPointerDown={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between px-4 py-3 border-b border-[#D5DCE4]">
+      <div className={`${width} max-w-full max-h-[90vh] overflow-y-auto bg-[#F4EFE1] border border-[#D3C7AA] text-[#3B2420]`} onPointerDown={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between px-4 py-3 border-b border-[#DDD2B8]">
           <h3 className="text-sm">{title}</h3>
-          <button onClick={onClose} className="text-[#55606E] hover:text-[#E02843]"><Icon name="close" size={16} /></button>
+          <button onClick={onClose} className="text-[#6E5550] hover:text-[#C12128]"><Icon name="close" size={16} /></button>
         </div>
         <div className="p-4">{children}</div>
       </div>
@@ -187,9 +187,9 @@ export function Modal({ title, onClose, children, width = "w-[460px]" }) {
 export function SliderRow({ label, value, min, max, step = 1, unit = "px", onChange, disabled }) {
   return (
     <div className={`flex items-center gap-2 text-[12px] ${disabled ? "opacity-40" : ""}`}>
-      <span className="w-[74px] flex-shrink-0 text-[#262A38]">{label}</span>
+      <span className="w-[74px] flex-shrink-0 text-[#4A302B]">{label}</span>
       <input type="range" min={min} max={max} step={step} value={value} disabled={disabled} onChange={(e) => onChange(Number(e.target.value))} className="flex-1 min-w-0" />
-      <span className="w-[52px] text-right text-[#181B23] tabular-nums">{value}{unit}</span>
+      <span className="w-[52px] text-right text-[#3B2420] tabular-nums">{value}{unit}</span>
     </div>
   );
 }
@@ -197,8 +197,8 @@ export function SliderRow({ label, value, min, max, step = 1, unit = "px", onCha
 export function ColorRow({ label, value, onChange, disabled }) {
   return (
     <div className={`flex items-center gap-2 text-[12px] ${disabled ? "opacity-40" : ""}`}>
-      <span className="w-[74px] flex-shrink-0 text-[#262A38]">{label}</span>
-      <input type="color" value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)} className="h-8 flex-1 min-w-0 bg-transparent border border-[#C7D0DA] p-0.5 cursor-pointer" />
+      <span className="w-[74px] flex-shrink-0 text-[#4A302B]">{label}</span>
+      <input type="color" value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)} className="h-8 flex-1 min-w-0 bg-transparent border border-[#D3C7AA] p-0.5 cursor-pointer" />
     </div>
   );
 }

@@ -24,9 +24,9 @@ const TILES = [
 
 function Stat({ label, value }) {
   return (
-    <div className="bg-white border border-[#D5DCE4] rounded-[20px] px-4 py-3 shadow-[0_2px_10px_rgba(24,27,35,0.06)]">
-      <div className="eyebrow !text-[#55606E] !text-[11px]">{label}</div>
-      <div className="font-display text-3xl text-[#181B23] mt-1">{value ?? "—"}</div>
+    <div className="bg-white border border-[#DDD2B8] rounded-[20px] px-4 py-3 shadow-[0_2px_10px_rgba(24,27,35,0.06)]">
+      <div className="eyebrow !text-[#6E5550] !text-[11px]">{label}</div>
+      <div className="font-display text-3xl text-[#3B2420] mt-1">{value ?? "—"}</div>
     </div>
   );
 }
@@ -55,11 +55,11 @@ export default function AdminHome({ user }) {
 
       <div className="grid grid-cols-3 gap-3">
         {TILES.filter((x) => x.perm.length === 0 || can(user, ...x.perm)).map((x) => (
-          <Link key={x.to} to={x.to} className="bg-white border border-[#D5DCE4] rounded-[20px] hover:border-[#4082AE] hover:shadow-pop transition-shadow p-4 flex gap-3">
-            <Icon name={x.icon} size={30} className="text-[#E02843] flex-shrink-0" />
+          <Link key={x.to} to={x.to} className="bg-white border border-[#DDD2B8] rounded-[20px] hover:border-[#C12128] hover:shadow-pop transition-shadow p-4 flex gap-3">
+            <Icon name={x.icon} size={30} className="text-[#C12128] flex-shrink-0" />
             <div>
-              <div className="text-[15px] font-extrabold italic text-[#181B23]">{x.title}</div>
-              <p className="text-[12px] text-[#55606E] mt-1">{x.desc}</p>
+              <div className="text-[15px] font-extrabold italic text-[#3B2420]">{x.title}</div>
+              <p className="text-[12px] text-[#6E5550] mt-1">{x.desc}</p>
             </div>
           </Link>
         ))}

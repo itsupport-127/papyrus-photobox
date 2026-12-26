@@ -138,7 +138,7 @@ export default function StickersPage() {
       <Card title="Kategori" hint="Contoh: Ulang tahun, Wisuda, Lucu, Natal. Pilih tab lalu ganti nama / hapus. Menghapus kategori bisa dengan atau tanpa stikernya.">
         <div className="flex flex-wrap gap-2 items-center">
           {tabs.map((t) => (
-            <button key={t.id} onClick={() => setTab(t.id)} className={`px-3 py-1.5 rounded-full text-[13px] font-bold italic border ${tab === t.id ? "bg-[#E02843] text-white border-black/50" : "bg-white border-[#C7D0DA] text-[#181B23]"}`}>
+            <button key={t.id} onClick={() => setTab(t.id)} className={`px-3 py-1.5 rounded-full text-[13px] font-bold italic border ${tab === t.id ? "bg-[#C12128] text-white border-black/50" : "bg-white border-[#D3C7AA] text-[#3B2420]"}`}>
               {t.label} <span className="opacity-70">({t.n})</span>
             </button>
           ))}
@@ -151,7 +151,7 @@ export default function StickersPage() {
         </div>
         {data.categories.length > 0 && (
           <div className="flex flex-wrap gap-2 items-center mt-2">
-            <span className="text-[12px] text-[#6B7684]">Semua kategori:</span>
+            <span className="text-[12px] text-[#7F6A64]">Semua kategori:</span>
             <Btn variant="danger" onClick={() => removeAllCats(false)} disabled={busy}>Hapus semua kategori (stiker dipertahankan)</Btn>
             <Btn variant="danger" onClick={() => removeAllCats(true)} disabled={busy}>Hapus semua kategori + stikernya</Btn>
           </div>
@@ -166,20 +166,20 @@ export default function StickersPage() {
             <option value="skip">Lewati (biarkan yang lama)</option>
             <option value="add">Tambah sebagai stiker baru (jadi dobel)</option>
           </select>
-          <span className="text-[12px] text-[#6B7684]">Nama = nama file tanpa .png (huruf besar/kecil tidak dibedakan). Stiker yang diganti tetap di kategori dan urutan yang sama.</span>
+          <span className="text-[12px] text-[#7F6A64]">Nama = nama file tanpa .png (huruf besar/kecil tidak dibedakan). Stiker yang diganti tetap di kategori dan urutan yang sama.</span>
         </div>
         <div
           onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
           onDrop={(e) => { e.preventDefault(); setOver(false); upload(e.dataTransfer.files); }}
           onClick={() => fileRef.current?.click()}
-          className={`border-2 border-dashed rounded-[16px] px-4 py-8 text-center cursor-pointer text-[13px] ${over ? "border-[#E02843] bg-[#FDE8EB]" : "border-[#C7D0DA] bg-[#F4F7FA]"}`}>
+          className={`border-2 border-dashed rounded-[16px] px-4 py-8 text-center cursor-pointer text-[13px] ${over ? "border-[#C12128] bg-[#F8E1DF]" : "border-[#D3C7AA] bg-[#F4EFE1]"}`}>
           {busy ? "Mengunggah…" : "Klik di sini atau seret file stiker ke sini (bisa banyak file sekaligus)"}
           <input ref={fileRef} type="file" multiple accept="image/png,image/webp,image/gif,image/jpeg" className="hidden"
             onChange={(e) => { if (e.target.files?.length) upload(e.target.files); e.target.value = ""; }} />
         </div>
         <div className="flex flex-wrap items-center gap-3 mt-3">
           <Btn onClick={() => dirRef.current?.click()} disabled={busy}>Impor folder stiker</Btn>
-          <span className="text-[12px] text-[#6B7684]">Pilih satu folder berisi gambar. Nama subfolder otomatis jadi kategori (mis. Ulang Tahun/a.png → kategori “Ulang Tahun”). Folder tanpa subfolder masuk ke kategori yang sedang dibuka.</span>
+          <span className="text-[12px] text-[#7F6A64]">Pilih satu folder berisi gambar. Nama subfolder otomatis jadi kategori (mis. Ulang Tahun/a.png → kategori “Ulang Tahun”). Folder tanpa subfolder masuk ke kategori yang sedang dibuka.</span>
           <input ref={dirRef} type="file" webkitdirectory="" directory="" multiple className="hidden"
             onChange={(e) => { if (e.target.files?.length) importFolder(e.target.files); e.target.value = ""; }} />
         </div>
@@ -196,16 +196,16 @@ export default function StickersPage() {
           <Btn disabled={busy} onClick={() => run(() => saveBuiltinStickers({ hidden: DEFAULT_STICKERS.map((s) => s.id) }), () => "Semua stiker bawaan disembunyikan.")}>Sembunyikan semua</Btn>
           <Btn disabled={busy} onClick={() => run(() => saveBuiltinStickers({ hidden: [] }), () => "Semua stiker bawaan ditampilkan.")}>Tampilkan semua</Btn>
         </div>
-        {bi.mode === "auto" && data.stickers.length > 0 && <p className="text-[12px] text-[#6B7684] mb-3">Saat ini sudah ada stiker unggahan, jadi stiker bawaan tidak tampil di booth. Pilih "Selalu" kalau mau menampilkannya juga.</p>}
+        {bi.mode === "auto" && data.stickers.length > 0 && <p className="text-[12px] text-[#7F6A64] mb-3">Saat ini sudah ada stiker unggahan, jadi stiker bawaan tidak tampil di booth. Pilih "Selalu" kalau mau menampilkannya juga.</p>}
         <div className="grid grid-cols-4 md:grid-cols-7 gap-3">
           {DEFAULT_STICKERS.map((s) => {
             const off = hid.includes(s.id) || bi.mode === "off";
             return (
-              <div key={s.id} className={`border border-[#D5DCE4] rounded-[14px] p-2 bg-white flex flex-col gap-1.5 ${off ? "opacity-50" : ""}`}>
+              <div key={s.id} className={`border border-[#DDD2B8] rounded-[14px] p-2 bg-white flex flex-col gap-1.5 ${off ? "opacity-50" : ""}`}>
                 <div className="aspect-square rounded-[10px] flex items-center justify-center" style={{ background: CHECKER }}>
                   <img src={s.url} alt={s.name} className="max-w-full max-h-full object-contain p-1" draggable={false} />
                 </div>
-                <button className="text-[12px] font-bold text-[#E02843] hover:underline text-left disabled:opacity-40" disabled={busy}
+                <button className="text-[12px] font-bold text-[#C12128] hover:underline text-left disabled:opacity-40" disabled={busy}
                   onClick={() => run(() => saveBuiltinStickers({ hidden: hid.includes(s.id) ? hid.filter((x) => x !== s.id) : [...hid, s.id] }))}>
                   {hid.includes(s.id) ? "Tampilkan" : "Sembunyikan"}
                 </button>
@@ -236,21 +236,21 @@ export default function StickersPage() {
             <Btn variant="danger" onClick={removeScope} disabled={busy}>{tab === "all" ? "Hapus SEMUA stiker" : "Hapus semua di tab ini"}</Btn>
           </div>
         )}
-        {shown.length === 0 ? <p className="text-[13px] text-[#6B7684]">Belum ada stiker di sini.</p> : (
+        {shown.length === 0 ? <p className="text-[13px] text-[#7F6A64]">Belum ada stiker di sini.</p> : (
           <div className="grid grid-cols-4 md:grid-cols-6 gap-3">
             {shown.map((s) => (
-              <div key={s.id} className={`border rounded-[14px] p-2 bg-white flex flex-col gap-1.5 ${sel.has(s.id) ? "border-[#E02843] ring-2 ring-[#E02843]/30" : "border-[#D5DCE4]"}`}>
+              <div key={s.id} className={`border rounded-[14px] p-2 bg-white flex flex-col gap-1.5 ${sel.has(s.id) ? "border-[#C12128] ring-2 ring-[#C12128]/30" : "border-[#DDD2B8]"}`}>
                 <div className="relative aspect-square rounded-[10px] flex items-center justify-center" style={{ background: CHECKER }}>
                   <input type="checkbox" className="absolute top-1.5 left-1.5 w-4 h-4" checked={sel.has(s.id)} onChange={() => toggle(s.id)} aria-label={`Pilih ${s.name || "stiker"}`} />
                   <img src={s.url} alt={s.name} className="max-w-full max-h-full object-contain p-1" draggable={false} />
                 </div>
-                {s.name && <div className="text-[11px] text-[#6B7684] truncate" title={s.name}>{s.name}</div>}
+                {s.name && <div className="text-[11px] text-[#7F6A64] truncate" title={s.name}>{s.name}</div>}
                 <select className={`${inputCls} !text-[12px]`} value={s.categoryId || ""} disabled={busy}
                   onChange={(e) => run(() => updateSticker(s.id, { categoryId: e.target.value || null }))}>
                   <option value="">Lainnya</option>
                   {data.categories.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
                 </select>
-                <button className="text-[12px] font-bold text-[#E02843] hover:underline text-left disabled:opacity-40" disabled={busy}
+                <button className="text-[12px] font-bold text-[#C12128] hover:underline text-left disabled:opacity-40" disabled={busy}
                   onClick={async () => await confirmBox("Hapus stiker ini?") && run(() => deleteSticker(s.id), () => "Stiker dihapus.")}>Hapus</button>
               </div>
             ))}

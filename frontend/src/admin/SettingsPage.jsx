@@ -118,7 +118,7 @@ export default function SettingsPage() {
   });
 
   useUnsavedGuard(!!s && (JSON.stringify(s) !== original.current || pin.value !== "" || pin.clear || storeName !== origStore.current) && !saved); // hook harus sebelum return awal
-  if (!s) return <Page title="Pengaturan"><p className="text-[#6B7684] text-[13px]">Memuat...</p></Page>;
+  if (!s) return <Page title="Pengaturan"><p className="text-[#7F6A64] text-[13px]">Memuat...</p></Page>;
 
   const set = (path, value) => setS((prev) => {
     const next = JSON.parse(JSON.stringify(prev));
@@ -185,41 +185,41 @@ export default function SettingsPage() {
 
   return (
     <div className="pb-24">
-      <div className="sticky top-0 z-10 bg-[#F4F7FA] border-b border-[#D5DCE4] px-6 pt-4">
+      <div className="sticky top-0 z-10 bg-[#F4EFE1] border-b border-[#DDD2B8] px-6 pt-4">
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <div className="flex items-center gap-3">
-            <h1 className="text-xl text-[#181B23]">Pengaturan</h1>
-            <button type="button" onClick={exportSettings} className="text-[12px] text-[#4082AE] hover:underline" title="Unduh pengaturan booth ini sebagai berkas (tanpa data pembayaran, PIN, kamera & printer PC ini)">Ekspor</button>
-            <button type="button" onClick={() => importRef.current?.click()} className="text-[12px] text-[#4082AE] hover:underline" title="Muat pengaturan dari berkas ekspor PC lain (diterapkan setelah Save)">Impor</button>
+            <h1 className="text-xl text-[#3B2420]">Pengaturan</h1>
+            <button type="button" onClick={exportSettings} className="text-[12px] text-[#C12128] hover:underline" title="Unduh pengaturan booth ini sebagai berkas (tanpa data pembayaran, PIN, kamera & printer PC ini)">Ekspor</button>
+            <button type="button" onClick={() => importRef.current?.click()} className="text-[12px] text-[#C12128] hover:underline" title="Muat pengaturan dari berkas ekspor PC lain (diterapkan setelah Save)">Impor</button>
             <input ref={importRef} type="file" accept="application/json,.json,application/zip,.zip" onChange={importSettings} className="hidden" aria-label="Berkas pengaturan" />
-            <button type="button" onClick={() => { setPresetOpen((v) => !v); setPresetMsg(null); if (!presetOpen) loadPresetList(); }} className="text-[12px] text-[#4082AE] hover:underline" title="Simpan / terapkan paket pengaturan, mis. untuk event 1 slot atau 4 slot">Preset</button>
+            <button type="button" onClick={() => { setPresetOpen((v) => !v); setPresetMsg(null); if (!presetOpen) loadPresetList(); }} className="text-[12px] text-[#C12128] hover:underline" title="Simpan / terapkan paket pengaturan, mis. untuk event 1 slot atau 4 slot">Preset</button>
           </div>
           <div className="relative w-full max-w-sm">
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari pengaturan… (mis. countdown, printer, voucher)" aria-label="Cari pengaturan"
-              className="w-full bg-white border border-[#C7D0DA] text-[#181B23] rounded-full pl-4 pr-9 py-1.5 text-[13px] outline-none focus:border-[#4082AE]" />
-            {q && <button onClick={() => setQ("")} aria-label="Hapus pencarian" className="absolute right-2 top-1/2 -translate-y-1/2 text-[#6B7684] hover:text-[#181B23] text-[16px] leading-none px-1">×</button>}
+              className="w-full bg-white border border-[#D3C7AA] text-[#3B2420] rounded-full pl-4 pr-9 py-1.5 text-[13px] outline-none focus:border-[#C12128]" />
+            {q && <button onClick={() => setQ("")} aria-label="Hapus pencarian" className="absolute right-2 top-1/2 -translate-y-1/2 text-[#7F6A64] hover:text-[#3B2420] text-[16px] leading-none px-1">×</button>}
           </div>
         </div>
         {presetOpen && (
-          <div className="mt-3 bg-white border border-[#C7D0DA] rounded-lg p-3 text-[13px] flex flex-col gap-2" data-testid="preset-panel">
-            <p className="text-[12px] text-[#55606E]">Preset = paket pengaturan (tanpa pembayaran, PIN, kamera & nama printer). Menyimpan memakai pengaturan yang sedang tampil di layar ini; menerapkan memuatnya ke layar lalu diterapkan setelah Save.</p>
-            {presets.length === 0 ? <p className="text-[#6B7684]">Belum ada preset.</p> : presets.map((p) => (
+          <div className="mt-3 bg-white border border-[#D3C7AA] rounded-lg p-3 text-[13px] flex flex-col gap-2" data-testid="preset-panel">
+            <p className="text-[12px] text-[#6E5550]">Preset = paket pengaturan (tanpa pembayaran, PIN, kamera & nama printer). Menyimpan memakai pengaturan yang sedang tampil di layar ini; menerapkan memuatnya ke layar lalu diterapkan setelah Save.</p>
+            {presets.length === 0 ? <p className="text-[#7F6A64]">Belum ada preset.</p> : presets.map((p) => (
               <div key={p.name} className="flex items-center gap-2">
-                <span className="flex-1 font-bold text-[#181B23]">{p.name}{p.savedAt ? <span className="font-normal text-[#6B7684]"> · {new Date(p.savedAt).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })}</span> : null}</span>
-                <button type="button" onClick={() => doApplyPreset(p.name)} className="px-3 py-1 rounded-full bg-[#4082AE] text-white text-[12px] font-bold">Terapkan</button>
-                <button type="button" onClick={() => doDeletePreset(p.name)} className="px-3 py-1 rounded-full border border-[#C7D0DA] text-[12px] text-red-600">Hapus</button>
+                <span className="flex-1 font-bold text-[#3B2420]">{p.name}{p.savedAt ? <span className="font-normal text-[#7F6A64]"> · {new Date(p.savedAt).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })}</span> : null}</span>
+                <button type="button" onClick={() => doApplyPreset(p.name)} className="px-3 py-1 rounded-full bg-[#C12128] text-white text-[12px] font-bold">Terapkan</button>
+                <button type="button" onClick={() => doDeletePreset(p.name)} className="px-3 py-1 rounded-full border border-[#D3C7AA] text-[12px] text-red-600">Hapus</button>
               </div>
             ))}
-            <div className="flex items-center gap-2 pt-1 border-t border-[#E3E8EE]">
-              <input value={presetName} onChange={(e) => setPresetName(e.target.value)} maxLength={40} placeholder="Nama preset baru, mis. Event 4 slot" aria-label="Nama preset" className="flex-1 border border-[#C7D0DA] rounded-full px-3 py-1.5 outline-none focus:border-[#4082AE]" />
-              <button type="button" onClick={doSavePreset} className="px-3 py-1.5 rounded-full bg-[#181B23] text-white text-[12px] font-bold">Simpan pengaturan ini</button>
+            <div className="flex items-center gap-2 pt-1 border-t border-[#E9E0C9]">
+              <input value={presetName} onChange={(e) => setPresetName(e.target.value)} maxLength={40} placeholder="Nama preset baru, mis. Event 4 slot" aria-label="Nama preset" className="flex-1 border border-[#D3C7AA] rounded-full px-3 py-1.5 outline-none focus:border-[#C12128]" />
+              <button type="button" onClick={doSavePreset} className="px-3 py-1.5 rounded-full bg-[#3B2420] text-white text-[12px] font-bold">Simpan pengaturan ini</button>
             </div>
-            {presetMsg && <p className="text-[12px] text-[#55606E]" role="status">{presetMsg}</p>}
+            {presetMsg && <p className="text-[12px] text-[#6E5550]" role="status">{presetMsg}</p>}
           </div>
         )}
         <div className="flex gap-1 mt-3 overflow-x-auto">
           {GROUPS.map((g) => (
-            <button key={g.id} onClick={() => { setTab(g.id); setQ(""); }} className={`flex flex-col items-center gap-1 px-4 py-2 text-[12px] border-b-2 whitespace-nowrap ${!q && tab === g.id ? "border-[#4082AE] text-[#181B23]" : "border-transparent text-[#55606E] hover:text-[#181B23]"}`}>
+            <button key={g.id} onClick={() => { setTab(g.id); setQ(""); }} className={`flex flex-col items-center gap-1 px-4 py-2 text-[12px] border-b-2 whitespace-nowrap ${!q && tab === g.id ? "border-[#C12128] text-[#3B2420]" : "border-transparent text-[#6E5550] hover:text-[#3B2420]"}`}>
               <Icon name={g.icon} size={22} /> {g.label}
             </button>
           ))}
@@ -232,14 +232,14 @@ export default function SettingsPage() {
         {(q.trim() ? GROUPS : GROUPS.filter((g) => g.id === tab)).map((g) => (
           <div key={g.id} data-group data-order={g.items.flatMap(([c, cards]) => (c === "store" ? ["NAMA TOKO / STUDIO"] : cards)).join("||")} className="flex flex-col gap-4">
             <div>
-              <h2 className="text-[16px] text-[#181B23] font-bold">{g.label}</h2>
-              <p className="text-[12px] text-[#6B7684]">{g.desc}</p>
+              <h2 className="text-[16px] text-[#3B2420] font-bold">{g.label}</h2>
+              <p className="text-[12px] text-[#7F6A64]">{g.desc}</p>
             </div>
             {g.items.map(([c, cards], i) => {
               if (c === "store") {
                 return (
                   <Card key={i} title="NAMA TOKO / STUDIO">
-                    <Row label="Nama toko / studio"><input className="bg-[#F4F7FA] border border-[#C7D0DA] text-[#181B23] px-2 py-1 text-[13px] max-w-md w-full outline-none focus:border-[#4082AE]" value={storeName} onChange={(e) => setStoreName(e.target.value)} /></Row>
+                    <Row label="Nama toko / studio"><input className="bg-[#F4EFE1] border border-[#D3C7AA] text-[#3B2420] px-2 py-1 text-[13px] max-w-md w-full outline-none focus:border-[#C12128]" value={storeName} onChange={(e) => setStoreName(e.target.value)} /></Row>
                   </Card>
                 );
               }
@@ -249,10 +249,10 @@ export default function SettingsPage() {
             })}
           </div>
         ))}
-        <p data-nohits style={{ display: "none" }} className="text-[13px] text-[#6B7684]">Tidak ada pengaturan yang cocok dengan “{q}”.</p>
+        <p data-nohits style={{ display: "none" }} className="text-[13px] text-[#7F6A64]">Tidak ada pengaturan yang cocok dengan “{q}”.</p>
       </div>
 
-      <div className="fixed bottom-0 left-0 right-0 bg-[#FFFFFF] border-t border-[#D5DCE4] px-6 py-3 flex items-center justify-end gap-3 z-20">
+      <div className="fixed bottom-0 left-0 right-0 bg-[#FFFFFF] border-t border-[#DDD2B8] px-6 py-3 flex items-center justify-end gap-3 z-20">
         {saved && <span className="text-emerald-600 text-[13px]">Tersimpan ✓</span>}
         {dirty && !saved && <span className="text-amber-600 text-[13px]">Ada perubahan yang belum disimpan</span>}
         <Btn onClick={discard} disabled={!dirty || busy}>Cancel</Btn>

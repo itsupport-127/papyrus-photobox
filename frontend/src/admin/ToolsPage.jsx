@@ -75,15 +75,15 @@ function SessionPreview({ s, tpl, showPrev }) {
     <div ref={ref} className="mt-2 flex flex-wrap items-start gap-3">
       <div className="flex flex-wrap gap-1.5 max-w-full">
         {s.shots.map((x) => th?.[x.file]
-          ? <img key={x.file} src={th[x.file]} alt="" title={x.file} className="h-20 rounded border border-[#DDE3EA]" />
-          : <div key={x.file} className="h-20 w-14 rounded border border-dashed border-[#C7D0DA] bg-[#F4F7FA]" />)}
+          ? <img key={x.file} src={th[x.file]} alt="" title={x.file} className="h-20 rounded border border-[#E3D9C0]" />
+          : <div key={x.file} className="h-20 w-14 rounded border border-dashed border-[#D3C7AA] bg-[#F4EFE1]" />)}
       </div>
-      {s.hasFinal && fin && <div><p className="text-[11px] text-[#55606E]">Hasil (final.png)</p><img src={fin} alt="" className="h-40 rounded border border-[#DDE3EA]" /></div>}
-      {more.print && <div><p className="text-[11px] text-[#55606E]">print.jpg</p><img src={more.print} alt="" className="h-40 rounded border border-[#DDE3EA]" /></div>}
-      {more.gif && <div><p className="text-[11px] text-[#55606E]">session.gif</p><img src={more.gif} alt="" className="h-40 rounded border border-[#DDE3EA]" /></div>}
-      {more.gifplain && <div><p className="text-[11px] text-[#55606E]">gifplain.gif</p><img src={more.gifplain} alt="" className="h-40 rounded border border-[#DDE3EA]" /></div>}
-      {more.video && <div><p className="text-[11px] text-[#55606E]">{more.videoIsGif ? "live.gif" : "video.mp4 (Live)"}</p>{more.videoIsGif ? <img src={more.video} alt="" className="h-40 rounded border border-[#DDE3EA]" /> : <video src={more.video} controls loop muted playsInline className="h-40 rounded border border-[#DDE3EA]" />}</div>}
-      {prev && <div><p className="text-[11px] text-[#55606E]">Pratinjau dengan template ini</p><img src={prev} alt="" className="h-40 rounded border border-[#DDE3EA]" /></div>}
+      {s.hasFinal && fin && <div><p className="text-[11px] text-[#6E5550]">Hasil (final.png)</p><img src={fin} alt="" className="h-40 rounded border border-[#E3D9C0]" /></div>}
+      {more.print && <div><p className="text-[11px] text-[#6E5550]">print.jpg</p><img src={more.print} alt="" className="h-40 rounded border border-[#E3D9C0]" /></div>}
+      {more.gif && <div><p className="text-[11px] text-[#6E5550]">session.gif</p><img src={more.gif} alt="" className="h-40 rounded border border-[#E3D9C0]" /></div>}
+      {more.gifplain && <div><p className="text-[11px] text-[#6E5550]">gifplain.gif</p><img src={more.gifplain} alt="" className="h-40 rounded border border-[#E3D9C0]" /></div>}
+      {more.video && <div><p className="text-[11px] text-[#6E5550]">{more.videoIsGif ? "live.gif" : "video.mp4 (Live)"}</p>{more.videoIsGif ? <img src={more.video} alt="" className="h-40 rounded border border-[#E3D9C0]" /> : <video src={more.video} controls loop muted playsInline className="h-40 rounded border border-[#E3D9C0]" />}</div>}
+      {prev && <div><p className="text-[11px] text-[#6E5550]">Pratinjau dengan template ini</p><img src={prev} alt="" className="h-40 rounded border border-[#E3D9C0]" /></div>}
     </div>
   );
 }
@@ -210,60 +210,60 @@ export default function ToolsPage() {
     <Page title="Tools">
       <Card title="INFO SISTEM">
         <div className="grid grid-cols-2 gap-y-2 text-[13px]">
-          <span className="text-[#55606E]">Internet</span><span><StatusDot on={!!overview?.payment?.online} label={overview?.payment?.online ? "Tersambung" : `Terputus${overview?.payment?.onlineReason ? " (" + overview.payment.onlineReason + ")" : ""}`} /></span>
-          <span className="text-[#55606E]">Alamat backend (LAN)</span><span className="text-[#181B23]">{sys ? `http://${sys.publicHost}:${sys.port}` : "—"}</span>
-          <span className="text-[#55606E]">Retensi foto</span><span className="text-[#181B23]">{sys ? (sys.retentionDays > 0 ? `${sys.retentionDays} hari` : "tak terbatas") : "—"}</span>
-          <span className="text-[#55606E]">Folder arsip foto</span><span className="text-[#181B23] break-all">{sys?.outputDir || "—"}</span>
+          <span className="text-[#6E5550]">Internet</span><span><StatusDot on={!!overview?.payment?.online} label={overview?.payment?.online ? "Tersambung" : `Terputus${overview?.payment?.onlineReason ? " (" + overview.payment.onlineReason + ")" : ""}`} /></span>
+          <span className="text-[#6E5550]">Alamat backend (LAN)</span><span className="text-[#3B2420]">{sys ? `http://${sys.publicHost}:${sys.port}` : "—"}</span>
+          <span className="text-[#6E5550]">Retensi foto</span><span className="text-[#3B2420]">{sys ? (sys.retentionDays > 0 ? `${sys.retentionDays} hari` : "tak terbatas") : "—"}</span>
+          <span className="text-[#6E5550]">Folder arsip foto</span><span className="text-[#3B2420] break-all">{sys?.outputDir || "—"}</span>
         </div>
       </Card>
 
       <Card title="SETELAN KAMERA" hint="Atur ISO, shutter, aperture, dan white balance kamera Canon/Nikon langsung dari sini, plus wizard flash dan foto tes (seperti dslrBooth).">
-        <Link to="/admin/tools/camera" className="inline-block px-4 py-2 text-[13px] font-bold italic rounded-full bg-white hover:bg-[#F4F7FA] text-[#181B23] border border-[#C7D0DA]">Buka Setelan Kamera</Link>
+        <Link to="/admin/tools/camera" className="inline-block px-4 py-2 text-[13px] font-bold italic rounded-full bg-white hover:bg-[#F4EFE1] text-[#3B2420] border border-[#D3C7AA]">Buka Setelan Kamera</Link>
       </Card>
 
       {window.electronAPI?.kiosk && (
         <Card title="APLIKASI DESKTOP" hint="Di aplikasi desktop, tombol tutup jendela dan Alt+F4 dikunci supaya tamu tidak bisa menutup booth. Keluar lewat sini.">
           {auto?.supported && (
-            <label className="flex items-start gap-2 mb-3 text-[13px] text-[#181B23] cursor-pointer">
+            <label className="flex items-start gap-2 mb-3 text-[13px] text-[#3B2420] cursor-pointer">
               <input type="checkbox" className="mt-0.5" checked={!!auto.enabled} onChange={(e) => toggleAuto(e.target.checked)} />
-              <span><b>Jalan otomatis saat Windows menyala</b><br /><span className="text-[#55606E]">PAPYRUS terbuka sendiri setiap PC booth login ke Windows. Supaya langsung tanpa klik, atur juga login otomatis Windows (netplwiz) dan matikan sleep.</span></span>
+              <span><b>Jalan otomatis saat Windows menyala</b><br /><span className="text-[#6E5550]">PAPYRUS terbuka sendiri setiap PC booth login ke Windows. Supaya langsung tanpa klik, atur juga login otomatis Windows (netplwiz) dan matikan sleep.</span></span>
             </label>
           )}
-          {auto && !auto.supported && <p className="mb-3 text-[12px] text-[#55606E]">Jalan otomatis saat Windows menyala hanya tersedia di aplikasi terpasang (bukan mode pengembangan).</p>}
+          {auto && !auto.supported && <p className="mb-3 text-[12px] text-[#6E5550]">Jalan otomatis saat Windows menyala hanya tersedia di aplikasi terpasang (bukan mode pengembangan).</p>}
           <Btn variant="danger" onClick={quitApp}>Keluar dari Aplikasi</Btn>
         </Card>
       )}
 
       <Card title="PENYIMPANAN" hint="Uploads = file sementara (link QR, aset template) dan dihapus otomatis sesuai retensi. Arsip = hasil final + foto mentah per tanggal, tidak pernah dihapus otomatis.">
-        {stErr && <p className="text-[13px] text-[#B42318]">{stErr}</p>}
+        {stErr && <p className="text-[13px] text-[#8E1217]">{stErr}</p>}
         {st && (
           <>
             <div className="grid grid-cols-2 gap-y-2 text-[13px]">
-              <span className="text-[#55606E]">Disk kosong</span><span className="text-[#181B23]">{st.disk?.freeGB != null ? `${st.disk.freeGB} GB dari ${st.disk.totalGB} GB` : "—"}{st.disk?.level === "low" ? " · hampir penuh" : st.disk?.level === "critical" ? " · PENUH" : ""}</span>
-              <span className="text-[#55606E]">Uploads (sementara)</span><span className="text-[#181B23]">{fmtBytes(st.uploads.bytes)} · {st.uploads.files} file · {st.retentionDays > 0 ? `dihapus otomatis setelah ${st.retentionDays} hari` : "tidak dihapus otomatis (tak terbatas)"}</span>
-              <span className="text-[#55606E]">Arsip foto (permanen)</span><span className="text-[#181B23]">{fmtBytes(st.output.bytes)} · {st.output.sessions} sesi · {st.output.dayCount} hari{st.output.oldest ? ` · tertua ${st.output.oldest}` : ""}</span>
-              <span className="text-[#55606E]">Cadangan database</span><span className="text-[#181B23]">{fmtBytes(st.backups.bytes)} · {st.backups.files} file</span>
-              <span className="text-[#55606E]">Pustaka (template &amp; setelan)</span><span className="text-[#181B23]">{fmtBytes(st.library.bytes)}</span>
+              <span className="text-[#6E5550]">Disk kosong</span><span className="text-[#3B2420]">{st.disk?.freeGB != null ? `${st.disk.freeGB} GB dari ${st.disk.totalGB} GB` : "—"}{st.disk?.level === "low" ? " · hampir penuh" : st.disk?.level === "critical" ? " · PENUH" : ""}</span>
+              <span className="text-[#6E5550]">Uploads (sementara)</span><span className="text-[#3B2420]">{fmtBytes(st.uploads.bytes)} · {st.uploads.files} file · {st.retentionDays > 0 ? `dihapus otomatis setelah ${st.retentionDays} hari` : "tidak dihapus otomatis (tak terbatas)"}</span>
+              <span className="text-[#6E5550]">Arsip foto (permanen)</span><span className="text-[#3B2420]">{fmtBytes(st.output.bytes)} · {st.output.sessions} sesi · {st.output.dayCount} hari{st.output.oldest ? ` · tertua ${st.output.oldest}` : ""}</span>
+              <span className="text-[#6E5550]">Cadangan database</span><span className="text-[#3B2420]">{fmtBytes(st.backups.bytes)} · {st.backups.files} file</span>
+              <span className="text-[#6E5550]">Pustaka (template &amp; setelan)</span><span className="text-[#3B2420]">{fmtBytes(st.library.bytes)}</span>
             </div>
             {st.output.days.length > 0 && (
               <details className="mt-3 text-[13px]">
-                <summary className="cursor-pointer text-[#55606E]">Ukuran arsip per tanggal</summary>
+                <summary className="cursor-pointer text-[#6E5550]">Ukuran arsip per tanggal</summary>
                 <ul className="mt-2 grid grid-cols-2 gap-x-6 gap-y-1">
-                  {st.output.days.map((d) => <li key={d.date} className="flex justify-between"><span>{d.date}</span><span className="text-[#55606E]">{d.sessions} sesi · {fmtBytes(d.bytes)}</span></li>)}
+                  {st.output.days.map((d) => <li key={d.date} className="flex justify-between"><span>{d.date}</span><span className="text-[#6E5550]">{d.sessions} sesi · {fmtBytes(d.bytes)}</span></li>)}
                 </ul>
               </details>
             )}
             <div className="flex items-center gap-2 mt-4 text-[13px] flex-wrap">
-              <span className="text-[#262A38]">Hapus arsip yang lebih tua dari</span>
-              <input type="number" min={7} max={3650} value={keepDays} onChange={(e) => setKeepDays(e.target.value)} className="w-20 px-2 py-1 border border-[#C7D0DA] rounded-md" aria-label="Hari" />
-              <span className="text-[#262A38]">hari</span>
+              <span className="text-[#4A302B]">Hapus arsip yang lebih tua dari</span>
+              <input type="number" min={7} max={3650} value={keepDays} onChange={(e) => setKeepDays(e.target.value)} className="w-20 px-2 py-1 border border-[#D3C7AA] rounded-md" aria-label="Hari" />
+              <span className="text-[#4A302B]">hari</span>
               <Btn variant="danger" onClick={cleanOldArchive}>Hapus Arsip Lama</Btn>
               <Btn onClick={() => loadStorage(true)}>Segarkan</Btn>
             </div>
-            {arcMsg && <p className="text-[13px] text-[#262A38] mt-3">{arcMsg}</p>}
+            {arcMsg && <p className="text-[13px] text-[#4A302B] mt-3">{arcMsg}</p>}
           </>
         )}
-        {!st && !stErr && <p className="text-[13px] text-[#55606E]">Menghitung…</p>}
+        {!st && !stErr && <p className="text-[13px] text-[#6E5550]">Menghitung…</p>}
       </Card>
 
       <ArchiveTransfer />
@@ -271,8 +271,8 @@ export default function ToolsPage() {
       <Card title="SESI BELUM SELESAI" hint="Foto sudah dijepret tapi hasil akhirnya (final.png) tidak jadi, misalnya aplikasi mati saat render. Foto aman di folder arsip; di sini hasilnya bisa dibuat ulang dengan template (tanpa filter / stiker pilihan tamu). Hasil disimpan sebagai final.png di folder sesi untuk dikirim ke pelanggan.">
         <div className="flex flex-wrap items-center gap-2">
           <Btn onClick={() => loadUnfinished()}>{unf && !unf.manual ? "Muat ulang daftar" : "Cari otomatis (14 hari terakhir)"}</Btn>
-          <span className="text-[12px] text-[#55606E]">atau pilih manual:</span>
-          <select className="rounded border border-[#C7D0DA] px-2 py-1 text-[13px]" value={manDate} onChange={(e) => setManDate(e.target.value)}>
+          <span className="text-[12px] text-[#6E5550]">atau pilih manual:</span>
+          <select className="rounded border border-[#D3C7AA] px-2 py-1 text-[13px]" value={manDate} onChange={(e) => setManDate(e.target.value)}>
             <option value="">— pilih tanggal folder —</option>
             {arcDates.map((d) => <option key={d} value={d}>{d}</option>)}
           </select>
@@ -282,12 +282,12 @@ export default function ToolsPage() {
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <Btn onClick={runAll} disabled={!!batch && !batch.done}>Lengkapi semua yang kurang</Btn>
             {batch && !batch.done && <Btn onClick={() => { stopBatch.current = true; }}>Berhenti setelah yang ini</Btn>}
-            {batch && <span className="text-[12px] text-[#55606E]">{batch.done ? (batch.total ? `Selesai ${batch.stopped ? "(dihentikan)" : ""}: ${batch.total} sesi diproses.` : "Tidak ada yang perlu dilengkapi.") : `Memproses ${batch.i} dari ${batch.total}… (jangan tutup halaman ini)`}{batch.skipped ? ` ${batch.skipped} sesi dilewati karena templatenya tidak diketahui — pilih template lalu proses manual.` : ""}</span>}
+            {batch && <span className="text-[12px] text-[#6E5550]">{batch.done ? (batch.total ? `Selesai ${batch.stopped ? "(dihentikan)" : ""}: ${batch.total} sesi diproses.` : "Tidak ada yang perlu dilengkapi.") : `Memproses ${batch.i} dari ${batch.total}… (jangan tutup halaman ini)`}{batch.skipped ? ` ${batch.skipped} sesi dilewati karena templatenya tidak diketahui — pilih template lalu proses manual.` : ""}</span>}
           </div>
         )}
-        {unf?.manual && <p className="mt-2 text-[12px] text-[#55606E]">Semua folder sesi tanggal {unf.manual}. Folder yang sudah punya final.png: final.png tidak ditimpa, tombol hanya melengkapi file yang hilang (print.jpg, GIF, Live).</p>}
-        {unf?.error && <p className="mt-2 text-[13px] text-[#B42318]">{unf.error}</p>}
-        {unf && !unf.error && unf.sessions.length === 0 && <p className="mt-2 text-[13px] text-[#55606E]">{unf.manual ? "Tidak ada folder sesi berisi foto di tanggal ini." : "Tidak ada sesi yang belum selesai. 👍"}</p>}
+        {unf?.manual && <p className="mt-2 text-[12px] text-[#6E5550]">Semua folder sesi tanggal {unf.manual}. Folder yang sudah punya final.png: final.png tidak ditimpa, tombol hanya melengkapi file yang hilang (print.jpg, GIF, Live).</p>}
+        {unf?.error && <p className="mt-2 text-[13px] text-[#8E1217]">{unf.error}</p>}
+        {unf && !unf.error && unf.sessions.length === 0 && <p className="mt-2 text-[13px] text-[#6E5550]">{unf.manual ? "Tidak ada folder sesi berisi foto di tanggal ini." : "Tidak ada sesi yang belum selesai. 👍"}</p>}
         {unf?.sessions?.map((s) => {
           const key = `${s.date}/${s.id}`, st2 = rb[key];
           const chosen = pick[key] || s.templateId || (s.hasFinal ? "" : tpls[0]?.id);
@@ -296,15 +296,15 @@ export default function ToolsPage() {
           const nameOf = (id) => tpls.find((x) => x.id === id)?.name || "(template tidak ditemukan)";
           const origId = s.originalTemplateId;
           return (
-            <div key={key} className="mt-3 rounded-lg border border-[#DDE3EA] p-3 text-[13px]">
+            <div key={key} className="mt-3 rounded-lg border border-[#E3D9C0] p-3 text-[13px]">
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                <b className="font-mono">{s.id}</b><span className="text-[#55606E]">{s.date} · {s.shots.length} foto</span>
-                {s.hasFinal && <span className="text-[#55606E]">Template sekarang: <b>{s.templateId ? nameOf(s.templateId) : "tidak tercatat"}</b></span>}
+                <b className="font-mono">{s.id}</b><span className="text-[#6E5550]">{s.date} · {s.shots.length} foto</span>
+                {s.hasFinal && <span className="text-[#6E5550]">Template sekarang: <b>{s.templateId ? nameOf(s.templateId) : "tidak tercatat"}</b></span>}
                 {s.replaced && <span className="rounded-full bg-[#FFF4E5] px-2 py-0.5 text-[12px] font-bold text-[#B54708]">Template sudah diganti{origId ? ` · asli: ${nameOf(origId)}` : ""}</span>}
               </div>
               <SessionPreview key={`${key}-${rev}`} s={s} tpl={tpls.find((x) => x.id === chosen)} showPrev={!s.hasFinal || replaceMode} />
               <div className="mt-2 flex flex-wrap items-center gap-2">
-                <select className="rounded border border-[#C7D0DA] px-2 py-1" value={chosen || ""} onChange={(e) => setPick((o) => ({ ...o, [key]: e.target.value }))}>
+                <select className="rounded border border-[#D3C7AA] px-2 py-1" value={chosen || ""} onChange={(e) => setPick((o) => ({ ...o, [key]: e.target.value }))}>
                   {!s.templateId && <option value="">{s.hasFinal ? "— template sekarang tidak tercatat —" : "— pilih template —"}</option>}
                   {tpls.map((t) => <option key={t.id} value={t.id}>{t.id === origId ? "★ " : ""}{t.name}{t.id === origId ? " (template awal)" : ""}{s.hasFinal && t.id === s.templateId && t.id !== origId ? " (dipakai sekarang)" : ""}{s.hasFinal && t.id === s.templateId && t.id === origId ? " — dipakai sekarang" : ""}</option>)}
                 </select>
@@ -318,8 +318,8 @@ export default function ToolsPage() {
                 )}
                 {s.replaced && <Btn onClick={() => restore(s)} disabled={!!st2?.busy}>Kembalikan ke template awal{origId ? ` (${nameOf(origId)})` : ""}</Btn>}
               </div>
-              {replaceMode && <p className="mt-1 text-[12px] text-[#55606E]">Pratinjau template baru ada di atas. File lama disimpan di folder "_asli" dan bisa dikembalikan. Link/galeri yang sudah dikirim ke tamu tidak berubah.</p>}
-              {st2?.err && <p className="mt-2 text-[#B42318]">{st2.err}</p>}
+              {replaceMode && <p className="mt-1 text-[12px] text-[#6E5550]">Pratinjau template baru ada di atas. File lama disimpan di folder "_asli" dan bisa dikembalikan. Link/galeri yang sudah dikirim ke tamu tidak berubah.</p>}
+              {st2?.err && <p className="mt-2 text-[#8E1217]">{st2.err}</p>}
               {st2?.ok && (
                 <div className="mt-2">
                   <p className="text-[#067647]">{st2.restored ? "Dikembalikan ke template awal." : st2.forced ? "Dirender ulang dengan template yang sama." : st2.replaced ? "Template diganti." : "Selesai."} {st2.made?.length ? <>File: <b>{st2.made.join(", ")}</b></> : "Tidak ada file baru (semua sudah lengkap)."}</p>
@@ -329,12 +329,12 @@ export default function ToolsPage() {
             </div>
           );
         })}
-        {unf?.more && <p className="mt-2 text-[12px] text-[#55606E]">Menampilkan 100 sesi pertama.</p>}
+        {unf?.more && <p className="mt-2 text-[12px] text-[#6E5550]">Menampilkan 100 sesi pertama.</p>}
       </Card>
 
       <Card title="PEMBERSIHAN" hint="Menghapus file gambar template yang tidak lagi dipakai.">
         <Btn onClick={cleanup}>Bersihkan File Tidak Terpakai</Btn>
-        {cleanMsg && <p className="text-[13px] text-[#262A38] mt-3">{cleanMsg}</p>}
+        {cleanMsg && <p className="text-[13px] text-[#4A302B] mt-3">{cleanMsg}</p>}
       </Card>
     </Page>
   );

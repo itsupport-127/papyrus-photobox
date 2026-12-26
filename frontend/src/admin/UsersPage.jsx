@@ -57,9 +57,9 @@ export default function UsersPage({ user: me }) {
       subtitle="Hanya Super Admin yang bisa membuka halaman ini. Atur siapa boleh melakukan apa."
       right={tab === "users" && <Btn variant="primary" onClick={() => setEditing("new")} disabled={!catalog}>+ Tambah Pengguna</Btn>}
     >
-      <div className="flex gap-1 border-b border-[#D5DCE4]">
+      <div className="flex gap-1 border-b border-[#DDD2B8]">
         {[["users", "Pengguna"], ["roles", "Hak Akses Peran"]].map(([id, label]) => (
-          <button key={id} onClick={() => setTab(id)} className={`px-4 py-2 text-[13px] border-b-2 ${tab === id ? "border-[#4082AE] text-[#181B23]" : "border-transparent text-[#55606E] hover:text-[#181B23]"}`}>{label}</button>
+          <button key={id} onClick={() => setTab(id)} className={`px-4 py-2 text-[13px] border-b-2 ${tab === id ? "border-[#C12128] text-[#3B2420]" : "border-transparent text-[#6E5550] hover:text-[#3B2420]"}`}>{label}</button>
         ))}
       </div>
       {error && <Notice tone="error">{error}</Notice>}
@@ -68,31 +68,31 @@ export default function UsersPage({ user: me }) {
         <Card>
           {others.length > 1 && (
             <div className="flex flex-wrap items-center gap-2 mb-3 text-[12px]">
-              <button className="px-2 py-1 border border-[#C7D0DA]" onClick={() => setSel(new Set(others.map((u) => u.id)))}>Pilih semua ({others.length})</button>
-              <button className="px-2 py-1 border border-[#C7D0DA]" disabled={!sel.size} onClick={() => setSel(new Set())}>Kosongkan</button>
-              <button className="px-2 py-1 border border-[#E02843] text-[#E02843] disabled:opacity-40" disabled={!chosen.length} onClick={removeMany}>Hapus yang dicentang ({chosen.length})</button>
-              <span className="text-[#8A94A2]">Akunmu sendiri tidak bisa dicentang.</span>
+              <button className="px-2 py-1 border border-[#D3C7AA]" onClick={() => setSel(new Set(others.map((u) => u.id)))}>Pilih semua ({others.length})</button>
+              <button className="px-2 py-1 border border-[#D3C7AA]" disabled={!sel.size} onClick={() => setSel(new Set())}>Kosongkan</button>
+              <button className="px-2 py-1 border border-[#C12128] text-[#C12128] disabled:opacity-40" disabled={!chosen.length} onClick={removeMany}>Hapus yang dicentang ({chosen.length})</button>
+              <span className="text-[#9A8680]">Akunmu sendiri tidak bisa dicentang.</span>
             </div>
           )}
           <table className="w-full text-[13px]">
-            <thead className="text-left text-[#6B7684] text-[12px]">
+            <thead className="text-left text-[#7F6A64] text-[12px]">
               <tr><th className="pb-2 w-6" /><th className="pb-2">Username</th><th>Peran</th><th>Hak akses</th><th>Status</th><th>Login terakhir</th><th /></tr>
             </thead>
             <tbody>
               {users.map((u) => {
                 const defaults = u.role === "superadmin" ? null : catalog.roleDefaults[u.role];
                 return (
-                  <tr key={u.id} className="border-t border-[#D5DCE4]">
+                  <tr key={u.id} className="border-t border-[#DDD2B8]">
                     <td className="py-2">{u.id !== me.id && <input type="checkbox" checked={sel.has(u.id)} onChange={() => toggleSel(u.id)} aria-label={`Pilih ${u.username}`} />}</td>
-                    <td className="py-2 text-[#181B23]">{u.username}{u.id === me.id && <span className="text-[#6B7684]"> (kamu)</span>}</td>
+                    <td className="py-2 text-[#3B2420]">{u.username}{u.id === me.id && <span className="text-[#7F6A64]"> (kamu)</span>}</td>
                     <td>{ROLE_LABEL[u.role]}</td>
-                    <td className="text-[#55606E]">
+                    <td className="text-[#6E5550]">
                       {u.role === "superadmin" ? "Semua" : u.customPermissions ? <span className="text-amber-600">Khusus ({u.permissions.length})</span> : `Ikut peran (${defaults?.length ?? 0})`}
                     </td>
                     <td className={u.active ? "text-emerald-600" : "text-red-600"}>{u.active ? "Aktif" : "Nonaktif"}</td>
-                    <td className="text-[#55606E]">{fmt(u.lastLoginAt)}</td>
+                    <td className="text-[#6E5550]">{fmt(u.lastLoginAt)}</td>
                     <td className="text-right whitespace-nowrap">
-                      <button onClick={() => setEditing(u)} className="text-[#4082AE] hover:text-[#4082AE] text-[12px] mr-3">Edit</button>
+                      <button onClick={() => setEditing(u)} className="text-[#C12128] hover:text-[#C12128] text-[12px] mr-3">Edit</button>
                       {u.id !== me.id && <button onClick={() => remove(u)} className="text-red-600 hover:text-red-600 text-[12px]">Hapus</button>}
                     </td>
                   </tr>
@@ -128,20 +128,20 @@ function RolesTab({ catalog, onSaved }) {
   return (
     <Card title="APA YANG BOLEH DILAKUKAN TIAP PERAN" hint="Berlaku untuk semua akun dengan peran itu, kecuali akun yang diberi hak khusus. Perubahan langsung berlaku, tanpa login ulang.">
       <table className="w-full text-[13px]">
-        <thead className="text-left text-[#6B7684] text-[12px]">
+        <thead className="text-left text-[#7F6A64] text-[12px]">
           <tr><th className="pb-2">Fitur</th><th className="w-24 text-center">Super Admin</th><th className="w-24 text-center">Admin</th><th className="w-24 text-center">Kasir</th></tr>
         </thead>
         <tbody>
           {groups.map((g) => (
             <React.Fragment key={g}>
-              <tr><td colSpan={4} className="pt-3 pb-1 text-[11px] uppercase tracking-wider text-[#6B7684]">{g}</td></tr>
+              <tr><td colSpan={4} className="pt-3 pb-1 text-[11px] uppercase tracking-wider text-[#7F6A64]">{g}</td></tr>
               {catalog.permissions.filter((p) => p.group === g).map((p) => (
-                <tr key={p.id} className="border-t border-[#D5DCE4]">
-                  <td className="py-2 pr-4"><div className="text-[#181B23]">{p.label}</div><div className="text-[12px] text-[#6B7684]">{p.desc}</div></td>
+                <tr key={p.id} className="border-t border-[#DDD2B8]">
+                  <td className="py-2 pr-4"><div className="text-[#3B2420]">{p.label}</div><div className="text-[12px] text-[#7F6A64]">{p.desc}</div></td>
                   <td className="text-center text-emerald-600">✓</td>
                   {["admin", "cashier"].map((role) => (
                     <td key={role} className="text-center">
-                      {p.locked ? <span className="text-[#55606E]">—</span> : <input type="checkbox" checked={draft[role].includes(p.id)} onChange={() => toggle(role, p.id)} />}
+                      {p.locked ? <span className="text-[#6E5550]">—</span> : <input type="checkbox" checked={draft[role].includes(p.id)} onChange={() => toggle(role, p.id)} />}
                     </td>
                   ))}
                 </tr>
@@ -215,23 +215,23 @@ function UserModal({ catalog, target, isSelf, onClose, onSaved }) {
             {Object.entries(ROLE_LABEL).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
           </select>
         </Field>
-        <p className="text-[12px] text-[#6B7684] -mt-1">{ROLE_DESC[role]}</p>
+        <p className="text-[12px] text-[#7F6A64] -mt-1">{ROLE_DESC[role]}</p>
         {isSelf && <Notice tone="info">Ini akunmu sendiri: peran, status, dan hak akses tidak bisa diubah di sini. Ganti username atau password-mu lewat "Akun Saya".</Notice>}
         {role === "superadmin" && !isSelf && isNew && <Notice tone="warn">Super Admin bisa mengelola semua pengguna dan hak akses. Berikan hanya ke orang yang benar-benar dipercaya.</Notice>}
 
         {!isSuper && (
-          <div className="border border-[#C7D0DA] p-3">
+          <div className="border border-[#D3C7AA] p-3">
             <div className="flex gap-6 mb-3 text-[13px]">
               <label className="flex items-center gap-2"><input type="radio" disabled={isSelf} checked={!custom} onChange={() => { setCustom(false); setPerms(catalog.roleDefaults[role] ?? []); }} /> Ikuti hak akses peran {ROLE_LABEL[role]}</label>
               <label className="flex items-center gap-2"><input type="radio" disabled={isSelf} checked={custom} onChange={() => setCustom(true)} /> Atur khusus untuk akun ini</label>
             </div>
             {groups.map((g) => (
               <div key={g} className="mb-2">
-                <div className="text-[11px] uppercase tracking-wider text-[#6B7684] mb-1">{g}</div>
+                <div className="text-[11px] uppercase tracking-wider text-[#7F6A64] mb-1">{g}</div>
                 {grantable.filter((p) => p.group === g).map((p) => (
                   <label key={p.id} className={`flex items-start gap-2 py-1 ${custom && !isSelf ? "" : "opacity-60"}`}>
                     <input type="checkbox" className="mt-1" disabled={!custom || isSelf} checked={perms.includes(p.id)} onChange={() => setPerms((cur) => (cur.includes(p.id) ? cur.filter((x) => x !== p.id) : [...cur, p.id]))} />
-                    <span><span className="text-[13px] text-[#181B23]">{p.label}</span><span className="block text-[12px] text-[#6B7684]">{p.desc}</span></span>
+                    <span><span className="text-[13px] text-[#3B2420]">{p.label}</span><span className="block text-[12px] text-[#7F6A64]">{p.desc}</span></span>
                   </label>
                 ))}
               </div>
@@ -240,7 +240,7 @@ function UserModal({ catalog, target, isSelf, onClose, onSaved }) {
         )}
 
         {!isNew && !isSelf && (
-          <label className="flex items-center gap-2 text-[13px]"><input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} /> Akun aktif <span className="text-[#6B7684]">(nonaktif = tidak bisa login dan langsung dikeluarkan)</span></label>
+          <label className="flex items-center gap-2 text-[13px]"><input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} /> Akun aktif <span className="text-[#7F6A64]">(nonaktif = tidak bisa login dan langsung dikeluarkan)</span></label>
         )}
 
         {error && <Notice tone="error">{error}</Notice>}

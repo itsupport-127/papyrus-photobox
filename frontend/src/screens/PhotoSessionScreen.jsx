@@ -427,10 +427,10 @@ export default function PhotoSessionScreen({ session, dispatch }) {
 
         {/* Mirror / No Mirror: tamu memilih tampilan kamera & hasil fotonya (masih bisa diubah lagi di editor) */}
         <div role="group" aria-label={tr("Mirror", { id: "Cermin", en: "Mirror" })} className="sess-mirror" style={{ display: appConfig.settings?.general?.mirrorChoice === false ? "none" : undefined, left: U(V(reviewing ? 695 : 1108, 422, sqRv ? 581 : 660)), top: U(V(reviewing ? 1013 : 969, 1716, sqRv ? 1116 : 1070)), width: U(V(339, 236, 236)), height: U(V(62, 56, 56)) }}>
-          <div className="sess-mirror__on" style={{ left: mirror ? 0 : U(V(140, 98, 98)), width: mirror ? U(V(140, 98, 98)) : U(V(193, 138, 138)) }} />
-          {[[true, "Mirror", 0, V(140, 98, 98)], [false, "No Mirror", V(140, 98, 98), V(193, 138, 138)]].map(([val, label, x, w]) => (
+          <div className="sess-mirror__on" style={{ left: mirror ? "0%" : "42%", width: mirror ? "42%" : "58%" }} />
+          {[[true, "Mirror", "0%", "42%"], [false, "No Mirror", "42%", "58%"]].map(([val, label, x, w]) => (
             <button key={label} type="button" aria-pressed={mirror === val} onClick={() => dispatch({ type: "SET_MIRROR", payload: { mirror: val } })}
-              className={mirror === val ? "is-on" : ""} style={{ left: U(x), width: U(w), fontSize: U(V(40, 28, 28)) }}>{val ? tr("Mirror", { id: "Cermin", en: "Mirror" }) : tr("No Mirror", { id: "Tanpa Cermin", en: "No Mirror" })}</button>
+              className={mirror === val ? "is-on" : ""} style={{ left: x, width: w, fontSize: U(V(40, 28, 28)) }}>{val ? tr("Mirror", { id: "Cermin", en: "Mirror" }) : tr("No Mirror", { id: "Tanpa Cermin", en: "No Mirror" })}</button>
           ))}
         </div>
 

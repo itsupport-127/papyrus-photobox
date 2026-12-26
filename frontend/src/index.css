@@ -522,3 +522,18 @@ textarea:not([readonly]) {
 .res-tabs__on { position: absolute; top: calc(var(--u) * 4); bottom: calc(var(--u) * 4); border-radius: 9999px; background: #C12128; transition: left .2s ease; }
 .res-tab { position: absolute; top: 0; height: 100%; padding: 0; border: 0; background: transparent; color: #B9B19A; font-family: "Instrument Serif", Georgia, serif; font-size: inherit; line-height: 1; cursor: pointer; transition: color .2s ease; }
 .res-tab.is-on { color: #F2EADE; }
+
+/* ===== Admin: tema Papyrus (krem, merah, gingham halus) ===== */
+[data-admin] { background-color: #F4EFE1 !important; background-image: linear-gradient(90deg, rgba(193,33,40,.06) 50%, transparent 50%), linear-gradient(rgba(193,33,40,.06) 50%, transparent 50%); background-size: 56px 56px; color: #3B2420; }
+[data-admin] .bg-white { background-color: #FBF7EC; }
+[data-admin] header.bg-white { border-bottom: 3px solid #C12128; box-shadow: 0 3px 10px rgba(60,10,10,.12); }
+[data-admin] h1, [data-admin] h2, [data-admin] h3, [data-admin] .display-h2, [data-admin] .display-h3 { font-family: "Instrument Serif", Georgia, serif; font-style: normal !important; font-weight: 400 !important; letter-spacing: 0; }
+[data-admin] h1, [data-admin] .display-h2 { font-size: 2.1rem !important; color: #C12128 !important; line-height: 1.05; }
+[data-admin] h2 { font-size: 1.35rem !important; color: #C12128 !important; }
+[data-admin] header a, [data-admin] header button { font-family: "Instrument Serif", Georgia, serif; font-size: 15px !important; font-style: normal !important; }
+[data-admin] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), [data-admin] select, [data-admin] textarea { background-color: #FFFDF6; color: #3B2420; }
+[data-admin] ::selection { background: rgba(193,33,40,.25); }
+.papy-login { background-color: #F4EFE1; background-image: linear-gradient(90deg, rgba(193,33,40,.06) 50%, transparent 50%), linear-gradient(rgba(193,33,40,.06) 50%, transparent 50%); background-size: 56px 56px; }
+.papy-login input { background: #FFFDF6; color: #3B2420; font-family: Georgia, serif; }
+.papy-login label { color: #7A2E2A; font-family: "Instrument Serif", Georgia, serif; font-size: 1.15rem; }
+.papy-login .modal-card .btn-pop { padding-top: .35rem; padding-bottom: .35rem; }

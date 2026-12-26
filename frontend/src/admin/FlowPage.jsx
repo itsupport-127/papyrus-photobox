@@ -24,7 +24,7 @@ export default function FlowPage() {
     getPublicSettings().then((s) => setPay(s.flow?.payFirst ?? null)).catch(() => {});
   }, []);
 
-  if (!steps) return <Page title="Alur Sesi">{msg ? <Notice tone={msg.tone}>{msg.text}</Notice> : <p className="text-[13px] text-[#6B7684]">Memuat…</p>}</Page>;
+  if (!steps) return <Page title="Alur Sesi">{msg ? <Notice tone={msg.tone}>{msg.text}</Notice> : <p className="text-[13px] text-[#7F6A64]">Memuat…</p>}</Page>;
 
   const move = (i, d) => { const a = [...steps]; const j = i + d; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; setSteps(a); setMsg(null); };
   const dirty = steps.join() !== saved.join();
@@ -42,22 +42,22 @@ export default function FlowPage() {
     <Page title="Alur Sesi" subtitle="Atur urutan langkah setelah tamu menekan Start. Geser dengan tombol ▲ ▼. Foto → Edit → Hasil tetap berurutan.">
       <Card title="Urutan langkah" hint="Langkah yang sedang dimatikan / tidak relevan otomatis dilewati di booth.">
         <ol className="space-y-2">
-          <li className="rounded-lg bg-[#F4F6FA] px-3 py-2 text-[13px] text-[#6B7684]">▶ Start (layar awal) — tetap pertama</li>
+          <li className="rounded-lg bg-[#F4F6FA] px-3 py-2 text-[13px] text-[#7F6A64]">▶ Start (layar awal) — tetap pertama</li>
           {steps.map((id, i) => {
             const it = INFO[id]; const on = it.on(g, d);
             return (
               <li key={id} className="flex items-center gap-3 rounded-lg border border-[#E3E7EE] bg-white px-3 py-2">
-                <span className="w-6 text-center font-bold text-[#6B7684]">{i + 1}</span>
+                <span className="w-6 text-center font-bold text-[#7F6A64]">{i + 1}</span>
                 <div className="flex-1 min-w-0">
-                  <div className="text-[14px] font-semibold text-[#181B23]">{it.name} {!on && <span className="ml-1 text-[11px] font-medium text-[#B45309] bg-[#FEF3C7] rounded px-1.5 py-0.5">nonaktif — dilewati</span>}</div>
-                  <div className="text-[12px] text-[#6B7684]">{it.desc}{it.cfg && !on ? ` Nyalakan di ${it.cfg}.` : ""}</div>
+                  <div className="text-[14px] font-semibold text-[#3B2420]">{it.name} {!on && <span className="ml-1 text-[11px] font-medium text-[#B45309] bg-[#FEF3C7] rounded px-1.5 py-0.5">nonaktif — dilewati</span>}</div>
+                  <div className="text-[12px] text-[#7F6A64]">{it.desc}{it.cfg && !on ? ` Nyalakan di ${it.cfg}.` : ""}</div>
                 </div>
                 <Btn onClick={() => move(i, -1)} disabled={i === 0}>▲</Btn>
                 <Btn onClick={() => move(i, 1)} disabled={i === steps.length - 1}>▼</Btn>
               </li>
             );
           })}
-          <li className="rounded-lg bg-[#F4F6FA] px-3 py-2 text-[13px] text-[#6B7684]">📷 Sesi foto → Edit → Hasil — tetap di akhir</li>
+          <li className="rounded-lg bg-[#F4F6FA] px-3 py-2 text-[13px] text-[#7F6A64]">📷 Sesi foto → Edit → Hasil — tetap di akhir</li>
         </ol>
         <div className="flex flex-wrap gap-2 pt-4">
           <Btn variant="primary" onClick={save} disabled={busy || !dirty}>Simpan</Btn>
@@ -72,7 +72,7 @@ export default function FlowPage() {
         {pay?.ok
           ? <Notice tone={payFirst ? "ok" : "info"}>Semua template yang tampil harganya sama: <b>Rp {pay.price.toLocaleString("id-ID")}</b>. {payFirst ? "Alur “bayar dulu” AKTIF: tamu membayar harga ini (harga tetap per sesi), lalu memilih template." : "Kalau Pembayaran dipindah di atas Pilih Template, tamu bayar harga ini dulu."}</Notice>
           : <Notice tone={payFirst ? "warn" : "info"}>{pay ? pay.reason : "Memeriksa harga template…"} {payFirst ? "Karena itu “bayar dulu” TIDAK dipakai: di booth pembayaran tetap setelah pilih template." : "“Bayar dulu” hanya bisa dipakai kalau semua template yang tampil di booth harganya sama."}</Notice>}
-        <p className="text-[12px] text-[#6B7684] mt-3">Aturan: harga dihitung server. Voucher dan diskon kasir tetap berlaku. Yang dianggap “tampil” = template berbintang (favorit), atau satu template pilihan admin.</p>
+        <p className="text-[12px] text-[#7F6A64] mt-3">Aturan: harga dihitung server. Voucher dan diskon kasir tetap berlaku. Yang dianggap “tampil” = template berbintang (favorit), atau satu template pilihan admin.</p>
       </Card>
     </Page>
   );

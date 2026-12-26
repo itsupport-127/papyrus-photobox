@@ -239,10 +239,10 @@ export default function StickerStep({ session, dispatch, photoAssignment, timerT
 
         {/* Tab kategori (hanya kalau admin membuat kategori) */}
         {showTabs && (
-          <div style={{ left: U(L.tabs.left), top: U(tabTop), width: U(L.tabs.width), display: "flex", gap: U(10), flexWrap: "nowrap", overflowX: "auto", scrollbarWidth: "none", zIndex: 2 }}>
+          <div style={{ left: U(L.tabs.left), top: U(tabTop), width: U(L.tabs.width), display: "flex", gap: U(8), flexWrap: "nowrap", overflowX: "auto", scrollbarWidth: "none", zIndex: 2, justifyContent: "space-between", paddingBottom: U(2) }}>
             {[{ id: "all", label: tr("Semua", { id: "Semua", en: "All" }) }, ...cats.map((c) => ({ id: c.id, label: c.label })), ...(lib?.uncategorized ? [{ id: "none", label: tr("Lainnya", { id: "Lainnya", en: "Other" }) }] : [])].map((c) => (
               <button key={c.id} type="button" onClick={() => setCat(c.id)}
-                style={{ flex: "none", height: U(40), padding: `0 ${U(22)}`, borderRadius: 9999, border: `${U(2)} solid #C12128`, fontSize: U(26), fontFamily: '"Instrument Serif", Georgia, serif', background: cat === c.id ? "#C12128" : "transparent", color: cat === c.id ? "#F2EADE" : "#C12128", whiteSpace: "nowrap", lineHeight: 1 }}>
+                style={{ flex: "1 0 auto", height: U(40), padding: `0 ${U(shape === "square" ? 9 : 14)}`, borderRadius: 9999, border: `${U(2)} solid #C12128`, boxSizing: "border-box", fontSize: U(shape === "square" ? 21 : 25), fontFamily: '"Instrument Serif", Georgia, serif', background: cat === c.id ? "#C12128" : "transparent", color: cat === c.id ? "#F2EADE" : "#C12128", whiteSpace: "nowrap", lineHeight: 1 }}>
                 {c.label}
               </button>
             ))}

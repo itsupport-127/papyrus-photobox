@@ -135,12 +135,12 @@ function FullTestCard() {
     <Card title="Uji coba alur penuh" hint="Booth menjalankan sendiri alur tamu dari layar awal sampai hasil akhir memakai kamera asli, lalu memberi laporan lulus / gagal per langkah.">
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
-          <div className="text-[12px] font-extrabold text-[#55606E] uppercase">Pembayaran</div>
+          <div className="text-[12px] font-extrabold text-[#6E5550] uppercase">Pembayaran</div>
           <Radio k="payment" v="skip">Lewati (gratis). Tidak ada uang / voucher terpakai.</Radio>
           <Radio k="payment" v="qris" disabled={!info?.qrisSandbox}>QRIS sandbox / simulasi{info && !info.qrisSandbox ? " (tidak tersedia: gateway memakai uang asli)" : ""}</Radio>
         </div>
         <div className="flex flex-col gap-1.5">
-          <div className="text-[12px] font-extrabold text-[#55606E] uppercase">Sesi foto</div>
+          <div className="text-[12px] font-extrabold text-[#6E5550] uppercase">Sesi foto</div>
           <Radio k="photo" v="ask">Tanya saya saat sesi foto dimulai</Radio>
           <Radio k="photo" v="auto">Otomatis (booth memotret sendiri)</Radio>
           <Radio k="photo" v="manual">Manual (saya yang memotret)</Radio>
@@ -150,24 +150,24 @@ function FullTestCard() {
         <label className={`flex items-center gap-2 ${info && !info.printing ? "opacity-50" : ""}`}><input type="checkbox" checked={o.print} disabled={info && !info.printing} onChange={(e) => setO({ ...o, print: e.target.checked })} />Cetak 1 lembar ke printer (kertas & tinta terpakai){info && !info.printing ? " (fitur cetak mati)" : ""}</label>
         <label className={`flex items-center gap-2 ${info && !info.gallery ? "opacity-50" : ""}`}><input type="checkbox" checked={o.gallery} disabled={info && !info.gallery} onChange={(e) => setO({ ...o, gallery: e.target.checked })} />Unggah ke galeri online (nomor transaksi berawalan UJICOBA-){info && !info.gallery ? " (galeri belum diatur)" : ""}</label>
       </div>
-      <p className="text-[12px] text-[#6B7684] mt-3">Data uji TIDAK masuk kasir, laporan pendapatan, atau izin sosmed. Foto uji tetap tersimpan di folder arsip booth. Tombol "Hentikan uji" ada di pita oranye atas layar.</p>
+      <p className="text-[12px] text-[#7F6A64] mt-3">Data uji TIDAK masuk kasir, laporan pendapatan, atau izin sosmed. Foto uji tetap tersimpan di folder arsip booth. Tombol "Hentikan uji" ada di pita oranye atas layar.</p>
       {err && <div className="mt-2"><Notice tone="error">{err}</Notice></div>}
       <div className="flex items-center gap-3 mt-3">
         <Btn variant="primary" onClick={go} disabled={busy || !info}>{busy ? "Memulai…" : "Mulai uji coba"}</Btn>
         <Btn onClick={load}>Muat laporan terakhir</Btn>
       </div>
       {last && (
-        <div className="mt-4 border-t border-[#E3E8EE] pt-3">
-          <div className="text-[14px] font-extrabold text-[#181B23]">Laporan terakhir: {RUN_TITLE[last.status] || last.status}</div>
-          <div className="text-[12px] text-[#6B7684] mb-1">{new Date(last.startedAt).toLocaleString("id-ID")} · {last.by}</div>
+        <div className="mt-4 border-t border-[#E9E0C9] pt-3">
+          <div className="text-[14px] font-extrabold text-[#3B2420]">Laporan terakhir: {RUN_TITLE[last.status] || last.status}</div>
+          <div className="text-[12px] text-[#7F6A64] mb-1">{new Date(last.startedAt).toLocaleString("id-ID")} · {last.by}</div>
           {last.steps.map((x) => (
-            <div key={x.key} className="flex items-start gap-2 py-1.5 text-[13px] border-t border-[#EEF2F6]">
+            <div key={x.key} className="flex items-start gap-2 py-1.5 text-[13px] border-t border-[#EFE8D6]">
               <span>{STEP_ICON[x.status] || "•"}</span>
-              <div className="flex-1 min-w-0"><span className="font-semibold">{x.label}</span>{x.detail && <div className={x.status === "fail" ? "text-[#B42318]" : "text-[#55606E]"}>{x.detail}</div>}</div>
-              <span className="text-[#6B7684] whitespace-nowrap">{fmtMs(x.ms)}</span>
+              <div className="flex-1 min-w-0"><span className="font-semibold">{x.label}</span>{x.detail && <div className={x.status === "fail" ? "text-[#8E1217]" : "text-[#6E5550]"}>{x.detail}</div>}</div>
+              <span className="text-[#7F6A64] whitespace-nowrap">{fmtMs(x.ms)}</span>
             </div>
           ))}
-          {!last.steps.length && <div className="text-[13px] text-[#6B7684]">Belum ada langkah tercatat.</div>}
+          {!last.steps.length && <div className="text-[13px] text-[#7F6A64]">Belum ada langkah tercatat.</div>}
         </div>
       )}
     </Card>
@@ -188,13 +188,13 @@ export default function ReadyCheckPage() {
   return (
     <Page title="Cek siap buka" subtitle="Periksa semuanya sebelum studio dibuka. Paling akurat bila dibuka di PC booth ini.">
       <Card title={rows ? (bad ? `${bad} hal harus diperbaiki` : warn ? `Siap, ${warn} hal perlu perhatian` : "Semua siap") : "Memeriksa…"}>
-        <div className="flex flex-col divide-y divide-[#E3E8EE]">
+        <div className="flex flex-col divide-y divide-[#E9E0C9]">
           {(rows ?? []).map((r) => (
             <div key={r.name} className="flex items-start gap-3 py-2.5">
               <span className={`mt-1.5 h-3 w-3 rounded-full shrink-0 ${TONE[r.tone]}`} aria-hidden />
               <div className="min-w-0">
-                <div className="text-[14px] font-semibold text-[#181B23]">{r.name}</div>
-                <div className="text-[13px] text-[#55606E]">{r.text}</div>
+                <div className="text-[14px] font-semibold text-[#3B2420]">{r.name}</div>
+                <div className="text-[13px] text-[#6E5550]">{r.text}</div>
                 {r.fix && r.tone !== "ok" && <div className="text-[12px] text-[#B45309]">Saran: {r.fix}</div>}
               </div>
             </div>
@@ -203,7 +203,7 @@ export default function ReadyCheckPage() {
         <div className="flex items-center gap-3 mt-3">
           <Btn variant="primary" onClick={run} disabled={busy}>{busy ? "Memeriksa…" : "Periksa lagi"}</Btn>
           {canSilentPrint() && <Btn onClick={testPrint}>Cetak halaman uji</Btn>}
-          {msg && <span className="text-[12px] text-[#55606E]">{msg}</span>}
+          {msg && <span className="text-[12px] text-[#6E5550]">{msg}</span>}
         </div>
       </Card>
       <FullTestCard />

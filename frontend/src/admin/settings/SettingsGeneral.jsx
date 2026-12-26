@@ -47,7 +47,7 @@ export default function SettingsGeneral({ s, set, pin, setPin, outputDir, only }
           {MODES.map(([id, name, desc, always]) => {
             const m = g.modes[id];
             return (
-              <div key={id} className="border border-[#C7D0DA] p-3">
+              <div key={id} className="border border-[#D3C7AA] p-3">
                 <Check checked={always ? true : m.enabled} disabled={always} onChange={(v) => set(["general", "modes", id, "enabled"], v)} label={name} hint={desc} />
                 {id !== "photo" && m.enabled && (
                   <div className="mt-2 w-56">
@@ -104,7 +104,7 @@ export default function SettingsGeneral({ s, set, pin, setPin, outputDir, only }
             <Btn onClick={() => browse("Pilih Data Directory", g.dataDir || outputDir || "", (d) => set(["general", "dataDir"], d))}>Browse</Btn>
             {g.dataDir && <Btn onClick={() => set(["general", "dataDir"], "")}>Bawaan</Btn>}
           </div>
-          <p className="text-[12px] text-[#6B7684] mt-1">Sedang dipakai: <span className="font-mono">{outputDir || "—"}</span>{!g.dataDir && " (bawaan)"}</p>
+          <p className="text-[12px] text-[#7F6A64] mt-1">Sedang dipakai: <span className="font-mono">{outputDir || "—"}</span>{!g.dataDir && " (bawaan)"}</p>
         </Row>
         <LibraryRow />
         <Row label="Real time Export" hint="Salin hasil ke folder lain begitu sesi selesai — berguna untuk flashdisk atau folder cloud (Google Drive, OneDrive).">
@@ -113,7 +113,7 @@ export default function SettingsGeneral({ s, set, pin, setPin, outputDir, only }
             {[["prints", "Prints"], ["originals", "Originals"], ["gifs", "GIFs"], ["videos", "Videos"]].map(([k, l]) => <Check key={k} checked={ex[k]} onChange={(v) => set(["general", "export", k], v)} label={l} />)}
           </div>
           <div className={`flex items-center gap-2 pt-2 ${ex.enabled && ex.prints ? "" : "opacity-40 pointer-events-none"}`}>
-            <span className="text-[12px] text-[#55606E]">Format file Prints</span>
+            <span className="text-[12px] text-[#6E5550]">Format file Prints</span>
             <Select value={ex.printsFormat ?? "jpeg"} onChange={(v) => set(["general", "export", "printsFormat"], v)} options={[["jpeg", "JPEG (seperti dslrBooth, Epson Photo+ punya Color Adjust)"], ["png", "PNG"]]} className="max-w-md" />
           </div>
           <div className={`flex gap-2 mt-2 ${ex.enabled ? "" : "opacity-40 pointer-events-none"}`}>
@@ -135,7 +135,7 @@ export default function SettingsGeneral({ s, set, pin, setPin, outputDir, only }
         <Row label="Lama file unduhan disimpan" hint="File di folder uploads (yang dipakai link/QR unduh dan cetak lewat kode) dihapus otomatis setelah sekian hari. Tak terbatas = tidak pernah dihapus otomatis (folder bisa membesar; bersihkan manual di menu Alat). Berlaku untuk sesi BARU; sesi lama tetap sesuai batas saat dibuat. Folder hasil (output) tidak pernah dihapus otomatis.">
           <div className="flex items-center gap-3">
             <Select value={(g.uploadsDays ?? 7) === 0 ? "forever" : "limited"} onChange={(v) => set(["general", "uploadsDays"], v === "forever" ? 0 : 7)} options={[["limited", "Beberapa hari"], ["forever", "Tak terbatas"]]} />
-            {(g.uploadsDays ?? 7) > 0 && <div className="flex w-32 items-center gap-2"><NumInput value={g.uploadsDays ?? 7} min={1} onCommit={(v) => set(["general", "uploadsDays"], Math.min(3650, Math.round(v)))} /><span className="text-[12px] text-[#55606E]">hari</span></div>}
+            {(g.uploadsDays ?? 7) > 0 && <div className="flex w-32 items-center gap-2"><NumInput value={g.uploadsDays ?? 7} min={1} onCommit={(v) => set(["general", "uploadsDays"], Math.min(3650, Math.round(v)))} /><span className="text-[12px] text-[#6E5550]">hari</span></div>}
           </div>
         </Row>
         <Row label="Filter pada foto & klip Live mentah" hint="Mati (disarankan): file mentah tetap polos sebagai cadangan 'foto asli'; filter hanya di hasil template. Hidup: filter pilihan tamu ikut dipasang ke file mentah (tamu tidak punya versi asli)."><Check checked={!!g.rawFilter} onChange={(v) => set(["general", "rawFilter"], v)} /></Row>

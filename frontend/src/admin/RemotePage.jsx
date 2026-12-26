@@ -50,16 +50,16 @@ export default function RemotePage() {
         {!cfg?.enabled ? <Notice tone="info">Remote Booth belum diaktifkan.</Notice> : st?.connected
           ? <Notice tone="ok">Terhubung{st.boothName ? ` sebagai “${st.boothName}”` : ""}. Kabar terakhir ke server: {ago(st.lastOkAt)}.</Notice>
           : <Notice tone="warn">Belum terhubung{st?.lastError ? `: ${st.lastError}` : ""}. Booth tetap berjalan normal; akan mencoba lagi otomatis.</Notice>}
-        <p className="text-[12px] text-[#6B7684] mt-3">Layar kiosk: {st?.frontendAlive ? "terhubung" : "belum terbuka / tidak terhubung"}.{cfg?.lock?.on ? " Booth sedang DIKUNCI dari Remote." : ""}</p>
+        <p className="text-[12px] text-[#7F6A64] mt-3">Layar kiosk: {st?.frontendAlive ? "terhubung" : "belum terbuka / tidak terhubung"}.{cfg?.lock?.on ? " Booth sedang DIKUNCI dari Remote." : ""}</p>
       </Card>
 
       <Card title="Yang bisa dilakukan dari Remote">
-        <ul className="text-[13px] text-[#181B23] list-disc pl-5 space-y-1">
+        <ul className="text-[13px] text-[#3B2420] list-disc pl-5 space-y-1">
           <li>Melihat status booth (layar yang tampil, online/offline), transaksi hari ini, dan riwayat transaksi.</li>
           <li>Mengunci / membuka booth, membatalkan sesi yang berjalan, memuat ulang tampilan.</li>
           <li>Mengubah pengaturan aman: harga mode, jumlah foto, timer, cetak, mode bayar, warna, jadwal kamera.</li>
         </ul>
-        <p className="text-[12px] text-[#6B7684] mt-3">Yang <b>tidak</b> bisa diubah dari jarak jauh: kunci pembayaran (Midtrans/DOKU), PIN, token kasir, folder penyimpanan, template. Semua perubahan dari Remote tercatat di menu Log.</p>
+        <p className="text-[12px] text-[#7F6A64] mt-3">Yang <b>tidak</b> bisa diubah dari jarak jauh: kunci pembayaran (Midtrans/DOKU), PIN, token kasir, folder penyimpanan, template. Semua perubahan dari Remote tercatat di menu Log.</p>
       </Card>
     </Page>
   );

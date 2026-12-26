@@ -175,7 +175,7 @@ export default function SettingsCamera({ s, set, only }) {
         </Row>
         <Row label="Auto Trigger Camera"><Check checked={c.autoTrigger} onChange={(v) => set(["camera", "autoTrigger"], v)} label="Jepret otomatis saat hitung mundur selesai" hint="Kalau dimatikan, tamu harus menekan tombol rana setelah hitung mundur." /></Row>
         <Row label="Webcam Resolution" hint={RES_LABEL[c.resolution]}>
-          <div className="flex items-center gap-3 pt-1.5 text-[12px] text-[#55606E]">
+          <div className="flex items-center gap-3 pt-1.5 text-[12px] text-[#6E5550]">
             Faster Framerate
             <input type="range" className="w-56" min={0} max={3} value={c.resolution} onChange={(e) => set(["camera", "resolution"], Number(e.target.value))} />
             Higher Quality
@@ -205,21 +205,21 @@ export default function SettingsCamera({ s, set, only }) {
                 </Notice>
                 <div className="flex items-center gap-2 flex-wrap">
                   <Btn onClick={checkAuto} disabled={detBusy}>{detBusy ? "Memeriksa…" : "Cek kamera"}</Btn>
-                  <span className="text-[12px] text-[#55606E]">Otomatis memilih merek & model dari kamera yang tercolok. Mau memilih sendiri? Ganti pilihan di atas ke Canon / Nikon / digiCamControl.</span>
+                  <span className="text-[12px] text-[#6E5550]">Otomatis memilih merek & model dari kamera yang tercolok. Mau memilih sendiri? Ganti pilihan di atas ke Canon / Nikon / digiCamControl.</span>
                 </div>
-                {det?.devices?.length > 0 && <details className="text-[12px] text-[#55606E]"><summary className="cursor-pointer">Perangkat USB yang terbaca ({det.devices.length})</summary><ul className="mt-1 list-disc pl-5">{det.devices.map((x, i) => <li key={i} className="break-all">{x.name || "(tanpa nama)"} — {x.id}</li>)}</ul></details>}
+                {det?.devices?.length > 0 && <details className="text-[12px] text-[#6E5550]"><summary className="cursor-pointer">Perangkat USB yang terbaca ({det.devices.length})</summary><ul className="mt-1 list-disc pl-5">{det.devices.map((x, i) => <li key={i} className="break-all">{x.name || "(tanpa nama)"} — {x.id}</li>)}</ul></details>}
               </div>
             )}
             {d.driver === "nikon" && (
               <div className="mt-2 flex gap-2 flex-wrap">
                 <Select value={d.model ?? ""} onChange={(v) => set(["camera", "dslr", "model"], v)} options={[["", "(pilih model Nikon)"], ...["D500", "D5000", "D5100", "D5200", "D5300", "D5500", "D5600", "D600", "D610", "D700", "D7000", "D7100", "D7200", "D750", "D7500", "D780", "D800", "D810", "D850", "Z_SERIES"].map((m) => [m, m === "Z_SERIES" ? "Z series (Z6, Z7, ...)" : m])]} className="max-w-xs" />
-                {d.model === "Z_SERIES" && <input className="px-2.5 py-1.5 border border-[#C7D0DA] rounded text-[13px] w-40" placeholder="Model Z, mis. Z6" value={d.zModel ?? ""} onChange={(e) => set(["camera", "dslr", "zModel"], e.target.value)} />}
+                {d.model === "Z_SERIES" && <input className="px-2.5 py-1.5 border border-[#D3C7AA] rounded text-[13px] w-40" placeholder="Model Z, mis. Z6" value={d.zModel ?? ""} onChange={(e) => set(["camera", "dslr", "zModel"], e.target.value)} />}
               </div>
             )}
           </Row>
           <Row label="Status">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${dslr?.online ? "bg-[#E6F6EE] text-[#0F5C52]" : "bg-[#FDE8EA] text-[#8A1C2B]"}`}>{dslr == null ? "Memeriksa…" : dslr.driver && dslr.driver !== "digicam" ? (dslr.sdkError ? "SDK belum tersambung" : "Kamera tersambung (SDK" + (dslr.auto ? ", otomatis" : "") + ")") : dslr.online ? "digiCamControl tersambung" : "digiCamControl tidak terdeteksi"}</span>
+              <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${dslr?.online ? "bg-[#E4EEDC] text-[#3F5A35]" : "bg-[#FDE8EA] text-[#8A1C2B]"}`}>{dslr == null ? "Memeriksa…" : dslr.driver && dslr.driver !== "digicam" ? (dslr.sdkError ? "SDK belum tersambung" : "Kamera tersambung (SDK" + (dslr.auto ? ", otomatis" : "") + ")") : dslr.online ? "digiCamControl tersambung" : "digiCamControl tidak terdeteksi"}</span>
               <Btn onClick={detectDslr} disabled={dslrBusy}>{dslrBusy ? "Mencari…" : "Deteksi kamera"}</Btn>
             </div>
             {dslr?.sdkError && <div className="mt-2"><Notice tone="warn">{dslr.sdkError}{dslr.sdk?.lines?.length ? ` — Log: ${dslr.sdk.lines.slice(-6).join(" | ")}` : ""}</Notice></div>}
@@ -232,7 +232,7 @@ export default function SettingsCamera({ s, set, only }) {
             {dslr?.online && dslr.cameras.length === 0 && <div className="mt-2"><Notice tone="warn">Belum ada kamera terbaca. Nyalakan kamera, set ke mode manual/foto, sambungkan USB, lalu klik Deteksi. Terbaca di digiCamControl = terbaca di sini.{dslr.raw ? ` (balasan: ${dslr.raw.slice(0, 120)})` : ""}</Notice></div>}
           </Row>
           <Row label="Alamat digiCamControl" hint="Bawaan http://localhost:5513 (PC yang sama). Ubah hanya kalau digiCamControl ada di PC lain.">
-            <input className="w-full max-w-md px-2.5 py-1.5 border border-[#C7D0DA] rounded text-[13px]" value={d.host} onChange={(e) => set(["camera", "dslr", "host"], e.target.value)} />
+            <input className="w-full max-w-md px-2.5 py-1.5 border border-[#D3C7AA] rounded text-[13px]" value={d.host} onChange={(e) => set(["camera", "dslr", "host"], e.target.value)} />
           </Row>
           <Row label="Uji jepret" hint="Memotret satu foto lewat digiCamControl dan menampilkannya di sini. Kalau gagal, pesan error-nya menunjukkan penyebabnya.">
             <Btn disabled={shot?.busy} onClick={async () => {
@@ -244,14 +244,14 @@ export default function SettingsCamera({ s, set, only }) {
               } catch (e) { setShot({ error: `Backend tidak terjangkau: ${e.message}` }); }
             }}>{shot?.busy ? "Memotret…" : "Jepret sekarang"}</Btn>
             {shot?.error && <div className="mt-2"><Notice tone="warn">{shot.error}</Notice></div>}
-            {shot?.image && <img src={shot.image} alt="hasil tes jepret" className="mt-2 max-w-[360px] max-h-[240px] border border-[#C7D0DA]" />}
+            {shot?.image && <img src={shot.image} alt="hasil tes jepret" className="mt-2 max-w-[360px] max-h-[240px] border border-[#D3C7AA]" />}
           </Row>
           <Row label="Uji live view" hint="Menampilkan live view kamera lewat PAPYRUS. Jendela live view digiCamControl akan terbuka di layar PC — geser ke monitor lain / minimalkan.">
             {!lvTest ? <Btn onClick={() => setLvTest(true)}>Nyalakan live view</Btn> : (
               <div>
                 {lvSrc ? pvBox(dslrCam) : <div className="bg-black w-[360px] h-[240px] flex items-center justify-center text-white/70 text-[12px]">Menunggu live view…</div>}
                 {lvStale && <div className="mt-2 max-w-xl"><Notice tone="warn">Belum ada gambar dari kamera setelah 8 detik. {dslr?.sdkError || dslr?.error || ""} Cek: kamera menyala dan di mode foto/manual, kabel USB tersambung, penghubung (digiCamControl / SDK) berjalan, dan program lain (EOS Utility, digiCamControl) tidak sedang memegang kamera. Klik "Deteksi kamera" di atas untuk melihat statusnya.</Notice></div>}
-                <div className="mt-2 flex items-center gap-3"><Btn onClick={() => { setLvTest(false); setLvSrc(null); }}>Matikan live view</Btn>{lvFps != null && <span className="text-[12px] text-[#55606E]">Kecepatan: <b>{lvFps}</b> frame/detik{lvFps > 0 && lvFps < 10 ? " (rendah — dari kamera/USB, bukan layar)" : ""}</span>}</div>
+                <div className="mt-2 flex items-center gap-3"><Btn onClick={() => { setLvTest(false); setLvSrc(null); }}>Matikan live view</Btn>{lvFps != null && <span className="text-[12px] text-[#6E5550]">Kecepatan: <b>{lvFps}</b> frame/detik{lvFps > 0 && lvFps < 10 ? " (rendah — dari kamera/USB, bukan layar)" : ""}</span>}</div>
               </div>
             )}
           </Row>
@@ -270,20 +270,20 @@ export default function SettingsCamera({ s, set, only }) {
           <Select value={lv.thumbMode ?? "ratio"} onChange={(v) => set(["camera", "liveView", "thumbMode"], v)} options={[["ratio", "Rasio slot (bawaan)"], ["shape", "Rasio + bentuk slot (lingkaran / bintang / membulat)"], ["each", "Tiap kotak ikut slotnya sendiri"], ["frame", "Foto utuh + bingkai area potongan"], ["whole", "Foto utuh (tanpa potong)"]]} className="max-w-md" />
         </Row>
         <Row label="Live view apa adanya"><Check checked={lv.asIs === true} onChange={(v) => set(["camera", "liveView", "asIs"], v)} label="Tampilkan live view persis dari kamera (seperti dslrBooth)" hint="Mematikan gamma/kecerahan, Samakan dengan foto, dan Auto Exposure sekaligus. Gambar lebih bersih (tidak pecah/berbintik) tapi mengikuti eksposur kamera, jadi bisa gelap bila setelan untuk flash. Atur terang dengan lampu atau menu Tools → Setelan Kamera." /></Row>
-        <Row label="Kecerahan live view"><div className="flex items-center gap-3 flex-wrap"><div className="w-28"><NumInput value={lv.brightness ?? 100} min={10} onCommit={(v) => set(["camera", "liveView", "brightness"], Math.round(Math.min(1000, Math.max(10, v))))} /></div><span className="text-[12px] text-[#55606E]">% (bebas, 10–1000; 100 = apa adanya). Hanya tampilan & video Live; foto tidak berubah. Rekomendasi: Canon 100 (dengan Auto Exposure aktif); Nikon 100–130 (naikkan bila masih gelap, mulai dari 120).</span></div></Row>
+        <Row label="Kecerahan live view"><div className="flex items-center gap-3 flex-wrap"><div className="w-28"><NumInput value={lv.brightness ?? 100} min={10} onCommit={(v) => set(["camera", "liveView", "brightness"], Math.round(Math.min(1000, Math.max(10, v))))} /></div><span className="text-[12px] text-[#6E5550]">% (bebas, 10–1000; 100 = apa adanya). Hanya tampilan & video Live; foto tidak berubah. Rekomendasi: Canon 100 (dengan Auto Exposure aktif); Nikon 100–130 (naikkan bila masih gelap, mulai dari 120).</span></div></Row>
         <Row label="Profil warna live view" hint="Hanya tampilan (foto tidak berubah). Operasi ini tidak menguatkan noise, jadi lebih bersih daripada menaikkan kecerahan. Pakai preset sebagai titik awal, lalu sesuaikan dengan melihat live view dan hasil foto berdampingan.">
           <div className="flex items-center gap-3 flex-wrap">
             <Select value="" onChange={(v) => { const P = { d7100: [95, 120, 8], c1100: [100, 108, 4], c3000: [100, 108, 4], netral: [100, 100, 0] }[v]; if (P) { set(["camera", "liveView", "contrast"], P[0]); set(["camera", "liveView", "saturation"], P[1]); set(["camera", "liveView", "warmth"], P[2]); } }} options={[["", "Preset…"], ["d7100", "Nikon D7100 (dicocokkan dengan contoh foto)"], ["c1100", "Canon EOS 1100D (perkiraan, belum ada contoh)"], ["c3000", "Canon EOS 3000D (perkiraan, sama dengan 1100D, belum ada contoh)"], ["netral", "Netral (apa adanya)"]]} className="max-w-xs" />
-            <span className="text-[12px] text-[#55606E]">Kontras</span><div className="w-20"><NumInput value={lv.contrast ?? 100} min={50} onCommit={(v) => set(["camera", "liveView", "contrast"], Math.round(Math.min(160, Math.max(50, v))))} /></div>
-            <span className="text-[12px] text-[#55606E]">Saturasi</span><div className="w-20"><NumInput value={lv.saturation ?? 100} min={0} onCommit={(v) => set(["camera", "liveView", "saturation"], Math.round(Math.min(200, Math.max(0, v))))} /></div>
-            <span className="text-[12px] text-[#55606E]">Hangat (-30…30)</span><div className="w-20"><NumInput value={lv.warmth ?? 0} min={-30} onCommit={(v) => set(["camera", "liveView", "warmth"], Math.round(Math.min(30, Math.max(-30, v))))} /></div>
+            <span className="text-[12px] text-[#6E5550]">Kontras</span><div className="w-20"><NumInput value={lv.contrast ?? 100} min={50} onCommit={(v) => set(["camera", "liveView", "contrast"], Math.round(Math.min(160, Math.max(50, v))))} /></div>
+            <span className="text-[12px] text-[#6E5550]">Saturasi</span><div className="w-20"><NumInput value={lv.saturation ?? 100} min={0} onCommit={(v) => set(["camera", "liveView", "saturation"], Math.round(Math.min(200, Math.max(0, v))))} /></div>
+            <span className="text-[12px] text-[#6E5550]">Hangat (-30…30)</span><div className="w-20"><NumInput value={lv.warmth ?? 0} min={-30} onCommit={(v) => set(["camera", "liveView", "warmth"], Math.round(Math.min(30, Math.max(-30, v))))} /></div>
           </div>
         </Row>
         <Row label="Filter live view" hint="Hanya tampilan live view (foto tidak berubah). Pilih dari daftar di Pengaturan > Filter; filter LUT (.cube) tidak tersedia di sini. Pilih &quot;Tanpa filter&quot; untuk mematikan.">
           <Select value={lv.filterId || ""} onChange={(v) => set(["camera", "liveView", "filterId"], v)} options={[["", "Tanpa filter"], ...(s.editor?.filters ?? DEFAULT_FILTERS).filter((f) => f.enabled !== false && !f.lut?.url).map((f) => [f.id, f.label])]} className="max-w-xs" />
         </Row>
         <Row label="Samakan dengan foto"><Check checked={lv.autoBright !== false} onChange={(v) => set(["camera", "liveView", "autoBright"], v)} label="Otomatis cocokkan kecerahan live view dengan hasil jepret" hint="Dihitung dari perbandingan foto dengan live view tiap kali jepret (berlaku untuk semua kamera, termasuk yang memakai flash/strobo). Makin sering jepret makin pas." /></Row>
-        <Row label="Auto Exposure (Canon/Nikon)"><div className="flex items-center gap-3 flex-wrap"><Check checked={lv.canonAutoExposure !== false} onChange={(v) => set(["camera", "liveView", "canonAutoExposure"], v)} label="Terangkan live view di kamera (seperti Canon Auto Exposure di dslrBooth)" /><div className="w-20"><NumInput value={lv.canonBoost ?? 3} min={0} onCommit={(v) => set(["camera", "liveView", "canonBoost"], Math.round(Math.min(6, v)))} /></div><span className="text-[12px] text-[#55606E]">stop (0–6; 3 = 8x lebih terang)</span></div><div className="text-[12px] text-[#55606E] mt-1">Catatan: menaikkan ISO membuat live view berbintik. Kalau bisa, tambah cahaya studio dan matikan opsi ini. Selama live view, kamera menaikkan ISO / memperlambat shutter sementara supaya preview terang walau setelan foto untuk flash. Sebelum jepret setelan asli kamera dikembalikan otomatis, jadi hasil foto tidak berubah. Canon: mode Manual (M), ISO angka (bukan Auto); Nikon: hanya ISO yang dinaikkan (maks 6400), jadi pakai 2–3 stop. Perlu build ulang papyrus_canon_bridge.exe / papyrus_nikon_bridge.exe.</div></Row>
+        <Row label="Auto Exposure (Canon/Nikon)"><div className="flex items-center gap-3 flex-wrap"><Check checked={lv.canonAutoExposure !== false} onChange={(v) => set(["camera", "liveView", "canonAutoExposure"], v)} label="Terangkan live view di kamera (seperti Canon Auto Exposure di dslrBooth)" /><div className="w-20"><NumInput value={lv.canonBoost ?? 3} min={0} onCommit={(v) => set(["camera", "liveView", "canonBoost"], Math.round(Math.min(6, v)))} /></div><span className="text-[12px] text-[#6E5550]">stop (0–6; 3 = 8x lebih terang)</span></div><div className="text-[12px] text-[#6E5550] mt-1">Catatan: menaikkan ISO membuat live view berbintik. Kalau bisa, tambah cahaya studio dan matikan opsi ini. Selama live view, kamera menaikkan ISO / memperlambat shutter sementara supaya preview terang walau setelan foto untuk flash. Sebelum jepret setelan asli kamera dikembalikan otomatis, jadi hasil foto tidak berubah. Canon: mode Manual (M), ISO angka (bukan Auto); Nikon: hanya ISO yang dinaikkan (maks 6400), jadi pakai 2–3 stop. Perlu build ulang papyrus_canon_bridge.exe / papyrus_nikon_bridge.exe.</div></Row>
         <Row label="Area template"><Check checked={lv.guide !== false} onChange={(v) => set(["camera", "liveView", "guide"], v)} label="Gelapkan bagian kamera yang tidak masuk ke slot foto template" hint="Bagian terang = yang akan tercetak di template; bagian gelap = terpotong." /></Row>
         <Row label="Rotation" hint="Untuk kamera yang dipasang miring/portrait. Berlaku juga ke hasil foto.">
           <Select value={String(lv.rotation)} onChange={(v) => set(["camera", "liveView", "rotation"], Number(v))} options={[["0", "0 derajat"], ["90", "90 derajat"], ["180", "180 derajat"], ["270", "270 derajat"]]} className="max-w-xs" />
@@ -295,9 +295,9 @@ export default function SettingsCamera({ s, set, only }) {
         <Row label="Hemat kamera (Canon/Nikon)" hint="Supaya kamera tidak jekrak-jekrek dan tidak menyala terus. Live view menyala saat tamu menuju sesi foto dan mati sendiri saat booth menganggur.">
           <div className="flex flex-col gap-2">
             <Check checked={lv.warmup !== false} onChange={(v) => set(["camera", "liveView", "warmup"], v)} label="Siapkan live view sebelum layar foto" hint="Dinyalakan saat tamu di layar bayar / izin / pengingat, jadi gambar sudah siap begitu sesi mulai. Dimatikan = baru menyala saat layar foto terbuka (sekitar 1 detik lebih lambat)." />
-            <div className="flex items-center gap-3 flex-wrap"><span className="text-[12px] text-[#55606E] w-56">Matikan live view setelah menganggur</span><div className="w-24"><NumInput value={lv.idleOffSeconds ?? 30} min={0} onCommit={(v) => set(["camera", "liveView", "idleOffSeconds"], Math.round(Math.min(3600, Math.max(0, v))))} /></div><span className="text-[12px] text-[#55606E]">detik (0 = tidak pernah dimatikan otomatis). Standar 30.</span></div>
-            <div className="flex items-center gap-3 flex-wrap"><span className="text-[12px] text-[#55606E] w-56">Tahan menyala saat menunggu sesi</span><div className="w-24"><NumInput value={lv.warmSeconds ?? 240} min={10} onCommit={(v) => set(["camera", "liveView", "warmSeconds"], Math.round(Math.min(900, Math.max(10, v))))} /></div><span className="text-[12px] text-[#55606E]">detik, sesudah dipanaskan (10–900). Standar 240 (cukup untuk bayar QRIS).</span></div>
-            <div className="flex items-center gap-3 flex-wrap"><span className="text-[12px] text-[#55606E] w-56">Batas restart otomatis</span><div className="w-24"><NumInput value={lv.restartMax ?? 3} min={0} onCommit={(v) => set(["camera", "liveView", "restartMax"], Math.round(Math.min(20, Math.max(0, v))))} /></div><span className="text-[12px] text-[#55606E]">kali berturut-turut kalau gambar macet, dengan jeda makin lama, lalu berhenti sampai kamera pulih (0 = tidak pernah restart otomatis). Standar 3.</span></div>
+            <div className="flex items-center gap-3 flex-wrap"><span className="text-[12px] text-[#6E5550] w-56">Matikan live view setelah menganggur</span><div className="w-24"><NumInput value={lv.idleOffSeconds ?? 30} min={0} onCommit={(v) => set(["camera", "liveView", "idleOffSeconds"], Math.round(Math.min(3600, Math.max(0, v))))} /></div><span className="text-[12px] text-[#6E5550]">detik (0 = tidak pernah dimatikan otomatis). Standar 30.</span></div>
+            <div className="flex items-center gap-3 flex-wrap"><span className="text-[12px] text-[#6E5550] w-56">Tahan menyala saat menunggu sesi</span><div className="w-24"><NumInput value={lv.warmSeconds ?? 240} min={10} onCommit={(v) => set(["camera", "liveView", "warmSeconds"], Math.round(Math.min(900, Math.max(10, v))))} /></div><span className="text-[12px] text-[#6E5550]">detik, sesudah dipanaskan (10–900). Standar 240 (cukup untuk bayar QRIS).</span></div>
+            <div className="flex items-center gap-3 flex-wrap"><span className="text-[12px] text-[#6E5550] w-56">Batas restart otomatis</span><div className="w-24"><NumInput value={lv.restartMax ?? 3} min={0} onCommit={(v) => set(["camera", "liveView", "restartMax"], Math.round(Math.min(20, Math.max(0, v))))} /></div><span className="text-[12px] text-[#6E5550]">kali berturut-turut kalau gambar macet, dengan jeda makin lama, lalu berhenti sampai kamera pulih (0 = tidak pernah restart otomatis). Standar 3.</span></div>
             {lv.displayOnStart === true && <div className="text-[12px] text-[#9A6A00]">Catatan: "Display on Start Screen" menyala, jadi live view tetap hidup selama layar Start tampil dan tidak mati otomatis.</div>}
           </div>
         </Row>
@@ -306,7 +306,7 @@ export default function SettingsCamera({ s, set, only }) {
           {!previewing ? <div><Btn onClick={startPreview} disabled={starting}>{starting ? "Menyalakan…" : "Nyalakan pratinjau"}</Btn>{pvMsg && <div className="mt-2 max-w-xl"><Notice tone="warn">{pvMsg}</Notice></div>}</div> : (
             <div>
               {pvBox(webcamCam)}
-              <div className="mt-2 flex items-center gap-3"><Btn onClick={stopPreview}>Matikan pratinjau</Btn><span className="text-[12px] text-[#55606E]">Putar {pvRot}°{lv.mirror ? " · mirror" : ""}{templateFrame ? " · bingkai ikut slot (contoh 3:4)" : " · kotak putih = area template (contoh 3:4)"}</span></div>
+              <div className="mt-2 flex items-center gap-3"><Btn onClick={stopPreview}>Matikan pratinjau</Btn><span className="text-[12px] text-[#6E5550]">Putar {pvRot}°{lv.mirror ? " · mirror" : ""}{templateFrame ? " · bingkai ikut slot (contoh 3:4)" : " · kotak putih = area template (contoh 3:4)"}</span></div>
             </div>
           )}
         </Row>
@@ -331,8 +331,8 @@ export default function SettingsCamera({ s, set, only }) {
       <Card title="AUTO CAHAYA FOTO" hint="Penyesuaian terang/gelap untuk HASIL FOTO. Terpisah dari live view: auto cahaya live view diatur di kartu LIVE VIEW di atas (Samakan dengan foto, Auto Exposure).">
         <Row label="Auto cahaya foto"><Check checked={c.photoLight?.auto === true} onChange={(v) => set(["camera", "photoLight", "auto"], v)} label="Otomatis terangkan / gelapkan foto hasil jepret ke target" hint="Setelah jepret, booth mengukur kecerahan bagian tengah foto (tempat wajah) lalu menggeser kecerahannya ke target. Hanya membantu selisih kecil (mis. siang vs malam); foto yang sangat gelap atau terbakar tidak bisa dipulihkan. Berlaku untuk foto yang tersimpan, layar cek foto, hasil cetak, dan Live / GIF yang dibuat dari foto itu." /></Row>
         {c.photoLight?.auto === true && (<>
-          <Row label="Target terang"><div className="flex items-center gap-3 flex-wrap"><div className="w-28"><NumInput value={c.photoLight?.target ?? 120} min={60} onCommit={(v) => set(["camera", "photoLight", "target"], Math.round(Math.min(200, Math.max(60, v))))} /></div><span className="text-[12px] text-[#55606E]">0-255 (bawaan 120). Naikkan bila hasil umumnya masih gelap, turunkan bila terlalu terang.</span></div></Row>
-          <Row label="Maksimal koreksi"><div className="flex items-center gap-3 flex-wrap"><div className="w-28"><NumInput value={c.photoLight?.maxPct ?? 40} min={0} onCommit={(v) => set(["camera", "photoLight", "maxPct"], Math.round(Math.min(100, Math.max(0, v))))} /></div><span className="text-[12px] text-[#55606E]">% (bawaan 40). Batas supaya warna kulit tidak pucat / gosong. 0 = tidak ada koreksi.</span></div></Row>
+          <Row label="Target terang"><div className="flex items-center gap-3 flex-wrap"><div className="w-28"><NumInput value={c.photoLight?.target ?? 120} min={60} onCommit={(v) => set(["camera", "photoLight", "target"], Math.round(Math.min(200, Math.max(60, v))))} /></div><span className="text-[12px] text-[#6E5550]">0-255 (bawaan 120). Naikkan bila hasil umumnya masih gelap, turunkan bila terlalu terang.</span></div></Row>
+          <Row label="Maksimal koreksi"><div className="flex items-center gap-3 flex-wrap"><div className="w-28"><NumInput value={c.photoLight?.maxPct ?? 40} min={0} onCommit={(v) => set(["camera", "photoLight", "maxPct"], Math.round(Math.min(100, Math.max(0, v))))} /></div><span className="text-[12px] text-[#6E5550]">% (bawaan 40). Batas supaya warna kulit tidak pucat / gosong. 0 = tidak ada koreksi.</span></div></Row>
         </>)}
       </Card>)}
     </>

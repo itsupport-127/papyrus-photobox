@@ -11,7 +11,7 @@ import { confirmBox } from "../feedback";
 
 // Gambar contoh (berwarna-warni) untuk melihat efek filter
 const SAMPLE = "data:image/svg+xml;utf8," + encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160" viewBox="0 0 240 160"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7EC8F5"/><stop offset="1" stop-color="#E9F6FF"/></linearGradient></defs><rect width="240" height="160" fill="url(#g)"/><circle cx="196" cy="34" r="20" fill="#FFC93C"/><rect y="118" width="240" height="42" fill="#5FB36B"/><circle cx="96" cy="74" r="30" fill="#F2B38E"/><rect x="62" y="102" width="68" height="58" rx="22" fill="#E02843"/><circle cx="86" cy="70" r="4" fill="#3A2E00"/><circle cx="106" cy="70" r="4" fill="#3A2E00"/><path d="M84 84q12 10 24 0" stroke="#3A2E00" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="30" cy="120" r="14" fill="#FDB533"/><rect x="150" y="90" width="44" height="40" fill="#4082AE"/></svg>`
+  `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160" viewBox="0 0 240 160"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7EC8F5"/><stop offset="1" stop-color="#E9F6FF"/></linearGradient></defs><rect width="240" height="160" fill="url(#g)"/><circle cx="196" cy="34" r="20" fill="#FFC93C"/><rect y="118" width="240" height="42" fill="#5FB36B"/><circle cx="96" cy="74" r="30" fill="#F2B38E"/><rect x="62" y="102" width="68" height="58" rx="22" fill="#C12128"/><circle cx="86" cy="70" r="4" fill="#3A2E00"/><circle cx="106" cy="70" r="4" fill="#3A2E00"/><path d="M84 84q12 10 24 0" stroke="#3A2E00" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="30" cy="120" r="14" fill="#FDB533"/><rect x="150" y="90" width="44" height="40" fill="#C12128"/></svg>`
 );
 
 const SLIDERS = [
@@ -108,29 +108,29 @@ export default function SettingsFilters({ s, set, only }) {
           <Check checked={s.editor?.protectDetail !== false} onChange={(v) => set(["editor"], { ...(s.editor ?? {}), protectDetail: v })} label="Jaga detail foto (filter tidak memotong bagian gelap/terang di hasil cetak)" />
         </div>
         <div className="flex flex-wrap gap-3 items-center mt-2">
-          <span className="text-[12px] text-[#55606E]">Resolusi hasil akhir</span>
+          <span className="text-[12px] text-[#6E5550]">Resolusi hasil akhir</span>
           <div className="w-20"><NumInput value={s.editor?.outputScale ?? 2} min={1} onCommit={(v) => set(["editor"], { ...(s.editor ?? {}), outputScale: Math.round(Math.min(4, Math.max(1, v))) })} /></div>
-          <span className="text-[12px] text-[#55606E]">× ukuran template (1–4). 1 = sama dengan template (mis. 1200×1800); 2 = 2400×3600 (bawaan, foto di dalam template jauh lebih tajam). Makin besar, file lebih berat dan proses hasil lebih lama.</span>
+          <span className="text-[12px] text-[#6E5550]">× ukuran template (1–4). 1 = sama dengan template (mis. 1200×1800); 2 = 2400×3600 (bawaan, foto di dalam template jauh lebih tajam). Makin besar, file lebih berat dan proses hasil lebih lama.</span>
         </div>
         <div className="flex flex-wrap gap-3 items-center mt-2">
-          <span className="text-[12px] text-[#55606E]">Pertajam foto di template</span>
+          <span className="text-[12px] text-[#6E5550]">Pertajam foto di template</span>
           <div className="w-20"><NumInput value={s.editor?.sharpen ?? 25} min={0} onCommit={(v) => set(["editor"], { ...(s.editor ?? {}), sharpen: Math.round(Math.min(100, Math.max(0, v))) })} /></div>
-          <span className="text-[12px] text-[#55606E]">0 = mati, 25 = halus (bawaan), maks 100. Dipakai setelah foto diperkecil ke slot. Pratinjau di layar tamu tetap memakai filter biasa, jadi hasil cetak bisa sedikit lebih terang / detail di bagian gelap.</span>
+          <span className="text-[12px] text-[#6E5550]">0 = mati, 25 = halus (bawaan), maks 100. Dipakai setelah foto diperkecil ke slot. Pratinjau di layar tamu tetap memakai filter biasa, jadi hasil cetak bisa sedikit lebih terang / detail di bagian gelap.</span>
         </div>
         <div className="flex flex-wrap gap-2 items-center mt-3">
           <Btn onClick={() => save(list.map((f) => (BUILTIN_IDS.includes(f.id) ? { ...f, enabled: false } : f)))}>Sembunyikan semua bawaan</Btn>
           <Btn onClick={() => save(list.map((f) => (BUILTIN_IDS.includes(f.id) ? { ...f, enabled: true } : f)))}>Tampilkan semua bawaan</Btn>
           <Btn onClick={() => save(list.map((f) => (BUILTIN_IDS.includes(f.id) ? { ...f, category: "Bawaan" } : f)))}>Pisahkan ke kategori “Bawaan”</Btn>
-          <span className="text-[12px] text-[#6B7684]">{list.filter((f) => BUILTIN_IDS.includes(f.id) && f.enabled !== false).length} dari {list.filter((f) => BUILTIN_IDS.includes(f.id)).length} filter bawaan tampil.</span>
+          <span className="text-[12px] text-[#7F6A64]">{list.filter((f) => BUILTIN_IDS.includes(f.id) && f.enabled !== false).length} dari {list.filter((f) => BUILTIN_IDS.includes(f.id)).length} filter bawaan tampil.</span>
         </div>
-        <p className="text-[12px] text-[#6B7684] mt-2">Tips: setelah mengimpor banyak filter sendiri, “Pisahkan ke kategori Bawaan” membuat filter bawaan punya tab sendiri, tidak campur dengan filter impor. Kalau semua filter disembunyikan dan “No Filter” juga dimatikan, tamu tidak punya pilihan filter sama sekali.</p>
+        <p className="text-[12px] text-[#7F6A64] mt-2">Tips: setelah mengimpor banyak filter sendiri, “Pisahkan ke kategori Bawaan” membuat filter bawaan punya tab sendiri, tidak campur dengan filter impor. Kalau semua filter disembunyikan dan “No Filter” juga dimatikan, tamu tidak punya pilihan filter sama sekali.</p>
       </Card>)}
       {vis("Filter foto") && (
       <Card title="Filter foto" hint="Filter yang bisa dipilih tamu di layar Pilih & Edit Foto. “No Filter” selalu ada di urutan pertama. Tambah, ubah nama, atur efeknya, urutkan, atau matikan sesuai kebutuhan.">
         {(cats.length > 0 || tab !== "all") && (
           <div className="flex flex-wrap gap-2 items-center mb-3">
             {[{ id: "all", label: "Semua", n: list.length }, ...cats.map((c) => ({ id: c, label: c, n: list.filter((f) => f.category === c).length })), ...(list.some((f) => !f.category) ? [{ id: "none", label: "Tanpa kategori", n: list.filter((f) => !f.category).length }] : [])].map((t) => (
-              <button key={t.id} type="button" onClick={() => setTab(t.id)} className={`px-3 py-1.5 rounded-full text-[13px] font-bold italic border ${tab === t.id ? "bg-[#E02843] text-white border-black/50" : "bg-white border-[#C7D0DA] text-[#181B23]"}`}>{t.label} <span className="opacity-70">({t.n})</span></button>
+              <button key={t.id} type="button" onClick={() => setTab(t.id)} className={`px-3 py-1.5 rounded-full text-[13px] font-bold italic border ${tab === t.id ? "bg-[#C12128] text-white border-black/50" : "bg-white border-[#D3C7AA] text-[#3B2420]"}`}>{t.label} <span className="opacity-70">({t.n})</span></button>
             ))}
             {tab !== "all" && tab !== "none" && <><Btn onClick={renameCat}>Ganti nama</Btn><Btn variant="danger" onClick={removeCat}>Hapus kategori</Btn></>}
           </div>
@@ -148,34 +148,34 @@ export default function SettingsFilters({ s, set, only }) {
             if (!inTab(f)) return null;
             const isOpen = open === f.id;
             return (
-              <div key={f.id} className={`border ${isOpen ? "border-[#4082AE]" : "border-[#D5DCE4]"} bg-white rounded-lg`}>
+              <div key={f.id} className={`border ${isOpen ? "border-[#C12128]" : "border-[#DDD2B8]"} bg-white rounded-lg`}>
                 <div className="flex items-center gap-3 p-2.5">
                   <input type="checkbox" className="shrink-0" checked={sel.has(f.id)} onChange={() => toggleSel(f.id)} aria-label={`Pilih ${f.label}`} />
                   <div className="w-20 h-[53px] rounded overflow-hidden flex-shrink-0 bg-[#ddd]" style={{ opacity: f.enabled ? 1 : 0.4 }}>{thumb(f, "w-full h-full")}</div>
-                  <input className="flex-1 min-w-0 bg-[#F4F7FA] border border-[#C7D0DA] text-[#181B23] px-2 py-1 text-[13px] outline-none focus:border-[#4082AE]" value={f.label} maxLength={24} onChange={(e) => patch(i, { label: e.target.value })} aria-label="Nama filter" />
-                  <input list="filter-cats" className="w-32 bg-[#F4F7FA] border border-[#C7D0DA] text-[#181B23] px-2 py-1 text-[12px] outline-none focus:border-[#4082AE]" placeholder="Kategori" value={f.category || ""} maxLength={24} onChange={(e) => patch(i, { category: e.target.value })} aria-label="Kategori filter" />
+                  <input className="flex-1 min-w-0 bg-[#F4EFE1] border border-[#D3C7AA] text-[#3B2420] px-2 py-1 text-[13px] outline-none focus:border-[#C12128]" value={f.label} maxLength={24} onChange={(e) => patch(i, { label: e.target.value })} aria-label="Nama filter" />
+                  <input list="filter-cats" className="w-32 bg-[#F4EFE1] border border-[#D3C7AA] text-[#3B2420] px-2 py-1 text-[12px] outline-none focus:border-[#C12128]" placeholder="Kategori" value={f.category || ""} maxLength={24} onChange={(e) => patch(i, { category: e.target.value })} aria-label="Kategori filter" />
                   <Check checked={f.enabled} onChange={(v) => patch(i, { enabled: v })} label="Tampil" />
                   <div className="flex items-center gap-1">
-                    <button type="button" className="px-2 py-1 border border-[#C7D0DA] rounded disabled:opacity-30" disabled={i === 0} onClick={() => move(i, -1)} aria-label="Naik">▲</button>
-                    <button type="button" className="px-2 py-1 border border-[#C7D0DA] rounded disabled:opacity-30" disabled={i === list.length - 1} onClick={() => move(i, 1)} aria-label="Turun">▼</button>
+                    <button type="button" className="px-2 py-1 border border-[#D3C7AA] rounded disabled:opacity-30" disabled={i === 0} onClick={() => move(i, -1)} aria-label="Naik">▲</button>
+                    <button type="button" className="px-2 py-1 border border-[#D3C7AA] rounded disabled:opacity-30" disabled={i === list.length - 1} onClick={() => move(i, 1)} aria-label="Turun">▼</button>
                   </div>
                   <Btn onClick={() => setOpen(isOpen ? null : f.id)}>{isOpen ? "Tutup" : "Atur efek"}</Btn>
                 </div>
                 {isOpen && (
-                  <div className="border-t border-[#D5DCE4] p-3 grid md:grid-cols-[260px_1fr] gap-4">
+                  <div className="border-t border-[#DDD2B8] p-3 grid md:grid-cols-[260px_1fr] gap-4">
                     <div>
                       <div className="rounded overflow-hidden bg-[#ddd]">{thumb(f, "w-full")}</div>
-                      <p className="text-[11px] text-[#6B7684] mt-1">{f.lut ? `LUT .cube (${f.lut.size}³)` : "Filter manual"}</p>
+                      <p className="text-[11px] text-[#7F6A64] mt-1">{f.lut ? `LUT .cube (${f.lut.size}³)` : "Filter manual"}</p>
                     </div>
                     <div className="flex flex-col gap-1">
                       {f.lut ? (
-                        <label className="grid grid-cols-[130px_1fr_56px] items-center gap-2 text-[13px] text-[#181B23]">
+                        <label className="grid grid-cols-[130px_1fr_56px] items-center gap-2 text-[13px] text-[#3B2420]">
                           Kekuatan LUT
                           <input type="range" min={0} max={100} value={f.lut.intensity} onChange={(e) => patch(i, { lut: { ...f.lut, intensity: Number(e.target.value) } })} />
                           <span className="tabular-nums text-right">{f.lut.intensity}%</span>
                         </label>
                       ) : SLIDERS.map(([k, label, min, max, unit]) => (
-                        <label key={k} className="grid grid-cols-[130px_1fr_56px] items-center gap-2 text-[13px] text-[#181B23]">
+                        <label key={k} className="grid grid-cols-[130px_1fr_56px] items-center gap-2 text-[13px] text-[#3B2420]">
                           {label}
                           <input type="range" min={min} max={max} value={f.p[k]} onChange={(e) => patchP(i, k, Number(e.target.value))} />
                           <span className="tabular-nums text-right">{f.p[k]}{unit}</span>
@@ -202,7 +202,7 @@ export default function SettingsFilters({ s, set, only }) {
           <Btn onClick={async () => { if (await confirmBox("Kembalikan daftar filter ke bawaan?")) { save(DEFAULT_FILTERS.map((f) => ({ ...f, p: { ...f.p } }))); setOpen(null); } }}>Kembalikan bawaan</Btn>
         </div>
         {importErr && <div className="mt-2"><Notice tone="error">{importErr}</Notice></div>}
-        <p className="text-[12px] text-[#6B7684] mt-2">LUT .cube = format standar warna (DaVinci Resolve, Lightroom, Photoshop, dll). Bisa pilih banyak file sekaligus, atau satu FOLDER lewat “Impor folder LUT” (nama subfolder otomatis jadi kategori, mis. Warm/a.cube → kategori Warm); dukung LUT 3D (disarankan) dan 1D. {list.length}/{MAX_FILTERS} filter. Jangan lupa tekan “Simpan” di bawah. Kalau lebih dari 6 filter aktif, daftar di layar tamu bisa digulir.</p>
+        <p className="text-[12px] text-[#7F6A64] mt-2">LUT .cube = format standar warna (DaVinci Resolve, Lightroom, Photoshop, dll). Bisa pilih banyak file sekaligus, atau satu FOLDER lewat “Impor folder LUT” (nama subfolder otomatis jadi kategori, mis. Warm/a.cube → kategori Warm); dukung LUT 3D (disarankan) dan 1D. {list.length}/{MAX_FILTERS} filter. Jangan lupa tekan “Simpan” di bawah. Kalau lebih dari 6 filter aktif, daftar di layar tamu bisa digulir.</p>
       </Card>)}
       <Notice tone="info">Filter yang sama dipakai untuk pratinjau di layar dan hasil akhir (cetak/unduh), jadi tampilannya selalu sama.</Notice>
     </>

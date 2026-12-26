@@ -89,44 +89,44 @@ export default function AdminApp({ user: initialUser, onLogout }) {
         <Route
           path="*"
           element={
-            <div data-admin className="h-screen w-screen flex flex-col bg-[#F4F7FA] text-[#181B23] overflow-hidden">
+            <div data-admin className="h-screen w-screen flex flex-col bg-[#F4EFE1] text-[#3B2420] overflow-hidden">
               <header
-                className="flex items-center gap-1 px-3 py-2 bg-white border-b border-[#D5DCE4] shadow-[0_2px_10px_rgba(24,27,35,0.06)] overflow-x-auto overflow-y-hidden [&>*]:shrink-0 [scrollbar-width:thin]"
+                className="flex items-center gap-1 px-3 py-2 bg-white border-b border-[#DDD2B8] shadow-[0_2px_10px_rgba(24,27,35,0.06)] overflow-x-auto overflow-y-hidden [&>*]:shrink-0 [scrollbar-width:thin]"
                 onWheel={(e) => { if (e.deltaY && !e.deltaX) e.currentTarget.scrollLeft += e.deltaY; }}
               >
                 <BrandLogo className="h-11 w-[132px] mr-3 select-none" draggable={false} />
-                <Link to="/admin" className="flex flex-col items-center gap-1 px-3 py-1 text-[12px] text-[#262A38] hover:text-[#E02843]">
+                <Link to="/admin" className="flex flex-col items-center gap-1 px-3 py-1 text-[12px] text-[#4A302B] hover:text-[#C12128]">
                   <Icon name="home" size={26} /> Menu
                 </Link>
                 {NAV.filter((n) => n.perm.length === 0 || can(user, ...n.perm)).map((n) => (
                   <NavLink
                     key={n.to}
                     to={n.to}
-                    className={({ isActive }) => `flex flex-col items-center gap-1 px-3 py-1 text-[12px] hover:text-[#E02843] ${isActive ? "text-[#E02843] font-bold border-b-2 border-[#E02843]" : "text-[#262A38] border-b-2 border-transparent"}`}
+                    className={({ isActive }) => `flex flex-col items-center gap-1 px-3 py-1 text-[12px] hover:text-[#C12128] ${isActive ? "text-[#C12128] font-bold border-b-2 border-[#C12128]" : "text-[#4A302B] border-b-2 border-transparent"}`}
                   >
                     <Icon name={n.icon} size={26} /> {n.label}
                   </NavLink>
                 ))}
 
                 <div className="ml-6 flex flex-col">
-                  <span className="text-[11px] text-[#6B7684]">Event</span>
-                  <span className="text-[16px] font-bold italic text-[#181B23] border border-[#C7D0DA] bg-[#F4F7FA] rounded-full px-4 py-1 min-w-[180px]">
+                  <span className="text-[11px] text-[#7F6A64]">Event</span>
+                  <span className="text-[16px] font-bold italic text-[#3B2420] border border-[#D3C7AA] bg-[#F4EFE1] rounded-full px-4 py-1 min-w-[180px]">
                     {overview?.event?.name || "—"}
                   </span>
                 </div>
 
                 <div className="flex-1" />
-                <div className="flex flex-col items-end gap-1 mr-4 text-[#262A38]">
+                <div className="flex flex-col items-end gap-1 mr-4 text-[#4A302B]">
                   <StatusDot on={!!overview?.payment?.online} label={overview?.payment?.online ? "Online" : "Offline"} />
-                  <span className="text-[12px] text-[#55606E]">Bayar: {MODE_LABEL[overview?.payment?.mode] || "—"}</span>
+                  <span className="text-[12px] text-[#6E5550]">Bayar: {MODE_LABEL[overview?.payment?.mode] || "—"}</span>
                 </div>
                 <button onClick={() => navigate("/")} className="flex flex-col items-center gap-1 px-4 py-2 bg-[#FFD23F] text-[#3A2E00] font-bold italic border border-black/35 rounded-[20px] shadow-pop hover:brightness-95 text-[12px]">
                   <Icon name="camera" size={24} /> Buka Photo Booth
                 </button>
-                <Link to="/admin/account" title="Akun saya" className="flex flex-col items-center gap-1 px-3 py-1 text-[12px] text-[#262A38] hover:text-[#E02843]">
+                <Link to="/admin/account" title="Akun saya" className="flex flex-col items-center gap-1 px-3 py-1 text-[12px] text-[#4A302B] hover:text-[#C12128]">
                   <Icon name="user" size={24} /> {user.username}
                 </Link>
-                <button onClick={handleLogout} className="flex flex-col items-center gap-1 px-3 py-1 text-[12px] text-[#262A38] hover:text-[#E02843]">
+                <button onClick={handleLogout} className="flex flex-col items-center gap-1 px-3 py-1 text-[12px] text-[#4A302B] hover:text-[#C12128]">
                   <Icon name="logout" size={24} /> Keluar
                 </button>
               </header>

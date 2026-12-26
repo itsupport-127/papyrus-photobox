@@ -21,7 +21,7 @@ function LockPreview({ lock }) {
   const place = { [v]: 0, [h]: 0 };
   const dim = lock.style === "always" ? lock.opacity / 100 : 1;
   return (
-    <div className="relative w-64 aspect-video border border-[#C7D0DA] bg-gradient-to-br from-[#6DA1C7] to-[#305067] overflow-hidden">
+    <div className="relative w-64 aspect-video border border-[#D3C7AA] bg-gradient-to-br from-[#6DA1C7] to-[#7A2E2A] overflow-hidden">
       <div className="absolute bg-white/25 border border-dashed border-white/70" style={{ ...place, width: `${zone}%`, aspectRatio: "1/1" }} />
       <div className="absolute m-1.5 w-6 h-6 rounded-full bg-black/60 text-white flex items-center justify-center text-[11px]" style={{ ...place, opacity: dim }}>🔒</div>
       <span className="absolute inset-0 flex items-center justify-center text-[11px] text-white/70">layar booth</span>
@@ -66,7 +66,7 @@ export default function SettingsDisplay({ s, set, setError, only }) {
       <Card title="LOGO & NAMA APLIKASI">
         <Row label="Logo" hint="Tampil di layar Start, pilih template, pembayaran, sesi foto, login, dan menu admin. Kosong = logo PAPYRUS bawaan. Disarankan PNG transparan, lebar sekitar 800 px dengan perbandingan lebar:tinggi 3:1 (seperti kotak pratinjau). Logo dengan bentuk lain (persegi / tinggi) tetap muat utuh dan tidak menabrak teks, tetapi tampil lebih kecil di dalam kotaknya.">
           <div className="flex items-center gap-3 flex-wrap">
-            <div className="w-48 aspect-[805/268] rounded-lg border border-[#C7D0DA] bg-[#4082AE] flex items-center justify-center overflow-hidden" title="Kotak logo (3:1): logo dimuat utuh di dalam kotak ini">
+            <div className="w-48 aspect-[805/268] rounded-lg border border-[#D3C7AA] bg-[#C12128] flex items-center justify-center overflow-hidden" title="Kotak logo (3:1): logo dimuat utuh di dalam kotak ini">
               <img src={brand.logo ? abs(brand.logo) : defaultLogo} alt="" className="max-w-full max-h-full object-contain" />
             </div>
             <ImagePicker value={brand.logo} onChange={(v) => set(["display", "brand", "logo"], v)} onError={setError} />
@@ -121,7 +121,7 @@ export default function SettingsDisplay({ s, set, setError, only }) {
             <div className="grid grid-cols-2 gap-1.5">
               {CORNERS.map(([id, label]) => (
                 <button key={id} onClick={() => set(["display", "lock", "position"], id)}
-                  className={`px-3 py-2 text-[13px] border ${lk.position === id ? "border-[#4082AE] bg-[#DCEBF6] text-[#181B23]" : "border-[#C7D0DA] bg-[#F4F7FA] text-[#262A38] hover:bg-[#FFFFFF]"}`}>{label}</button>
+                  className={`px-3 py-2 text-[13px] border ${lk.position === id ? "border-[#C12128] bg-[#F2D6D4] text-[#3B2420]" : "border-[#D3C7AA] bg-[#F4EFE1] text-[#4A302B] hover:bg-[#FFFFFF]"}`}>{label}</button>
               ))}
             </div>
             <LockPreview lock={lk} />
@@ -131,11 +131,11 @@ export default function SettingsDisplay({ s, set, setError, only }) {
           <div className="flex flex-col gap-1.5">
             {LOCK_STYLES.map(([id, title, desc]) => (
               <button key={id} onClick={() => set(["display", "lock", "style"], id)}
-                className={`text-left px-3 py-2 border max-w-xl ${lk.style === id ? "border-[#4082AE] bg-[#DCEBF6]" : "border-[#C7D0DA] bg-[#F4F7FA] hover:bg-[#FFFFFF]"}`}>
-                <div className="flex items-center gap-2 text-[13px] text-[#181B23]">
-                  <span className={`w-3.5 h-3.5 rounded-full border-2 ${lk.style === id ? "border-[#4082AE] bg-[#4082AE]" : "border-[#C7D0DA]"}`} />{title}
+                className={`text-left px-3 py-2 border max-w-xl ${lk.style === id ? "border-[#C12128] bg-[#F2D6D4]" : "border-[#D3C7AA] bg-[#F4EFE1] hover:bg-[#FFFFFF]"}`}>
+                <div className="flex items-center gap-2 text-[13px] text-[#3B2420]">
+                  <span className={`w-3.5 h-3.5 rounded-full border-2 ${lk.style === id ? "border-[#C12128] bg-[#C12128]" : "border-[#D3C7AA]"}`} />{title}
                 </div>
-                <p className="text-[12px] text-[#55606E] mt-0.5 pl-[22px]">{desc}</p>
+                <p className="text-[12px] text-[#6E5550] mt-0.5 pl-[22px]">{desc}</p>
               </button>
             ))}
           </div>
@@ -182,7 +182,7 @@ export default function SettingsDisplay({ s, set, setError, only }) {
         <Row label="Isi pengingat" hint="Maksimal 5 baris. Pakai {shots} untuk jumlah foto dan {retakes} untuk batas retake — angkanya otomatis mengikuti pengaturan sesi.">
           <div className="flex flex-col gap-2">
             {items.map((it, i) => (
-              <div key={i} className="flex gap-2 items-start border border-[#C7D0DA] p-2">
+              <div key={i} className="flex gap-2 items-start border border-[#D3C7AA] p-2">
                 <div className="flex-1 flex flex-col gap-1">
                   <input className={inputCls} maxLength={120} placeholder="Judul (mis. bahasa Inggris)" value={it.text} onChange={(e) => setItem(i, "text", e.target.value)} />
                   <input className={inputCls} maxLength={160} placeholder="Subjudul (mis. bahasa Indonesia)" value={it.sub} onChange={(e) => setItem(i, "sub", e.target.value)} />
@@ -199,7 +199,7 @@ export default function SettingsDisplay({ s, set, setError, only }) {
           </div>
         </Row>
         <Row label="Pratinjau">
-          <div className="w-[520px] aspect-video border border-[#C7D0DA] overflow-hidden">
+          <div className="w-[520px] aspect-video border border-[#D3C7AA] overflow-hidden">
             <ReminderView reminder={previewReminder} items={items.filter((i) => i.text)} vars={{ shots: s.session.totalShots, retakes: s.session.maxRetakes }} timerText={fmtReminderTimer(previewReminder.seconds ?? 8)} />
           </div>
         </Row>
@@ -216,13 +216,13 @@ export default function SettingsDisplay({ s, set, setError, only }) {
         </Row>
         <Row label="Ucapan layar akhir" hint="Ucapan terima kasih di bawah tombol Done. Saat internet mati, yang tampil adalah judul ucapan + Pesan offline (tanpa QR)."><Check checked={sh.thanksOn !== false} onChange={(v) => set(["display", "sharing", "thanksOn"], v)} label="Tampilkan ucapan terima kasih" /></Row>
         <Row label="Bahasa ucapan"><Select value={sh.thanksLang ?? "id"} onChange={(v) => set(["display", "sharing", "thanksLang"], v)} className="max-w-[280px]" options={[["id", "Bahasa Indonesia saja"], ["both", "Indonesia + Inggris"]]} /></Row>
-        <Row label="Judul ucapan"><input className="bg-[#F4F7FA] border border-[#C7D0DA] text-[#181B23] px-2 py-1 text-[13px] w-full max-w-xl outline-none focus:border-[#4082AE]" maxLength={200} value={sh.thanksTitle ?? ""} onChange={(e) => set(["display", "sharing", "thanksTitle"], e.target.value)} /></Row>
-        <Row label="Teks ucapan (internet normal)"><input className="bg-[#F4F7FA] border border-[#C7D0DA] text-[#181B23] px-2 py-1 text-[13px] w-full max-w-xl outline-none focus:border-[#4082AE]" maxLength={200} value={sh.thanksText ?? ""} onChange={(e) => set(["display", "sharing", "thanksText"], e.target.value)} /></Row>
-        <Row label="Pesan offline"><input className="bg-[#F4F7FA] border border-[#C7D0DA] text-[#181B23] px-2 py-1 text-[13px] w-full max-w-xl outline-none focus:border-[#4082AE]" maxLength={200} value={sh.offlineText ?? ""} onChange={(e) => set(["display", "sharing", "offlineText"], e.target.value)} /></Row>
+        <Row label="Judul ucapan"><input className="bg-[#F4EFE1] border border-[#D3C7AA] text-[#3B2420] px-2 py-1 text-[13px] w-full max-w-xl outline-none focus:border-[#C12128]" maxLength={200} value={sh.thanksTitle ?? ""} onChange={(e) => set(["display", "sharing", "thanksTitle"], e.target.value)} /></Row>
+        <Row label="Teks ucapan (internet normal)"><input className="bg-[#F4EFE1] border border-[#D3C7AA] text-[#3B2420] px-2 py-1 text-[13px] w-full max-w-xl outline-none focus:border-[#C12128]" maxLength={200} value={sh.thanksText ?? ""} onChange={(e) => set(["display", "sharing", "thanksText"], e.target.value)} /></Row>
+        <Row label="Pesan offline"><input className="bg-[#F4EFE1] border border-[#D3C7AA] text-[#3B2420] px-2 py-1 text-[13px] w-full max-w-xl outline-none focus:border-[#C12128]" maxLength={200} value={sh.offlineText ?? ""} onChange={(e) => set(["display", "sharing", "offlineText"], e.target.value)} /></Row>
         {sh.thanksLang === "both" && (<>
-        <Row label="Judul ucapan (Inggris)"><input className="bg-[#F4F7FA] border border-[#C7D0DA] text-[#181B23] px-2 py-1 text-[13px] w-full max-w-xl outline-none focus:border-[#4082AE]" maxLength={200} value={sh.thanksTitleEn ?? ""} onChange={(e) => set(["display", "sharing", "thanksTitleEn"], e.target.value)} /></Row>
-        <Row label="Teks ucapan (Inggris)"><input className="bg-[#F4F7FA] border border-[#C7D0DA] text-[#181B23] px-2 py-1 text-[13px] w-full max-w-xl outline-none focus:border-[#4082AE]" maxLength={200} value={sh.thanksTextEn ?? ""} onChange={(e) => set(["display", "sharing", "thanksTextEn"], e.target.value)} /></Row>
-        <Row label="Pesan offline (Inggris)"><input className="bg-[#F4F7FA] border border-[#C7D0DA] text-[#181B23] px-2 py-1 text-[13px] w-full max-w-xl outline-none focus:border-[#4082AE]" maxLength={200} value={sh.offlineTextEn ?? ""} onChange={(e) => set(["display", "sharing", "offlineTextEn"], e.target.value)} /></Row>
+        <Row label="Judul ucapan (Inggris)"><input className="bg-[#F4EFE1] border border-[#D3C7AA] text-[#3B2420] px-2 py-1 text-[13px] w-full max-w-xl outline-none focus:border-[#C12128]" maxLength={200} value={sh.thanksTitleEn ?? ""} onChange={(e) => set(["display", "sharing", "thanksTitleEn"], e.target.value)} /></Row>
+        <Row label="Teks ucapan (Inggris)"><input className="bg-[#F4EFE1] border border-[#D3C7AA] text-[#3B2420] px-2 py-1 text-[13px] w-full max-w-xl outline-none focus:border-[#C12128]" maxLength={200} value={sh.thanksTextEn ?? ""} onChange={(e) => set(["display", "sharing", "thanksTextEn"], e.target.value)} /></Row>
+        <Row label="Pesan offline (Inggris)"><input className="bg-[#F4EFE1] border border-[#D3C7AA] text-[#3B2420] px-2 py-1 text-[13px] w-full max-w-xl outline-none focus:border-[#C12128]" maxLength={200} value={sh.offlineTextEn ?? ""} onChange={(e) => set(["display", "sharing", "offlineTextEn"], e.target.value)} /></Row>
         </>)}
         <Row label="Hide Done Button" hint="Kalau aktif, satu-satunya cara kembali ke awal adalah timeout (otomatis minimal 5 detik)."><Check checked={sh.hideDone} onChange={(v) => set(["display", "sharing", "hideDone"], v)} label="Sembunyikan tombol Done" /></Row>
         <Row label="Sharing Icons Location"><Select value={sh.iconsLocation} onChange={(v) => set(["display", "sharing", "iconsLocation"], v)} className="max-w-[160px]" options={[["right", "Right"], ["left", "Left"], ["bottom", "Bottom"]]} /></Row>

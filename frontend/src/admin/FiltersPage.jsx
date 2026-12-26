@@ -17,7 +17,7 @@ export default function FiltersPage() {
   }, []);
 
   useUnsavedGuard(!!s && JSON.stringify(s.editor ?? {}) !== original.current && !saved); // hook harus sebelum return awal
-  if (!s) return <Page title="Filter">{error ? <Notice tone="error">{error}</Notice> : <p className="text-[#6B7684] text-[13px]">Memuat...</p>}</Page>;
+  if (!s) return <Page title="Filter">{error ? <Notice tone="error">{error}</Notice> : <p className="text-[#7F6A64] text-[13px]">Memuat...</p>}</Page>;
 
   const set = (path, value) => setS((prev) => {
     const next = JSON.parse(JSON.stringify(prev));
@@ -45,7 +45,7 @@ export default function FiltersPage() {
         {error && <Notice tone="error">{error}</Notice>}
         <SettingsFilters s={s} set={set} />
       </Page>
-      <div className="fixed bottom-0 left-0 right-0 bg-[#FFFFFF] border-t border-[#D5DCE4] px-6 py-3 flex items-center justify-end gap-3 z-20">
+      <div className="fixed bottom-0 left-0 right-0 bg-[#FFFFFF] border-t border-[#DDD2B8] px-6 py-3 flex items-center justify-end gap-3 z-20">
         {saved && <span className="text-emerald-600 text-[13px]">Tersimpan ✓</span>}
         {dirty && !saved && <span className="text-amber-600 text-[13px]">Ada perubahan yang belum disimpan</span>}
         <Btn onClick={discard} disabled={!dirty || busy}>Cancel</Btn>

@@ -390,7 +390,7 @@ export default function TemplateSlotEditor({ currentUser, onLogout }) {
   function addShape(shapeKind) {
     const { canvasWidth: W, canvasHeight: H } = docRef.current.meta;
     const side = Math.min(W, H) * 0.3;
-    addLayer({ ...baseBox((side / W) * 100, (side / H) * 100), type: "shape", shapeKind, fillColor: "#E02843", strokeColor: "#000000", strokeWidth: 0 });
+    addLayer({ ...baseBox((side / W) * 100, (side / H) * 100), type: "shape", shapeKind, fillColor: "#C12128", strokeColor: "#000000", strokeWidth: 0 });
     setShapeMenuOpen(false);
   }
   async function handleImagePicked(e) {
@@ -992,33 +992,33 @@ export default function TemplateSlotEditor({ currentUser, onLogout }) {
   const dpi = meta?.dpi || 300;
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-[#F4F7FA] text-[#181B23] text-[13px] overflow-hidden select-none">
+    <div className="h-screen w-screen flex flex-col bg-[#F4EFE1] text-[#3B2420] text-[13px] overflow-hidden select-none">
       <input ref={imageInputRef} type="file" accept="image/png,image/jpeg" onChange={handleImagePicked} className="hidden" />
       <input ref={replaceInputRef} type="file" accept="image/png,image/jpeg" onChange={handleReplaceImage} className="hidden" />
       <input ref={importDirRef} type="file" webkitdirectory="" directory="" multiple onChange={handleImportFolder} className="hidden" aria-label="Folder template dslrBooth" />
       <input ref={importInputRef} type="file" multiple accept=".zip,.json,application/zip,application/json" onChange={handleImportFile} className="hidden" />
-      {busyMsg && <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center text-[#181B23] text-[14px]"><div className="bg-[#F4F7FA] border border-[#C7D0DA] px-6 py-4">{busyMsg}</div></div>}
+      {busyMsg && <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center text-[#3B2420] text-[14px]"><div className="bg-[#F4EFE1] border border-[#D3C7AA] px-6 py-4">{busyMsg}</div></div>}
 
       {/* Title bar */}
-      <div className="flex items-center justify-between px-3 py-1.5 bg-[#F4F7FA] text-[12px]">
+      <div className="flex items-center justify-between px-3 py-1.5 bg-[#F4EFE1] text-[12px]">
         <div className="flex items-center gap-3">
           <button
             onClick={() => goTo("/admin")}
             title="Kembali ke Menu Admin"
-            className="group inline-flex items-center gap-1.5 h-7 pl-2 pr-3 bg-white border border-[#C7D0DA] text-[#262A38] font-medium transition-colors hover:border-[#E02843] hover:bg-[#FFF5F6] hover:text-[#E02843] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E02843]/40 active:bg-[#FDE8EA]"
+            className="group inline-flex items-center gap-1.5 h-7 pl-2 pr-3 bg-white border border-[#D3C7AA] text-[#4A302B] font-medium transition-colors hover:border-[#C12128] hover:bg-[#FFF5F6] hover:text-[#C12128] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C12128]/40 active:bg-[#FDE8EA]"
           >
             <ArrowLeft size={14} strokeWidth={2.25} className="transition-transform group-hover:-translate-x-0.5" />
             Menu Admin
           </button>
-          <span className="h-4 w-px bg-[#C7D0DA]" aria-hidden="true" />
-          <span className="font-semibold tracking-wide text-[#181B23]">TEMPLATE EDITOR</span>
+          <span className="h-4 w-px bg-[#D3C7AA]" aria-hidden="true" />
+          <span className="font-semibold tracking-wide text-[#3B2420]">TEMPLATE EDITOR</span>
         </div>
         <div className="relative">
-          <button onClick={() => setUserMenuOpen((v) => !v)} className="flex items-center gap-1 text-[#262A38] hover:text-[#E02843]">
+          <button onClick={() => setUserMenuOpen((v) => !v)} className="flex items-center gap-1 text-[#4A302B] hover:text-[#C12128]">
             <Icon name="user" size={14} /> {currentUser?.username} <Icon name="chevD" size={12} />
           </button>
           {userMenuOpen && (
-            <div className="absolute right-0 top-full mt-1 z-40 w-44 bg-[#F4F7FA] border border-[#C7D0DA] shadow-xl" onMouseLeave={() => setUserMenuOpen(false)}>
+            <div className="absolute right-0 top-full mt-1 z-40 w-44 bg-[#F4EFE1] border border-[#D3C7AA] shadow-xl" onMouseLeave={() => setUserMenuOpen(false)}>
               <MenuItem onClick={() => { setUserMenuOpen(false); goTo("/admin/account"); }}>Akun Saya</MenuItem>
               {can(currentUser, "users.manage") && <MenuItem onClick={() => { setUserMenuOpen(false); goTo("/admin/users"); }}>Pengguna &amp; Hak Akses</MenuItem>}
               {can(currentUser, "tools.maintenance") && <MenuItem onClick={handleCleanupFiles}>Bersihkan File</MenuItem>}
@@ -1029,7 +1029,7 @@ export default function TemplateSlotEditor({ currentUser, onLogout }) {
       </div>
 
       {/* Toolbar */}
-      <div className="relative flex items-center gap-1 px-3 py-2 bg-[#FFFFFF] border-b border-[#D5DCE4] max-[1100px]:flex-wrap max-[1100px]:justify-center max-[1100px]:px-2 max-[1100px]:py-1">
+      <div className="relative flex items-center gap-1 px-3 py-2 bg-[#FFFFFF] border-b border-[#DDD2B8] max-[1100px]:flex-wrap max-[1100px]:justify-center max-[1100px]:px-2 max-[1100px]:py-1">
         <ToolbarButton icon="plus" label="New Template" onClick={() => { if (!blockedNoSlot()) setModal("new"); }} />
         <ToolbarButton icon="copy" label="Save as New" onClick={handleSaveAsNew} disabled={!doc} />
         <ToolbarButton icon="save" label={saveState === "saving" ? "Saving..." : "Save"} onClick={() => handleSave()} disabled={!doc || (!dirty && saveState !== "saving")} />
@@ -1053,14 +1053,14 @@ export default function TemplateSlotEditor({ currentUser, onLogout }) {
           </div>
         </div>
 
-        <button onClick={() => goTo("/")} className="flex flex-col items-center gap-1 px-5 py-2 max-[1100px]:px-3 max-[1100px]:py-1 bg-[#E8EEF4] border border-[#C7D0DA] text-[#181B23] hover:text-[#E02843]">
+        <button onClick={() => goTo("/")} className="flex flex-col items-center gap-1 px-5 py-2 max-[1100px]:px-3 max-[1100px]:py-1 bg-[#EAE2CD] border border-[#D3C7AA] text-[#3B2420] hover:text-[#C12128]">
           <Icon name="camera" size={26} />
           <span className="whitespace-nowrap max-[1100px]:text-[12px]">Open Photo Booth</span>
         </button>
       </div>
 
       {doc && (
-        <div className={`flex items-center justify-between gap-3 px-3 py-1 text-[12px] border-b ${needsSlot ? "bg-[#FDECEF] border-[#E02843] text-[#B81E36]" : "bg-[#F4F7FA] border-[#D5DCE4] text-[#55606E]"}`}>
+        <div className={`flex items-center justify-between gap-3 px-3 py-1 text-[12px] border-b ${needsSlot ? "bg-[#FDECEF] border-[#C12128] text-[#8E1217]" : "bg-[#F4EFE1] border-[#DDD2B8] text-[#6E5550]"}`}>
           <span>{needsSlot ? "⚠ Template ini belum punya foto. Klik “Photo From Booth” di panel kiri dulu — baru bisa keluar atau pindah template." : "Perubahan disimpan otomatis. Tombol Save untuk menyimpan sekarang."}</span>
           <span className="font-semibold">{saveState === "saving" ? "Menyimpan..." : dirty ? "Belum disimpan (auto-save sebentar lagi)" : "Tersimpan ✓"}</span>
         </div>
@@ -1068,7 +1068,7 @@ export default function TemplateSlotEditor({ currentUser, onLogout }) {
 
       <div className="flex-1 flex min-h-0">
         {/* ============ KIRI ============ */}
-        <div className="w-[280px] max-[1100px]:w-[210px] max-[820px]:w-[170px] flex-shrink-0 bg-[#FFFFFF] border-r border-[#D5DCE4] overflow-y-auto">
+        <div className="w-[280px] max-[1100px]:w-[210px] max-[820px]:w-[170px] flex-shrink-0 bg-[#FFFFFF] border-r border-[#DDD2B8] overflow-y-auto">
           <PanelHeader>ADD</PanelHeader>
           <div className="px-3 pb-3 flex flex-col gap-2">
             <AddButton icon="image" label="Image" disabled={!doc} onClick={() => imageInputRef.current.click()} />
@@ -1080,12 +1080,12 @@ export default function TemplateSlotEditor({ currentUser, onLogout }) {
               {shapeMenuOpen && (
                 <div className="mt-1 grid grid-cols-3 gap-1">
                   {SHAPES.map((s) => (
-                    <button key={s.id} onClick={() => addShape(s.id)} className="bg-[#E8EEF4] hover:bg-[#DCE5EE] py-2 text-[12px]">{s.label}</button>
+                    <button key={s.id} onClick={() => addShape(s.id)} className="bg-[#EAE2CD] hover:bg-[#E3D9BF] py-2 text-[12px]">{s.label}</button>
                   ))}
                 </div>
               )}
             </div>
-            <label className={`flex items-center justify-between bg-[#E8EEF4] px-3 py-3 ${doc ? "hover:bg-[#DCE5EE] cursor-pointer" : "opacity-40"}`}>
+            <label className={`flex items-center justify-between bg-[#EAE2CD] px-3 py-3 ${doc ? "hover:bg-[#E3D9BF] cursor-pointer" : "opacity-40"}`}>
               <span className="flex items-center gap-3 text-[14px]"><Icon name="shape" size={22} /> Background Color</span>
               <input type="color" disabled={!doc} value={meta?.backgroundColor || "#ffffff"} onChange={(e) => updateMeta({ backgroundColor: e.target.value }, "bgcolor")} className="w-8 h-6 bg-transparent border-0 p-0 cursor-pointer" />
             </label>
@@ -1119,17 +1119,17 @@ export default function TemplateSlotEditor({ currentUser, onLogout }) {
                 <Field label="Width"><NumInput value={fromPx(W, unit, dpi)} onCommit={(v) => changeSize("w", toPx(v, unit, dpi))} step={unit === "px" ? 10 : 0.1} /></Field>
                 <Field label="Height"><NumInput value={fromPx(H, unit, dpi)} onCommit={(v) => changeSize("h", toPx(v, unit, dpi))} step={unit === "px" ? 10 : 0.1} /></Field>
               </div>
-              <p className="text-[11px] text-[#6B7684]">Ukuran hasil cetak: {W} × {H} px</p>
+              <p className="text-[11px] text-[#7F6A64]">Ukuran hasil cetak: {W} × {H} px</p>
             </div>
           )}
         </div>
 
         {/* ============ TENGAH ============ */}
-        <div ref={stageRef} className="flex-1 min-w-0 bg-[#DCE5EE] flex items-center justify-center overflow-hidden" onPointerDown={() => setSelectedIds([])}>
+        <div ref={stageRef} className="flex-1 min-w-0 bg-[#E3D9BF] flex items-center justify-center overflow-hidden" onPointerDown={() => setSelectedIds([])}>
           {!doc && (
-            <div className="text-center text-[#55606E]">
+            <div className="text-center text-[#6E5550]">
               <p className="mb-3">Belum ada template.</p>
-              <button onClick={() => setModal("new")} className="px-4 py-2 bg-[#E8EEF4] hover:bg-[#DCE5EE] text-[#181B23]">New Template</button>
+              <button onClick={() => setModal("new")} className="px-4 py-2 bg-[#EAE2CD] hover:bg-[#E3D9BF] text-[#3B2420]">New Template</button>
             </div>
           )}
           {doc && (
@@ -1160,12 +1160,12 @@ export default function TemplateSlotEditor({ currentUser, onLogout }) {
                       <>
                         {[[-1, -1, "nwse"], [1, -1, "nesw"], [-1, 1, "nesw"], [1, 1, "nwse"]].map(([sx, sy, cur]) => (
                           <span key={`${sx}${sy}`} onPointerDown={(e) => onHandleDown(e, layer, [sx, sy])}
-                            className="absolute w-3 h-3 bg-white border-2 border-[#4082AE]"
+                            className="absolute w-3 h-3 bg-white border-2 border-[#C12128]"
                             style={{ left: sx < 0 ? -6 : undefined, right: sx > 0 ? -6 : undefined, top: sy < 0 ? -6 : undefined, bottom: sy > 0 ? -6 : undefined, cursor: `${cur}-resize` }} />
                         ))}
-                        <span className="absolute left-1/2 -top-7 w-px h-5 bg-[#4082AE] -translate-x-1/2 pointer-events-none" />
+                        <span className="absolute left-1/2 -top-7 w-px h-5 bg-[#C12128] -translate-x-1/2 pointer-events-none" />
                         <span onPointerDown={(e) => onRotateDown(e, layer)} title="Putar (Shift = per 15°)"
-                          className="absolute left-1/2 -top-9 w-3.5 h-3.5 rounded-full bg-white border-2 border-[#4082AE] -translate-x-1/2 cursor-grab" />
+                          className="absolute left-1/2 -top-9 w-3.5 h-3.5 rounded-full bg-white border-2 border-[#C12128] -translate-x-1/2 cursor-grab" />
                       </>
                     )}
                   </div>
@@ -1176,19 +1176,19 @@ export default function TemplateSlotEditor({ currentUser, onLogout }) {
         </div>
 
         {/* ============ KANAN ============ */}
-        <div className="w-[310px] max-[1100px]:w-[240px] max-[820px]:w-[190px] flex-shrink-0 bg-[#FFFFFF] border-l border-[#D5DCE4] overflow-y-auto">
+        <div className="w-[310px] max-[1100px]:w-[240px] max-[820px]:w-[190px] flex-shrink-0 bg-[#FFFFFF] border-l border-[#DDD2B8] overflow-y-auto">
           <PanelHeader>INFO</PanelHeader>
           <div className="px-3 pb-3 grid grid-cols-[52px_14px_1fr_14px_1fr] items-center gap-x-2 gap-y-2">
-            <span className="text-[#262A38]">Position</span>
-            <span className="text-[#55606E]">X</span>
+            <span className="text-[#4A302B]">Position</span>
+            <span className="text-[#6E5550]">X</span>
             <NumInput disabled={!single} value={single ? fromPx((single.xPct / 100) * W, unit, dpi) : 0} onCommit={(v) => updateLayers([single.id], { xPct: (toPx(v, unit, dpi) / W) * 100 }, `x-${single.id}`)} />
-            <span className="text-[#55606E]">Y</span>
+            <span className="text-[#6E5550]">Y</span>
             <NumInput disabled={!single} value={single ? fromPx((single.yPct / 100) * H, unit, dpi) : 0} onCommit={(v) => updateLayers([single.id], { yPct: (toPx(v, unit, dpi) / H) * 100 }, `y-${single.id}`)} />
 
-            <span className="text-[#262A38]">Size</span>
-            <span className="text-[#55606E]">W</span>
+            <span className="text-[#4A302B]">Size</span>
+            <span className="text-[#6E5550]">W</span>
             <NumInput disabled={!single} value={single ? fromPx((single.widthPct / 100) * W, unit, dpi) : 0} onCommit={(v) => resizeNumeric("w", v)} />
-            <span className="text-[#55606E]">H</span>
+            <span className="text-[#6E5550]">H</span>
             <NumInput disabled={!single} value={single ? fromPx((single.heightPct / 100) * H, unit, dpi) : 0} onCommit={(v) => resizeNumeric("h", v)} />
 
             <label className="col-span-5 flex items-center gap-2 text-[12px] justify-end">
@@ -1196,24 +1196,24 @@ export default function TemplateSlotEditor({ currentUser, onLogout }) {
               Keep aspect ratio
             </label>
 
-            <span className="text-[#262A38]">Rotate</span>
+            <span className="text-[#4A302B]">Rotate</span>
             <span />
             <NumInput disabled={!single} value={single ? Math.round(single.rotation || 0) : 0} onCommit={(v) => updateLayers([single.id], { rotation: v }, `r-${single.id}`)} />
-            <span className="text-[#55606E]">°</span>
+            <span className="text-[#6E5550]">°</span>
           </div>
 
           <PanelHeader>ALIGN &amp; DISTRIBUTE</PanelHeader>
           <div className="px-3 pb-3 grid grid-cols-6 gap-1">
             {[["alignTop", "top", "Rata atas"], ["alignMiddle", "middle", "Tengah vertikal"], ["alignBottom", "bottom", "Rata bawah"], ["alignLeft", "left", "Rata kiri"], ["alignCenter", "center", "Tengah horizontal"], ["alignRight", "right", "Rata kanan"]].map(([icon, kind, tip]) => (
-              <button key={kind} title={tip} disabled={!selected.length} onClick={() => align(kind)} className="py-1.5 flex justify-center hover:bg-[#E8EEF4] disabled:opacity-30"><Icon name={icon} size={22} /></button>
+              <button key={kind} title={tip} disabled={!selected.length} onClick={() => align(kind)} className="py-1.5 flex justify-center hover:bg-[#EAE2CD] disabled:opacity-30"><Icon name={icon} size={22} /></button>
             ))}
-            <button title="Sebar rata vertikal (min. 3 layer)" disabled={selected.length < 3} onClick={() => distribute("v")} className="py-1.5 flex justify-center hover:bg-[#E8EEF4] disabled:opacity-30"><Icon name="distV" size={22} /></button>
-            <button title="Sebar rata horizontal (min. 3 layer)" disabled={selected.length < 3} onClick={() => distribute("h")} className="py-1.5 flex justify-center hover:bg-[#E8EEF4] disabled:opacity-30"><Icon name="distH" size={22} /></button>
+            <button title="Sebar rata vertikal (min. 3 layer)" disabled={selected.length < 3} onClick={() => distribute("v")} className="py-1.5 flex justify-center hover:bg-[#EAE2CD] disabled:opacity-30"><Icon name="distV" size={22} /></button>
+            <button title="Sebar rata horizontal (min. 3 layer)" disabled={selected.length < 3} onClick={() => distribute("h")} className="py-1.5 flex justify-center hover:bg-[#EAE2CD] disabled:opacity-30"><Icon name="distH" size={22} /></button>
           </div>
 
           <PanelHeader>LAYERS</PanelHeader>
           <div className="px-3 pb-3">
-            <div className="bg-white border border-[#C7D0DA] max-h-[260px] overflow-y-auto">
+            <div className="bg-white border border-[#D3C7AA] max-h-[260px] overflow-y-auto">
               {displayLayers.map((l) => (
                 <div
                   key={l.id}
@@ -1222,12 +1222,12 @@ export default function TemplateSlotEditor({ currentUser, onLogout }) {
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={() => { reorderLayer(dragLayerId, l.id); setDragLayerId(null); }}
                   onClick={(e) => setSelectedIds((ids) => (e.shiftKey ? (ids.includes(l.id) ? ids.filter((i) => i !== l.id) : [...ids, l.id]) : [l.id]))}
-                  className={`flex items-center gap-2 px-2 py-2 border-b border-[#D5DCE4] cursor-pointer ${selectedIds.includes(l.id) ? "bg-[#C5DCEE]" : "hover:bg-[#F4F7FA]"}`}
+                  className={`flex items-center gap-2 px-2 py-2 border-b border-[#DDD2B8] cursor-pointer ${selectedIds.includes(l.id) ? "bg-[#C5DCEE]" : "hover:bg-[#F4EFE1]"}`}
                 >
-                  <button title={l.visible === false ? "Tampilkan" : "Sembunyikan"} onClick={(e) => { e.stopPropagation(); updateLayers([l.id], { visible: l.visible === false }); }} className="text-[#262A38] hover:text-[#E02843] flex-shrink-0">
+                  <button title={l.visible === false ? "Tampilkan" : "Sembunyikan"} onClick={(e) => { e.stopPropagation(); updateLayers([l.id], { visible: l.visible === false }); }} className="text-[#4A302B] hover:text-[#C12128] flex-shrink-0">
                     <Icon name={l.visible === false ? "eyeOff" : "eye"} size={16} />
                   </button>
-                  <Icon name={l.type === "photo-slot" ? "camera" : l.type === "text" ? "text" : l.type === "shape" ? "shape" : "image"} size={18} className="flex-shrink-0 text-[#262A38]" />
+                  <Icon name={l.type === "photo-slot" ? "camera" : l.type === "text" ? "text" : l.type === "shape" ? "shape" : "image"} size={18} className="flex-shrink-0 text-[#4A302B]" />
                   {l.type === "photo-slot" && <span title={`Warna slot: ${slotColor(l.photoOrder).name}`} className="w-3 h-3 rounded-full flex-shrink-0 border border-black/25" style={{ background: slotColor(l.photoOrder).bg }} />}
                   {renamingId === l.id ? (
                     <input autoFocus defaultValue={layerName(l)} className={`${inputCls} py-0`}
@@ -1237,33 +1237,33 @@ export default function TemplateSlotEditor({ currentUser, onLogout }) {
                   ) : (
                     <span className={`flex-1 truncate text-[12px] ${l.visible === false ? "opacity-40" : ""}`} onDoubleClick={() => setRenamingId(l.id)} title="Klik dua kali untuk ganti nama">{layerName(l)}</span>
                   )}
-                  {l.locked && <Icon name="lock" size={14} className="flex-shrink-0 text-[#262A38]" />}
+                  {l.locked && <Icon name="lock" size={14} className="flex-shrink-0 text-[#4A302B]" />}
                 </div>
               ))}
-              {layers.length === 0 && <p className="px-3 py-4 text-[#6B7684] text-[12px]">Belum ada layer. Tambahkan dari panel ADD.</p>}
+              {layers.length === 0 && <p className="px-3 py-4 text-[#7F6A64] text-[12px]">Belum ada layer. Tambahkan dari panel ADD.</p>}
             </div>
-            {photoPlan.count > 0 && <p className="text-[11px] text-[#6B7684] mt-2">Pelanggan memilih {photoPlan.count} foto ({photoPlan.slots.length} slot{photoPlan.slots.length !== photoPlan.count ? "; slot bernomor sama menampilkan foto yang sama" : ""}).</p>}
-            <div className="flex items-center justify-between mt-2 text-[#262A38]">
+            {photoPlan.count > 0 && <p className="text-[11px] text-[#7F6A64] mt-2">Pelanggan memilih {photoPlan.count} foto ({photoPlan.slots.length} slot{photoPlan.slots.length !== photoPlan.count ? "; slot bernomor sama menampilkan foto yang sama" : ""}).</p>}
+            <div className="flex items-center justify-between mt-2 text-[#4A302B]">
               <div className="flex gap-1">
-                <button title="Naikkan layer (Ctrl+])" disabled={!selected.length} onClick={() => moveSelected("up")} className="p-1.5 hover:bg-[#E8EEF4] disabled:opacity-30"><Icon name="up" size={16} /></button>
-                <button title="Turunkan layer (Ctrl+[)" disabled={!selected.length} onClick={() => moveSelected("down")} className="p-1.5 hover:bg-[#E8EEF4] disabled:opacity-30"><Icon name="down" size={16} /></button>
+                <button title="Naikkan layer (Ctrl+])" disabled={!selected.length} onClick={() => moveSelected("up")} className="p-1.5 hover:bg-[#EAE2CD] disabled:opacity-30"><Icon name="up" size={16} /></button>
+                <button title="Turunkan layer (Ctrl+[)" disabled={!selected.length} onClick={() => moveSelected("down")} className="p-1.5 hover:bg-[#EAE2CD] disabled:opacity-30"><Icon name="down" size={16} /></button>
               </div>
               <div className="flex gap-1">
-                <button title="Kunci / buka kunci (Ctrl+L)" disabled={!selected.length} onClick={toggleLockSelected} className="p-1.5 hover:bg-[#E8EEF4] disabled:opacity-30"><Icon name={selected.length && selected.every((l) => l.locked) ? "unlock" : "lock"} size={16} /></button>
-                <button title="Duplikat (Ctrl+D)" disabled={!selected.length} onClick={duplicateSelected} className="p-1.5 hover:bg-[#E8EEF4] disabled:opacity-30"><Icon name="copy" size={16} /></button>
-                <button title="Hapus (Delete)" disabled={!selected.length} onClick={removeSelected} className="p-1.5 hover:bg-[#E8EEF4] disabled:opacity-30"><Icon name="trash" size={16} /></button>
+                <button title="Kunci / buka kunci (Ctrl+L)" disabled={!selected.length} onClick={toggleLockSelected} className="p-1.5 hover:bg-[#EAE2CD] disabled:opacity-30"><Icon name={selected.length && selected.every((l) => l.locked) ? "unlock" : "lock"} size={16} /></button>
+                <button title="Duplikat (Ctrl+D)" disabled={!selected.length} onClick={duplicateSelected} className="p-1.5 hover:bg-[#EAE2CD] disabled:opacity-30"><Icon name="copy" size={16} /></button>
+                <button title="Hapus (Delete)" disabled={!selected.length} onClick={removeSelected} className="p-1.5 hover:bg-[#EAE2CD] disabled:opacity-30"><Icon name="trash" size={16} /></button>
               </div>
             </div>
           </div>
 
-          <p className="px-3 -mt-1 mb-3 text-[11px] leading-relaxed text-[#6B7684]">Pintasan: Ctrl+C salin, Ctrl+X potong, Ctrl+V tempel, Ctrl+D duplikat, Ctrl+A pilih semua, Ctrl+L kunci, Delete hapus, Ctrl+] / [ naik / turun, panah geser (Shift = 10x). Slot foto yang ditambah otomatis berada di bawah gambar template yang terkunci.</p>
+          <p className="px-3 -mt-1 mb-3 text-[11px] leading-relaxed text-[#7F6A64]">Pintasan: Ctrl+C salin, Ctrl+X potong, Ctrl+V tempel, Ctrl+D duplikat, Ctrl+A pilih semua, Ctrl+L kunci, Delete hapus, Ctrl+] / [ naik / turun, panah geser (Shift = 10x). Slot foto yang ditambah otomatis berada di bawah gambar template yang terkunci.</p>
 
           <PanelHeader>OPTIONS</PanelHeader>
           <div className="px-3 pb-6">
             {!doc ? null : single ? (
               <LayerOptions layer={single} layers={layers} onReplaceImage={() => { replaceIdRef.current = single.id; replaceInputRef.current.click(); }} onChange={(patch, key) => updateLayers([single.id], patch, key ? `${key}-${single.id}` : undefined)} />
             ) : selected.length > 1 ? (
-              <p className="text-[#6B7684] text-[12px]">{selected.length} layer dipilih. Pilih satu layer untuk mengubah opsinya.</p>
+              <p className="text-[#7F6A64] text-[12px]">{selected.length} layer dipilih. Pilih satu layer untuk mengubah opsinya.</p>
             ) : (
               <TemplateOptions meta={meta} isFavorite={isFavorite} onToggleFavorite={toggleFavorite} isAnimated={isAnimated} onToggleAnimated={toggleAnimated} categories={categories} onManageCategories={() => setCatManager(true)} onChange={(patch, key) => updateMeta(patch, key)} />
             )}
@@ -1272,31 +1272,31 @@ export default function TemplateSlotEditor({ currentUser, onLogout }) {
       </div>
 
       {toast && (
-        <div role="status" className="fixed bottom-4 right-4 z-50 max-w-md bg-[#E6F6EE] border-l-4 border-emerald-600 text-emerald-900 text-[13px] px-4 py-3 shadow-xl break-all">{toast}</div>
+        <div role="status" className="fixed bottom-4 right-4 z-50 max-w-md bg-[#E4EEDC] border-l-4 border-emerald-600 text-emerald-900 text-[13px] px-4 py-3 shadow-xl break-all">{toast}</div>
       )}
       {choiceAsk && (
         <Modal title={choiceAsk.title} onClose={() => { choiceAsk.res(null); setChoiceAsk(null); }} width="w-[560px]">
-          <p className="text-[13px] text-[#262A38] mb-3">{choiceAsk.intro}</p>
+          <p className="text-[13px] text-[#4A302B] mb-3">{choiceAsk.intro}</p>
           <div className="flex flex-col gap-2">
             {choiceAsk.options.map((o) => (
-              <button key={o.id} onClick={() => { choiceAsk.res(o.id); setChoiceAsk(null); }} className="text-left border border-[#C9D2DC] hover:border-[#E02843] hover:bg-[#FFF3F5] px-4 py-3">
-                <span className="block text-[14px] font-bold text-[#181B23]">{o.label}</span>
-                <span className="block text-[12px] text-[#55606E] mt-0.5">{o.hint}</span>
+              <button key={o.id} onClick={() => { choiceAsk.res(o.id); setChoiceAsk(null); }} className="text-left border border-[#D3C7AA] hover:border-[#C12128] hover:bg-[#FFF3F5] px-4 py-3">
+                <span className="block text-[14px] font-bold text-[#3B2420]">{o.label}</span>
+                <span className="block text-[12px] text-[#6E5550] mt-0.5">{o.hint}</span>
               </button>
             ))}
           </div>
-          <div className="flex justify-end mt-4"><button onClick={() => { choiceAsk.res(null); setChoiceAsk(null); }} className="px-4 py-2 bg-[#E8EEF4] hover:bg-[#DCE5EE] text-[#181B23]">Batal</button></div>
+          <div className="flex justify-end mt-4"><button onClick={() => { choiceAsk.res(null); setChoiceAsk(null); }} className="px-4 py-2 bg-[#EAE2CD] hover:bg-[#E3D9BF] text-[#3B2420]">Batal</button></div>
         </Modal>
       )}
       {importReport && (
         <Modal title={importReport.title} onClose={() => setImportReport(null)} width="w-[560px]">
-          <p className="text-[13px] text-[#262A38] mb-3">{importReport.intro}</p>
+          <p className="text-[13px] text-[#4A302B] mb-3">{importReport.intro}</p>
           <ul className="flex flex-col gap-1.5 max-h-72 overflow-y-auto">
             {importReport.items.map((it, i) => (
-              <li key={i} className={`text-[13px] border-l-4 px-3 py-1.5 ${it.level === "warn" ? "border-amber-500 bg-[#FFF6D6] text-amber-900" : "border-[#4082AE] bg-[#E3EEF6] text-[#305067]"}`}>{it.text}</li>
+              <li key={i} className={`text-[13px] border-l-4 px-3 py-1.5 ${it.level === "warn" ? "border-amber-500 bg-[#FFF6D6] text-amber-900" : "border-[#C12128] bg-[#F5E1DF] text-[#7A2E2A]"}`}>{it.text}</li>
             ))}
           </ul>
-          <div className="flex justify-end mt-4"><button onClick={() => setImportReport(null)} className="px-4 py-2 bg-[#E02843] hover:bg-[#B81E36] text-white">OK</button></div>
+          <div className="flex justify-end mt-4"><button onClick={() => setImportReport(null)} className="px-4 py-2 bg-[#C12128] hover:bg-[#8E1217] text-white">OK</button></div>
         </Modal>
       )}
       {bulkDelete && <TemplateBulkDelete templates={templates} onDeleted={handleBulkDeleted} onBackup={() => { setBulkDelete(false); setBundleExport(true); }} onClose={() => setBulkDelete(false)} />}
@@ -1327,13 +1327,13 @@ export default function TemplateSlotEditor({ currentUser, onLogout }) {
 
 function MenuItem({ children, onClick, active }) {
   return (
-    <button onClick={onClick} className={`w-full text-left px-3 py-2 hover:bg-[#E8EEF4] ${active ? "bg-[#C5DCEE]" : ""}`}>{children}</button>
+    <button onClick={onClick} className={`w-full text-left px-3 py-2 hover:bg-[#EAE2CD] ${active ? "bg-[#C5DCEE]" : ""}`}>{children}</button>
   );
 }
 
 function AddButton({ icon, label, onClick, disabled, arrow }) {
   return (
-    <button onClick={onClick} disabled={disabled} className="w-full flex items-center justify-between bg-[#E8EEF4] hover:bg-[#DCE5EE] disabled:opacity-40 disabled:hover:bg-[#E8EEF4] px-3 py-3 text-[14px]">
+    <button onClick={onClick} disabled={disabled} className="w-full flex items-center justify-between bg-[#EAE2CD] hover:bg-[#E3D9BF] disabled:opacity-40 disabled:hover:bg-[#EAE2CD] px-3 py-3 text-[14px]">
       <span className="flex items-center gap-3"><Icon name={icon} size={22} /> {label}</span>
       {arrow && <Icon name={arrow} size={14} />}
     </button>
@@ -1348,7 +1348,7 @@ function CategorySelect({ value, categories, onChange, onManage }) {
         {!known && value && <option value={value}>{value}</option>}
         {categories.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
       </select>
-      <button type="button" onClick={onManage} title="Tambah / ubah / urutkan kategori" className="px-2.5 text-[12px] font-bold italic whitespace-nowrap bg-white border border-[#C7D0DA] hover:border-[#4082AE] hover:text-[#4082AE] rounded-full">＋ Kelola</button>
+      <button type="button" onClick={onManage} title="Tambah / ubah / urutkan kategori" className="px-2.5 text-[12px] font-bold italic whitespace-nowrap bg-white border border-[#D3C7AA] hover:border-[#C12128] hover:text-[#C12128] rounded-full">＋ Kelola</button>
     </div>
   );
 }
@@ -1362,8 +1362,8 @@ function TemplateOptions({ meta, isFavorite, onToggleFavorite, isAnimated, onTog
       </Field>
       <Field label="Status">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${isFavorite ? "bg-[#E6F6EE] text-[#0F5C52]" : "bg-[#FFF6D6] text-[#7A5A00]"}`}>{isFavorite ? "LIVE · tampil di booth" : "DRAFT · tidak tampil"}</span>
-          <button type="button" onClick={onToggleFavorite} className="px-2.5 py-0.5 text-[12px] font-bold italic bg-white border border-[#C7D0DA] hover:border-[#4082AE] rounded-full whitespace-nowrap">{isFavorite ? "Jadikan Draft" : "★ Jadikan Live"}</button>
+          <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${isFavorite ? "bg-[#E4EEDC] text-[#3F5A35]" : "bg-[#FFF6D6] text-[#7A5A00]"}`}>{isFavorite ? "LIVE · tampil di booth" : "DRAFT · tidak tampil"}</span>
+          <button type="button" onClick={onToggleFavorite} className="px-2.5 py-0.5 text-[12px] font-bold italic bg-white border border-[#D3C7AA] hover:border-[#C12128] rounded-full whitespace-nowrap">{isFavorite ? "Jadikan Draft" : "★ Jadikan Live"}</button>
         </div>
       </Field>
       <Field label="Harga (Rp)"><NumInput value={meta.price ?? 0} min={0} step={1000} onCommit={(v) => onChange({ price: Math.round(v) }, "price")} /></Field>
@@ -1404,7 +1404,7 @@ function LayerOptions({ layer, layers, onChange, onReplaceImage }) {
         <Field label="Image Path">
           <div className="flex gap-1">
             <input readOnly className={inputCls} value={imageName} title={layer.imageUrl} />
-            <button onClick={onReplaceImage} title="Ganti gambar" className="px-3 bg-[#E8EEF4] hover:bg-[#DCE5EE]">…</button>
+            <button onClick={onReplaceImage} title="Ganti gambar" className="px-3 bg-[#EAE2CD] hover:bg-[#E3D9BF]">…</button>
           </div>
         </Field>
       )}
@@ -1428,7 +1428,7 @@ function LayerOptions({ layer, layers, onChange, onReplaceImage }) {
             </select>
             </div>
           </Field>
-          <p className="text-[11px] text-[#6B7684] -mt-1">Slot dengan nomor yang sama menampilkan foto yang sama.</p>
+          <p className="text-[11px] text-[#7F6A64] -mt-1">Slot dengan nomor yang sama menampilkan foto yang sama.</p>
         </>
       )}
 
@@ -1555,15 +1555,15 @@ function NewTemplateModal({ categories, onManageCategories, onClose, onCreate })
             <Field label="Height (px)"><input type="number" value={f.customH} onChange={(e) => setF({ ...f, customH: Number(e.target.value) })} className={inputCls} /></Field>
           </div>
         )}
-        <p className="text-[12px] text-[#55606E]">Ukuran kanvas: <b className="text-[#181B23]">{px.w} × {px.h} px</b>{guess ? <span className="text-[#1B7F3B]"> · terdeteksi dari gambar: {guess}</span> : null}</p>
+        <p className="text-[12px] text-[#6E5550]">Ukuran kanvas: <b className="text-[#3B2420]">{px.w} × {px.h} px</b>{guess ? <span className="text-[#1B7F3B]"> · terdeteksi dari gambar: {guess}</span> : null}</p>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Warna latar"><input type="color" value={f.backgroundColor} onChange={(e) => setF({ ...f, backgroundColor: e.target.value })} className="h-8 w-16 bg-transparent" /></Field>
           <Field label="Gambar latar (opsional)"><input type="file" accept="image/png,image/jpeg" onChange={pickFile} className="text-[11px]" /></Field>
         </div>
         {error && <p className="text-red-600 text-[12px]">{error}</p>}
         <div className="flex justify-end gap-2 pt-1">
-          <button onClick={onClose} className="px-4 py-2 bg-[#E8EEF4] hover:bg-[#DCE5EE]">Batal</button>
-          <button onClick={submit} disabled={busy} className="px-4 py-2 bg-[#E02843] hover:bg-[#B81E36] text-white disabled:opacity-50">{busy ? "Membuat..." : "Buat Template"}</button>
+          <button onClick={onClose} className="px-4 py-2 bg-[#EAE2CD] hover:bg-[#E3D9BF]">Batal</button>
+          <button onClick={submit} disabled={busy} className="px-4 py-2 bg-[#C12128] hover:bg-[#8E1217] text-white disabled:opacity-50">{busy ? "Membuat..." : "Buat Template"}</button>
         </div>
       </div>
     </Modal>
@@ -1578,20 +1578,20 @@ function BulkImportModal({ ask, categories, onManageCategories, onClose, onAddMo
   useEffect(() => { if (!categories.some((c) => c.id === category) && categories[0]) setCategory(categories[0].id); }, [categories]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <Modal title={ask.keep ? `Impor ${ask.items.length} template dari paket` : `Impor ${ask.items.length} template dari folder`} onClose={onClose} width="w-[520px]">
-      {ask.keep ? <p className="text-[13px] text-[#262A38] mb-2">Paket template PAPYRUS. Template dengan nama yang sudah ada tidak menimpa, tapi dibuat sebagai salinan baru, mis. "Nama (2)".</p> : <p className="text-[13px] text-[#262A38] mb-2">Pilih folder induk (mis. Templates) untuk banyak template sekaligus, atau tekan "Tambah folder lain" untuk menggabungkan beberapa folder (di aplikasi booth, dialog folder boleh memilih beberapa folder sekaligus). Template dslrBooth tidak membawa harga dan kategori. Isi satu kali di bawah (berlaku untuk semuanya); harga tiap template bisa diubah lagi sesudahnya.</p>}
-      <ul className="text-[12px] text-[#55606E] max-h-40 overflow-auto border border-[#E3E8EE] p-2 mb-3 list-disc pl-5">
-        {ask.items.map((t, i) => <li key={i}>{t.meta.name} <span className="text-[#8A94A2]">({t.meta.canvasWidth}×{t.meta.canvasHeight}, {t.layers.length} layer)</span></li>)}
+      {ask.keep ? <p className="text-[13px] text-[#4A302B] mb-2">Paket template PAPYRUS. Template dengan nama yang sudah ada tidak menimpa, tapi dibuat sebagai salinan baru, mis. "Nama (2)".</p> : <p className="text-[13px] text-[#4A302B] mb-2">Pilih folder induk (mis. Templates) untuk banyak template sekaligus, atau tekan "Tambah folder lain" untuk menggabungkan beberapa folder (di aplikasi booth, dialog folder boleh memilih beberapa folder sekaligus). Template dslrBooth tidak membawa harga dan kategori. Isi satu kali di bawah (berlaku untuk semuanya); harga tiap template bisa diubah lagi sesudahnya.</p>}
+      <ul className="text-[12px] text-[#6E5550] max-h-40 overflow-auto border border-[#E9E0C9] p-2 mb-3 list-disc pl-5">
+        {ask.items.map((t, i) => <li key={i}>{t.meta.name} <span className="text-[#9A8680]">({t.meta.canvasWidth}×{t.meta.canvasHeight}, {t.layers.length} layer)</span></li>)}
       </ul>
-      {ask.errors.length > 0 && <p className="text-[12px] text-[#B81E36] mb-2">Dilewati: {ask.errors.join("; ")}</p>}
+      {ask.errors.length > 0 && <p className="text-[12px] text-[#8E1217] mb-2">Dilewati: {ask.errors.join("; ")}</p>}
       <div className="flex flex-col gap-3">
         {ask.keep && <label className="flex items-center gap-2 text-[13px]"><input type="checkbox" checked={keepOwn} onChange={(e) => setKeepOwn(e.target.checked)} /> Pakai kategori &amp; harga masing-masing dari paket</label>}
         <Field label={ask.keep && keepOwn ? "Kategori (jika kategori asalnya tidak ada di booth ini)" : "Kategori"}><CategorySelect value={category} categories={categories} onManage={onManageCategories} onChange={setCategory} /></Field>
         {!(ask.keep && keepOwn) && <Field label="Harga (Rp)"><input type="number" min={0} step={1000} value={price} onChange={(e) => setPrice(e.target.value)} className={inputCls} /></Field>}
       </div>
       <div className="flex flex-wrap items-center justify-end gap-2 mt-4">
-        {!ask.keep && <button onClick={onAddMore} className="mr-auto px-3 py-2 border border-[#C7D0DA] text-[13px] hover:border-[#E02843]">+ Tambah folder lain</button>}
-        <button onClick={onClose} className="px-4 py-2 border border-[#C7D0DA] text-[13px]">Batal</button>
-        <button onClick={() => onConfirm({ category, price: Math.max(0, Math.round(Number(price) || 0)), keepOwn: !!ask.keep && keepOwn })} className="px-4 py-2 bg-[#E02843] hover:bg-[#B81E36] text-white text-[13px] font-semibold">Impor semua</button>
+        {!ask.keep && <button onClick={onAddMore} className="mr-auto px-3 py-2 border border-[#D3C7AA] text-[13px] hover:border-[#C12128]">+ Tambah folder lain</button>}
+        <button onClick={onClose} className="px-4 py-2 border border-[#D3C7AA] text-[13px]">Batal</button>
+        <button onClick={() => onConfirm({ category, price: Math.max(0, Math.round(Number(price) || 0)), keepOwn: !!ask.keep && keepOwn })} className="px-4 py-2 bg-[#C12128] hover:bg-[#8E1217] text-white text-[13px] font-semibold">Impor semua</button>
       </div>
     </Modal>
   );
@@ -1606,15 +1606,15 @@ function ImportAskModal({ parsed, categories, onManageCategories, onClose, onCon
   const photos = new Set(layers.filter((l) => l.type === "photo-slot").map((l) => l.photoOrder)).size;
   return (
     <Modal title="Impor template" onClose={onClose} width="w-[480px]">
-      <p className="text-[13px] text-[#262A38] mb-3">{meta.canvasWidth}×{meta.canvasHeight} px · {layers.length} layer · {photos} foto. File dari dslrBooth tidak membawa harga dan kategori, jadi isi di sini.</p>
+      <p className="text-[13px] text-[#4A302B] mb-3">{meta.canvasWidth}×{meta.canvasHeight} px · {layers.length} layer · {photos} foto. File dari dslrBooth tidak membawa harga dan kategori, jadi isi di sini.</p>
       <div className="flex flex-col gap-3">
         <Field label="Nama template"><input value={name} onChange={(e) => setName(e.target.value)} className={inputCls} /></Field>
         <Field label="Kategori"><CategorySelect value={category} categories={categories} onManage={onManageCategories} onChange={setCategory} /></Field>
         <Field label="Harga (Rp)"><input type="number" min={0} step={1000} value={price} onChange={(e) => setPrice(e.target.value)} className={inputCls} /></Field>
       </div>
       <div className="flex justify-end gap-2 mt-4">
-        <button onClick={onClose} className="px-4 py-2 border border-[#C7D0DA] text-[13px]">Batal</button>
-        <button onClick={() => onConfirm({ name: name.trim(), category, price: Math.max(0, Math.round(Number(price) || 0)) })} className="px-4 py-2 bg-[#E02843] hover:bg-[#B81E36] text-white text-[13px]">Impor</button>
+        <button onClick={onClose} className="px-4 py-2 border border-[#D3C7AA] text-[13px]">Batal</button>
+        <button onClick={() => onConfirm({ name: name.trim(), category, price: Math.max(0, Math.round(Number(price) || 0)) })} className="px-4 py-2 bg-[#C12128] hover:bg-[#8E1217] text-white text-[13px]">Impor</button>
       </div>
     </Modal>
   );

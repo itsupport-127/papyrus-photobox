@@ -64,7 +64,7 @@ function AdminSections() {
     setShowKey(true);
   }
 
-  if (!s) return <p className="text-[#6B7684] text-[13px]">Memuat...</p>;
+  if (!s) return <p className="text-[#7F6A64] text-[13px]">Memuat...</p>;
   const m = s.payment.qris.midtrans;
   const dd = s.payment.qris.doku;
   async function checkDoku() {
@@ -125,7 +125,7 @@ function AdminSections() {
         </div>
         {provider === "midtrans" && !m.serverKeySet && <div className="mt-3"><Notice tone="warn">Server key belum diisi di sini. Kalau key sudah ada di file .env backend, itu yang dipakai.</Notice></div>}
         {provider === "doku" && (
-          <div className="mt-3 text-[12px] text-[#55606E]">
+          <div className="mt-3 text-[12px] text-[#6E5550]">
             <p>Buat sepasang kunci RSA sekali saja: <code>openssl genrsa -out private.pem 2048</code> lalu <code>openssl rsa -in private.pem -pubout -out public.pem</code>. Tempel isi <b>private.pem</b> di atas; unggah <b>public.pem</b> ke DOKU Back Office (menu SNAP / API Keys). Client ID &amp; Secret key juga dari Back Office. Merchant ID diberikan DOKU setelah pendaftaran QRIS disetujui.</p>
             <div className="flex items-center gap-2 mt-2"><Btn onClick={checkDoku}>Simpan &amp; tes koneksi DOKU</Btn></div>
             {dkMsg && <div className="mt-2"><Notice tone={dkMsg.tone}>{dkMsg.text}</Notice></div>}
@@ -163,8 +163,8 @@ function AdminSections() {
             <Btn variant="danger" onClick={regenerate}>Buat Baru</Btn>
           </div>
         </Field>
-        <p className="text-[12px] text-[#55606E] mt-3">Kirim header <code className="text-[#181B23]">X-API-Key</code> di setiap permintaan. Jika <code className="text-[#181B23]">reference</code> sama dikirim dua kali (misal POS mengulang karena koneksi putus), voucher yang sama dikembalikan, bukan dibuat dobel.</p>
-        <pre className="mt-2 bg-[#F4F7FA] border border-[#C7D0DA] p-3 text-[12px] text-[#262A38] overflow-x-auto whitespace-pre-wrap">{`# Buat voucher setelah transaksi dibayar di kasir
+        <p className="text-[12px] text-[#6E5550] mt-3">Kirim header <code className="text-[#3B2420]">X-API-Key</code> di setiap permintaan. Jika <code className="text-[#3B2420]">reference</code> sama dikirim dua kali (misal POS mengulang karena koneksi putus), voucher yang sama dikembalikan, bukan dibuat dobel.</p>
+        <pre className="mt-2 bg-[#F4EFE1] border border-[#D3C7AA] p-3 text-[12px] text-[#4A302B] overflow-x-auto whitespace-pre-wrap">{`# Buat voucher setelah transaksi dibayar di kasir
 curl -X POST ${host}/api/integration/vouchers \\
   -H "X-API-Key: ${showKey ? apiKey : "<API_KEY>"}" -H "Content-Type: application/json" \\
   -d '{"reference":"INV-0001","note":"Paket 2 strip"}'
@@ -175,7 +175,7 @@ curl ${host}/api/integration/vouchers/K7M2XQ4P -H "X-API-Key: <API_KEY>"
 
 # Batalkan voucher yang belum dipakai (misal transaksi di-refund)
 curl -X POST ${host}/api/integration/vouchers/K7M2XQ4P/void -H "X-API-Key: <API_KEY>"`}</pre>
-        <p className="text-[12px] text-[#6B7684] mt-2">Alamat di atas adalah alamat backend PC booth ini. Dari PC kasir lain di WiFi/LAN yang sama, ganti <code>localhost</code> dengan IP PC booth (lihat menu Tools).</p>
+        <p className="text-[12px] text-[#7F6A64] mt-2">Alamat di atas adalah alamat backend PC booth ini. Dari PC kasir lain di WiFi/LAN yang sama, ganti <code>localhost</code> dengan IP PC booth (lihat menu Tools).</p>
       </Card>
     </>
   );
@@ -236,7 +236,7 @@ function CloudCard({ cloud, onSaved }) {
     setBusy(false);
   }
 
-  const STATUS = { paid: ["Lunas", "text-emerald-700"], pending: ["Menunggu", "text-[#6B7684]"], failed: ["Gagal", "text-red-600"], expired: ["Kedaluwarsa", "text-[#6B7684]"] };
+  const STATUS = { paid: ["Lunas", "text-emerald-700"], pending: ["Menunggu", "text-[#7F6A64]"], failed: ["Gagal", "text-red-600"], expired: ["Kedaluwarsa", "text-[#7F6A64]"] };
   return (
     <Card title="KASIR ONLINE (SINKRON TRANSAKSI)" hint="Kirim riwayat transaksi ke aplikasi kasir. Nomor transaksi dibuat di booth dan sama persis di kasir. Booth tetap jalan tanpa internet; yang belum terkirim dikirim otomatis nanti.">
       <Toggle checked={f.enabled} onChange={(v) => setF({ ...f, enabled: v })} label="Kirim transaksi ke kasir" />
@@ -247,7 +247,7 @@ function CloudCard({ cloud, onSaved }) {
         </Field>
         <Field label="Kode studio (bagian dari nomor transaksi)"><input className={inputCls} maxLength={8} placeholder="mis. EMMA" value={f.studioCode} onChange={(e) => setF({ ...f, studioCode: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "") })} /></Field>
       </div>
-      <p className="text-[12px] text-[#6B7684] mt-2">Token dibuat di aplikasi kasir: menu <b>Transaksi Photobox</b> &gt; tambah studio. Kode studio harus unik per studio; sesudah dipakai sebaiknya tidak diganti.</p>
+      <p className="text-[12px] text-[#7F6A64] mt-2">Token dibuat di aplikasi kasir: menu <b>Transaksi Photobox</b> &gt; tambah studio. Kode studio harus unik per studio; sesudah dipakai sebaiknya tidak diganti.</p>
       <div className="mt-3">
         <Toggle checked={f.countVoucherRevenue} onChange={(v) => setF({ ...f, countVoucherRevenue: v })} label="Hitung voucher sebagai pendapatan photobox" hint="Biarkan mati kalau pelanggan membayar voucher di kasir (pendapatannya sudah tercatat di transaksi kasir). Nyalakan hanya jika voucher dibuat tanpa transaksi kasir." />
         <Toggle checked={f.discountEnabled} onChange={(v) => setF({ ...f, discountEnabled: v })} label="Pakai diskon dari kasir (bayar QRIS)" hint="Promo otomatis kasir langsung memotong harga, dan tamu bisa mengetik kode diskon (dari menu Promo kasir) di layar Voucher. Hanya jalan saat internet & kasir terhubung; kalau offline, tamu tetap bisa pakai voucher bayar-di-kasir seperti biasa. Yang berlaku: diskon biasa (persen/nominal) untuk semua produk." />
@@ -256,24 +256,24 @@ function CloudCard({ cloud, onSaved }) {
         <Btn variant="primary" onClick={save} disabled={busy}>Simpan</Btn>
         <Btn onClick={test} disabled={busy}>Tes koneksi</Btn>
         <Btn onClick={syncNow} disabled={busy}>Kirim sekarang</Btn>
-        {info && <span className="text-[12px] text-[#55606E]">Belum terkirim: <b>{info.pending}</b>{info.lastOkAt ? ` · terakhir berhasil ${fmtTime(info.lastOkAt)}` : ""}</span>}
+        {info && <span className="text-[12px] text-[#6E5550]">Belum terkirim: <b>{info.pending}</b>{info.lastOkAt ? ` · terakhir berhasil ${fmtTime(info.lastOkAt)}` : ""}</span>}
       </div>
       {msg && <div className="mt-3"><Notice tone={msg.tone}>{msg.text}</Notice></div>}
       {info?.lastError && <div className="mt-3"><Notice tone="warn">Pengiriman terakhir gagal: {info.lastError}. Akan dicoba lagi otomatis.</Notice></div>}
       {rows.length > 0 && (
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-[12px]">
-            <thead><tr className="text-left text-[#6B7684] border-b border-[#D5DCE4]"><th className="py-1 pr-3">Nomor transaksi</th><th className="pr-3">Waktu</th><th className="pr-3">Produk</th><th className="pr-3">Bayar</th><th className="pr-3 text-right">Nominal</th><th className="pr-3">Status</th><th>Kasir</th></tr></thead>
+            <thead><tr className="text-left text-[#7F6A64] border-b border-[#DDD2B8]"><th className="py-1 pr-3">Nomor transaksi</th><th className="pr-3">Waktu</th><th className="pr-3">Produk</th><th className="pr-3">Bayar</th><th className="pr-3 text-right">Nominal</th><th className="pr-3">Status</th><th>Kasir</th></tr></thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.order_no} className={`border-b border-[#EEF2F6] ${r.kasir_deleted_at ? "opacity-50 line-through" : ""}`}>
+                <tr key={r.order_no} className={`border-b border-[#EFE8D6] ${r.kasir_deleted_at ? "opacity-50 line-through" : ""}`}>
                   <td className="py-1 pr-3 font-mono">{r.order_no}</td>
                   <td className="pr-3">{fmtTime(r.created_at)}</td>
-                  <td className="pr-3">{r.template_name || "-"}{r.print_copies > 0 && <div className="text-[11px] text-[#6B7684]">{r.print_amount < r.amount ? `Sesi ${rp(r.amount - r.print_amount)} + ` : ""}Cetak {r.print_copies}× {rp(r.print_amount)}</div>}</td>
+                  <td className="pr-3">{r.template_name || "-"}{r.print_copies > 0 && <div className="text-[11px] text-[#7F6A64]">{r.print_amount < r.amount ? `Sesi ${rp(r.amount - r.print_amount)} + ` : ""}Cetak {r.print_copies}× {rp(r.print_amount)}</div>}</td>
                   <td className="pr-3">{r.method}</td>
                   <td className="pr-3 text-right">{rp(r.amount)}</td>
                   <td className={`pr-3 font-bold ${(STATUS[r.status] || [])[1] || ""}`}>{(STATUS[r.status] || [r.status])[0]}</td>
-                  <td>{r.is_test && <b className="mr-1 text-amber-600">TEST (tidak dihitung)</b>}{r.kasir_deleted_at ? "dihapus di kasir" : r.status !== "paid" ? (r.method === "qris" && (r.status === "pending" || r.status === "expired") && !r.is_test ? <button type="button" disabled={busy} onClick={() => recheck(r.order_no)} className="px-2 py-0.5 rounded-full border border-[#C7D0DA] bg-white hover:bg-[#F4F7FA] font-bold">Cek ulang</button> : "-") : r.kasir_edited_at ? "✓ diedit di kasir" : r.synced ? "✓ terkirim" : r.sync_error ? `⚠ ${r.sync_error}` : "menunggu"}</td>
+                  <td>{r.is_test && <b className="mr-1 text-amber-600">TEST (tidak dihitung)</b>}{r.kasir_deleted_at ? "dihapus di kasir" : r.status !== "paid" ? (r.method === "qris" && (r.status === "pending" || r.status === "expired") && !r.is_test ? <button type="button" disabled={busy} onClick={() => recheck(r.order_no)} className="px-2 py-0.5 rounded-full border border-[#D3C7AA] bg-white hover:bg-[#F4EFE1] font-bold">Cek ulang</button> : "-") : r.kasir_edited_at ? "✓ diedit di kasir" : r.synced ? "✓ terkirim" : r.sync_error ? `⚠ ${r.sync_error}` : "menunggu"}</td>
                 </tr>
               ))}
             </tbody>
@@ -318,12 +318,12 @@ function GalleryCard({ cloud, onSaved }) {
       <div className="grid grid-cols-2 gap-3 mt-3">
         <Field label="Alamat galeri"><input className={inputCls} placeholder="https://foto.domainanda.com" value={f.galleryUrl} onChange={(e) => setF({ ...f, galleryUrl: e.target.value })} /></Field>
       </div>
-      <p className="text-[12px] text-[#6B7684] mt-2">Memakai <b>token studio</b> yang sama dengan kartu "Kasir Online" di atas (isi dulu token itu). Bucket cloud &amp; masa simpan file diatur di halaman admin galeri (<code>/admin</code>). Kalau dimatikan, QR kembali ke alamat lokal PC booth (hanya terbuka dari WiFi yang sama).</p>
+      <p className="text-[12px] text-[#7F6A64] mt-2">Memakai <b>token studio</b> yang sama dengan kartu "Kasir Online" di atas (isi dulu token itu). Bucket cloud &amp; masa simpan file diatur di halaman admin galeri (<code>/admin</code>). Kalau dimatikan, QR kembali ke alamat lokal PC booth (hanya terbuka dari WiFi yang sama).</p>
       <div className="flex flex-wrap items-center gap-2 mt-4">
         <Btn variant="primary" onClick={save} disabled={busy}>Simpan</Btn>
         <Btn onClick={test} disabled={busy}>Tes koneksi</Btn>
         <Btn onClick={syncNow} disabled={busy}>Unggah sekarang</Btn>
-        {info && <span className="text-[12px] text-[#55606E]">Sesi diproses: <b>{info.activeSessions}</b> · file terunggah: <b>{info.filesUploaded}</b>{info.lastOkAt ? ` · terakhir berhasil ${fmtTime(info.lastOkAt)}` : ""}</span>}
+        {info && <span className="text-[12px] text-[#6E5550]">Sesi diproses: <b>{info.activeSessions}</b> · file terunggah: <b>{info.filesUploaded}</b>{info.lastOkAt ? ` · terakhir berhasil ${fmtTime(info.lastOkAt)}` : ""}</span>}
       </div>
       {msg && <div className="mt-3"><Notice tone={msg.tone}>{msg.text}</Notice></div>}
       {info?.lastError && <div className="mt-3"><Notice tone="warn">Unggahan terakhir gagal: {info.lastError}. Dicoba lagi otomatis.</Notice></div>}
@@ -332,7 +332,7 @@ function GalleryCard({ cloud, onSaved }) {
   );
 }
 
-const ST = { none: ["Belum diunggah", "text-[#6B7684]"], queued: ["Mengunggah…", "text-amber-700"], partial: ["Sebagian", "text-amber-700"], done: ["✓ Sudah di galeri", "text-emerald-700"] };
+const ST = { none: ["Belum diunggah", "text-[#7F6A64]"], queued: ["Mengunggah…", "text-amber-700"], partial: ["Sebagian", "text-amber-700"], done: ["✓ Sudah di galeri", "text-emerald-700"] };
 /** Unggah manual dari arsip lokal (folder output) ke galeri: cadangan kalau internet booth bermasalah. Pelanggan langsung bisa membuka link-nya. */
 function GalleryArchive({ ready }) {
   const [open, setOpen] = useState(false);
@@ -354,30 +354,30 @@ function GalleryArchive({ ready }) {
   }
   const pendingCount = (rows || []).filter((r) => r.state !== "done" && r.state !== "queued").length;
   return (
-    <div className="mt-5 border-t border-[#D5DCE4] pt-4">
+    <div className="mt-5 border-t border-[#DDD2B8] pt-4">
       <div className="flex items-center gap-2 flex-wrap">
         <b className="text-[13px]">Unggah manual dari arsip</b>
         <Btn onClick={() => setOpen((v) => !v)}>{open ? "Tutup daftar" : "Buka daftar sesi"}</Btn>
       </div>
-      <p className="text-[12px] text-[#6B7684] mt-1">Arsip permanen di PC booth (folder output) tetap menjadi cadangan utama. Kalau internet booth sempat bermasalah, unggah sesi dari sini; link-nya langsung bisa dibuka pelanggan.{!ready && " (Aktifkan & simpan alamat galeri dulu.)"}</p>
+      <p className="text-[12px] text-[#7F6A64] mt-1">Arsip permanen di PC booth (folder output) tetap menjadi cadangan utama. Kalau internet booth sempat bermasalah, unggah sesi dari sini; link-nya langsung bisa dibuka pelanggan.{!ready && " (Aktifkan & simpan alamat galeri dulu.)"}</p>
       {open && (
         <div className="mt-3">
           <div className="flex items-center gap-2 flex-wrap mb-2">
-            <label className="text-[12px] text-[#55606E]">Tampilkan</label>
+            <label className="text-[12px] text-[#6E5550]">Tampilkan</label>
             <select className={inputCls} style={{ width: 130 }} value={days} onChange={(e) => setDays(Number(e.target.value))}>
               {[1, 3, 7, 14, 30].map((d) => <option key={d} value={d}>{d} hari terakhir</option>)}
             </select>
             <Btn variant="primary" onClick={upAll} disabled={!ready || !pendingCount}>Unggah semua yang belum ({pendingCount})</Btn>
           </div>
           {msg && <Notice tone={msg.tone}>{msg.text}</Notice>}
-          {rows && !rows.length && <p className="text-[12px] text-[#6B7684]">Belum ada sesi di arsip pada rentang ini.</p>}
+          {rows && !rows.length && <p className="text-[12px] text-[#7F6A64]">Belum ada sesi di arsip pada rentang ini.</p>}
           {rows && rows.length > 0 && (
             <div className="overflow-x-auto max-h-[360px] overflow-y-auto">
               <table className="w-full text-[12px]">
-                <thead><tr className="text-left text-[#6B7684] border-b border-[#D5DCE4]"><th className="py-1 pr-3">Tanggal</th><th className="pr-3">Sesi</th><th className="pr-3">File</th><th className="pr-3">Status</th><th></th></tr></thead>
+                <thead><tr className="text-left text-[#7F6A64] border-b border-[#DDD2B8]"><th className="py-1 pr-3">Tanggal</th><th className="pr-3">Sesi</th><th className="pr-3">File</th><th className="pr-3">Status</th><th></th></tr></thead>
                 <tbody>
                   {rows.map((r) => (
-                    <tr key={`${r.date}/${r.id}`} className="border-b border-[#EEF2F6]">
+                    <tr key={`${r.date}/${r.id}`} className="border-b border-[#EFE8D6]">
                       <td className="py-1 pr-3">{r.date}</td>
                       <td className="pr-3 font-mono">{r.id.length > 22 ? `${r.id.slice(0, 22)}…` : r.id}</td>
                       <td className="pr-3">{r.uploaded}/{r.files}</td>

@@ -42,7 +42,7 @@ export default function AccountPage({ user, onUserChange }) {
         <div className="mt-4"><Btn variant="primary" onClick={save} disabled={busy || !currentPassword}>{busy ? "Menyimpan..." : "Simpan"}</Btn></div>
       </Card>
       <Card title="HAK AKSES AKUNMU">
-        <p className="text-[13px] text-[#262A38]">{user.permissions.length} hak aktif. Hak akses diatur oleh Super Admin; hubungi Super Admin jika butuh akses tambahan.</p>
+        <p className="text-[13px] text-[#4A302B]">{user.permissions.length} hak aktif. Hak akses diatur oleh Super Admin; hubungi Super Admin jika butuh akses tambahan.</p>
       </Card>
     </Page>
   );

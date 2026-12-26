@@ -132,26 +132,26 @@ export default function PricesPage() {
       {modes && (
         <Card title="HARGA MODE LAIN" hint="GIF, Boomerang, dan Video punya harga sendiri (bukan per template). Ubah di Pengaturan > GIF, Live & Video.">
           <div className="flex flex-wrap gap-x-6 gap-y-1 text-[13px]">
-            {["gif", "boomerang", "video"].map((m) => <span key={m}><span className="text-[#55606E] capitalize">{m}</span>: <b>{modes[m]?.price ? rupiah(modes[m].price) : "Gratis"}</b></span>)}
-            <Link to="/admin/settings" className="text-[#E02843] font-bold">Buka Pengaturan</Link>
+            {["gif", "boomerang", "video"].map((m) => <span key={m}><span className="text-[#6E5550] capitalize">{m}</span>: <b>{modes[m]?.price ? rupiah(modes[m].price) : "Gratis"}</b></span>)}
+            <Link to="/admin/settings" className="text-[#C12128] font-bold">Buka Pengaturan</Link>
           </div>
         </Card>
       )}
 
       <Card title="AKSI MASSAL" hint="Centang template di tabel (atau pilih semua yang tampil), pilih aksinya, lalu periksa hasilnya di tabel sebelum disimpan.">
         <div className="flex flex-wrap items-end gap-3">
-          <label className="text-[12px] text-[#55606E] flex flex-col gap-1">Aksi
-            <select value={bulkMode} onChange={(e) => setBulkMode(e.target.value)} className="px-2 py-2 border border-[#C7D0DA] rounded-lg text-[13px] bg-white">
+          <label className="text-[12px] text-[#6E5550] flex flex-col gap-1">Aksi
+            <select value={bulkMode} onChange={(e) => setBulkMode(e.target.value)} className="px-2 py-2 border border-[#D3C7AA] rounded-lg text-[13px] bg-white">
               <option value="set">Set jadi satu harga (Rp)</option>
               <option value="addRp">Naik / turun (Rp)</option>
               <option value="addPct">Naik / turun (%)</option>
             </select>
           </label>
-          <label className="text-[12px] text-[#55606E] flex flex-col gap-1">Angka
-            <input value={bulkVal} onChange={(e) => setBulkVal(e.target.value)} inputMode="decimal" placeholder={bulkMode === "set" ? "35000" : bulkMode === "addRp" ? "5000 atau -5000" : "10 atau -10"} className="w-36 px-2 py-2 border border-[#C7D0DA] rounded-lg text-[13px]" />
+          <label className="text-[12px] text-[#6E5550] flex flex-col gap-1">Angka
+            <input value={bulkVal} onChange={(e) => setBulkVal(e.target.value)} inputMode="decimal" placeholder={bulkMode === "set" ? "35000" : bulkMode === "addRp" ? "5000 atau -5000" : "10 atau -10"} className="w-36 px-2 py-2 border border-[#D3C7AA] rounded-lg text-[13px]" />
           </label>
-          <label className="text-[12px] text-[#55606E] flex flex-col gap-1">Pembulatan
-            <select value={bulkRound} onChange={(e) => setBulkRound(Number(e.target.value))} className="px-2 py-2 border border-[#C7D0DA] rounded-lg text-[13px] bg-white">
+          <label className="text-[12px] text-[#6E5550] flex flex-col gap-1">Pembulatan
+            <select value={bulkRound} onChange={(e) => setBulkRound(Number(e.target.value))} className="px-2 py-2 border border-[#D3C7AA] rounded-lg text-[13px] bg-white">
               {ROUND.map((r) => <option key={r.v} value={r.v}>{r.l}</option>)}
             </select>
           </label>
@@ -159,27 +159,27 @@ export default function PricesPage() {
           <Btn onClick={() => setSelectedTo(0)}>Gratiskan yang dicentang</Btn>
           <Btn onClick={matchLive}>Samakan semua template Live</Btn>
         </div>
-        <p className="text-[12px] text-[#6B7684] mt-2">"Samakan semua template Live" memakai angka di kolom Angka (kalau kosong: harga template Live pertama). Berguna untuk alur "bayar dulu", yang mensyaratkan semua template yang tampil berharga sama.</p>
-        {live.length > 0 && <p className="text-[12px] mt-1 text-[#55606E]">Template Live (tampil di booth): {live.length}. {livePrices.length === 1 ? <>Semuanya berharga sama: <b>{rupiah(livePrices[0])}</b>.</> : <>Harganya berbeda-beda ({livePrices.sort((a, b) => a - b).map(rupiah).join(", ")}).</>}</p>}
+        <p className="text-[12px] text-[#7F6A64] mt-2">"Samakan semua template Live" memakai angka di kolom Angka (kalau kosong: harga template Live pertama). Berguna untuk alur "bayar dulu", yang mensyaratkan semua template yang tampil berharga sama.</p>
+        {live.length > 0 && <p className="text-[12px] mt-1 text-[#6E5550]">Template Live (tampil di booth): {live.length}. {livePrices.length === 1 ? <>Semuanya berharga sama: <b>{rupiah(livePrices[0])}</b>.</> : <>Harganya berbeda-beda ({livePrices.sort((a, b) => a - b).map(rupiah).join(", ")}).</>}</p>}
       </Card>
 
       <Card title={`DAFTAR TEMPLATE${rows ? ` (${visible.length}${visible.length !== rows.length ? ` dari ${rows.length}` : ""})` : ""}`}>
         <div className="flex flex-wrap items-center gap-2 mb-3">
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari nama template…" className="flex-1 min-w-[160px] px-3 py-2 border border-[#C7D0DA] rounded-lg text-[13px]" />
-          <select value={status} onChange={(e) => setStatus(e.target.value)} className="px-2 py-2 border border-[#C7D0DA] rounded-lg text-[13px] bg-white">
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari nama template…" className="flex-1 min-w-[160px] px-3 py-2 border border-[#D3C7AA] rounded-lg text-[13px]" />
+          <select value={status} onChange={(e) => setStatus(e.target.value)} className="px-2 py-2 border border-[#D3C7AA] rounded-lg text-[13px] bg-white">
             <option value="all">Semua status</option><option value="live">Live ★ (tampil di booth)</option><option value="draft">Draft (tidak tampil)</option>
           </select>
-          <select value={cat} onChange={(e) => setCat(e.target.value)} className="px-2 py-2 border border-[#C7D0DA] rounded-lg text-[13px] bg-white">
+          <select value={cat} onChange={(e) => setCat(e.target.value)} className="px-2 py-2 border border-[#D3C7AA] rounded-lg text-[13px] bg-white">
             <option value="all">Semua kategori</option>
             {usedCats.map((c) => <option key={c} value={c}>{catLabel(c)}</option>)}
           </select>
         </div>
 
-        {rows === null ? <p className="text-[13px] text-[#55606E]">Memuat…</p> : visible.length === 0 ? <p className="text-[13px] text-[#55606E]">Tidak ada template yang cocok.</p> : (
+        {rows === null ? <p className="text-[13px] text-[#6E5550]">Memuat…</p> : visible.length === 0 ? <p className="text-[13px] text-[#6E5550]">Tidak ada template yang cocok.</p> : (
           <div className="overflow-x-auto -mx-1">
             <table className="w-full text-[13px] min-w-[560px]">
               <thead>
-                <tr className="text-left text-[12px] text-[#55606E] border-b border-[#D5DCE4]">
+                <tr className="text-left text-[12px] text-[#6E5550] border-b border-[#DDD2B8]">
                   <th className="px-2 py-2 w-8"><input type="checkbox" checked={allVisibleSel} onChange={toggleAll} aria-label="Pilih semua yang tampil" /></th>
                   <th className="px-2 py-2">Template</th><th className="px-2 py-2 hidden sm:table-cell">Kategori</th><th className="px-2 py-2">Status</th>
                   <th className="px-2 py-2 text-right">Harga lama</th><th className="px-2 py-2 w-36">Harga baru (Rp)</th>
@@ -189,14 +189,14 @@ export default function PricesPage() {
                 {visible.map((t) => {
                   const cur = t.price || 0, now = priceOf(t), changed = now !== cur;
                   return (
-                    <tr key={t.id} className={`border-b border-[#EEF1F5] ${changed ? "bg-[#FFF8DC]" : ""}`}>
+                    <tr key={t.id} className={`border-b border-[#EFE8D6] ${changed ? "bg-[#FFF8DC]" : ""}`}>
                       <td className="px-2 py-2"><input type="checkbox" checked={sel.has(t.id)} onChange={() => toggle(t.id)} aria-label={`Pilih ${t.name}`} /></td>
-                      <td className="px-2 py-2"><div className="flex items-center gap-2 min-w-0"><div className="w-9 h-12 shrink-0 rounded bg-[#F4F7FA] border border-[#D5DCE4] overflow-hidden"><TemplatePreview template={t} className="h-full w-full" /></div><span className="font-semibold break-words min-w-0">{t.name}</span></div></td>
-                      <td className="px-2 py-2 hidden sm:table-cell text-[#55606E]">{catLabel(t.category)}</td>
-                      <td className="px-2 py-2">{t.favorite ? <span className="text-emerald-700 font-bold">Live ★</span> : <span className="text-[#6B7684]">Draft</span>}</td>
-                      <td className="px-2 py-2 text-right text-[#55606E]">{cur ? rupiah(cur) : "Gratis"}</td>
+                      <td className="px-2 py-2"><div className="flex items-center gap-2 min-w-0"><div className="w-9 h-12 shrink-0 rounded bg-[#F4EFE1] border border-[#DDD2B8] overflow-hidden"><TemplatePreview template={t} className="h-full w-full" /></div><span className="font-semibold break-words min-w-0">{t.name}</span></div></td>
+                      <td className="px-2 py-2 hidden sm:table-cell text-[#6E5550]">{catLabel(t.category)}</td>
+                      <td className="px-2 py-2">{t.favorite ? <span className="text-emerald-700 font-bold">Live ★</span> : <span className="text-[#7F6A64]">Draft</span>}</td>
+                      <td className="px-2 py-2 text-right text-[#6E5550]">{cur ? rupiah(cur) : "Gratis"}</td>
                       <td className="px-2 py-2">
-                        <input value={now ? String(now) : "0"} onChange={(e) => setOne(t.id, e.target.value)} onFocus={(e) => e.target.select()} inputMode="numeric" aria-label={`Harga baru ${t.name}`} className={`w-full px-2 py-1.5 border rounded-lg text-right text-[13px] ${changed ? "border-[#E02843] font-bold" : "border-[#C7D0DA]"}`} />
+                        <input value={now ? String(now) : "0"} onChange={(e) => setOne(t.id, e.target.value)} onFocus={(e) => e.target.select()} inputMode="numeric" aria-label={`Harga baru ${t.name}`} className={`w-full px-2 py-1.5 border rounded-lg text-right text-[13px] ${changed ? "border-[#C12128] font-bold" : "border-[#D3C7AA]"}`} />
                         {now === 0 && <div className="text-[11px] text-amber-600 text-right">Gratis</div>}
                       </td>
                     </tr>
@@ -208,8 +208,8 @@ export default function PricesPage() {
         )}
       </Card>
 
-      <div className="sticky bottom-0 -mx-4 sm:-mx-6 px-4 sm:px-6 py-3 bg-white/95 backdrop-blur border-t border-[#D5DCE4] flex flex-wrap items-center gap-3">
-        <span className="text-[13px] text-[#262A38] mr-auto">{changes.length ? <><b>{changes.length}</b> perubahan belum disimpan</> : "Tidak ada perubahan"}</span>
+      <div className="sticky bottom-0 -mx-4 sm:-mx-6 px-4 sm:px-6 py-3 bg-white/95 backdrop-blur border-t border-[#DDD2B8] flex flex-wrap items-center gap-3">
+        <span className="text-[13px] text-[#4A302B] mr-auto">{changes.length ? <><b>{changes.length}</b> perubahan belum disimpan</> : "Tidak ada perubahan"}</span>
         {last?.length > 0 && <Btn onClick={undo} disabled={busy}>Batalkan perubahan terakhir ({last.length})</Btn>}
         <Btn onClick={() => { setDraft({}); setMsg(null); }} disabled={busy || !changes.length}>Buang perubahan</Btn>
         <Btn variant="primary" onClick={save} disabled={busy || !changes.length}>{busy ? "Menyimpan…" : "Simpan perubahan"}</Btn>

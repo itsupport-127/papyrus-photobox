@@ -83,26 +83,26 @@ export function PrintPreview({ pr }) {
   }
 
   return (
-    <div className="border border-[#D5DCE4] bg-[#F4F7FA] p-3 mt-2">
-      <div className="text-[12px] font-semibold text-[#55606E] mb-2">PRATINJAU CETAK (sesuai pengaturan di atas + skala / geser printer utama)</div>
+    <div className="border border-[#DDD2B8] bg-[#F4EFE1] p-3 mt-2">
+      <div className="text-[12px] font-semibold text-[#6E5550] mb-2">PRATINJAU CETAK (sesuai pengaturan di atas + skala / geser printer utama)</div>
       <div className="flex gap-4 flex-wrap items-start">
         <div style={{ position: "relative", width: PW + 2 * m, height: PH + 2 * m, flex: "none" }}>
           {img && (
             <div style={{ position: "absolute", left: m + left, top: m + top, width: w, height: h, display: "flex", background: stripes("#ffc9c9", "#fff"), boxSizing: "border-box", outline: "1px dashed #d33" }}>{pics(0.4)}</div>
           )}
           <div style={{ position: "absolute", left: m, top: m, width: PW, height: PH, overflow: "hidden", background: stripes("#cfe0ff", "#fff"), border: "2px solid #000", boxSizing: "content-box", marginLeft: -2, marginTop: -2, boxShadow: "0 2px 8px rgba(0,0,0,.25)" }}>
-            {img ? <div style={{ position: "absolute", left, top, width: w, height: h, display: "flex" }}>{pics(1)}</div> : <span className="text-[12px] text-[#6B7684] p-2">Memuat…</span>}
+            {img ? <div style={{ position: "absolute", left, top, width: w, height: h, display: "flex" }}>{pics(1)}</div> : <span className="text-[12px] text-[#7F6A64] p-2">Memuat…</span>}
           </div>
         </div>
-        <div className="flex-1 min-w-[240px] text-[12px] text-[#3a4452] space-y-1.5">
+        <div className="flex-1 min-w-[240px] text-[12px] text-[#5B4A45] space-y-1.5">
           <Select className="max-w-xs" value={String(t.id)} onChange={(v) => setId(v)} options={tpls.map((x) => [String(x.id), `${x.name} (${x.canvasWidth}×${x.canvasHeight})`])} />
           <div>Kertas: <b>{known ? key : "ikuti printer (tidak diketahui)"}</b> {known ? `(${pw.toFixed(2)}×${ph.toFixed(2)} inci)` : ""} · {dup ? "strip dobel" : pr.fit === "fit" ? "mode Utuh" : "mode Penuhi kertas"}</div>
           <div><span style={{ display: "inline-block", width: 14, height: 14, background: stripes("#ff9a9a", "#fff"), border: "1px solid #d33", verticalAlign: "middle" }} /> merah = <b>terpotong</b> ({cutPct}% gambar) &nbsp; <span style={{ display: "inline-block", width: 14, height: 14, background: stripes("#9bbcff", "#fff"), border: "1px solid #36c", verticalAlign: "middle" }} /> biru = kertas kosong ({emptyPct}% kertas)</div>
           <div className={cutPct > 0 ? "text-[#B00020] font-semibold" : "text-[#1a7f37] font-semibold"}>{cutPct > 0 ? `Ada bagian gambar yang terpotong (${cutPct}%).` : emptyPct > 0 ? `Tidak terpotong, tapi ada bingkai putih (${emptyPct}% kertas).` : "Pas: tidak terpotong dan tidak ada bingkai putih."}</div>
-          <div className="text-[#6B7684]">Pratinjau tidak memperhitungkan batas cetak printer (lihat Cetak halaman uji untuk mengukurnya).</div>
+          <div className="text-[#7F6A64]">Pratinjau tidak memperhitungkan batas cetak printer (lihat Cetak halaman uji untuk mengukurnya).</div>
           <div className="flex items-center gap-3 pt-1"><Btn onClick={testPrint} disabled={!canPrintNow() || !img || busy}>Cetak tes dengan template ini</Btn>{msg && <span className={`text-[12px] ${msg.tone === "error" ? "text-red-600" : "text-emerald-600"}`}>{msg.t}</span>}</div>
-          {!canPrintNow() && <div className="text-[#6B7684]">Tombol tes cetak hanya aktif di aplikasi desktop (.exe).</div>}
-          {canPrintNow() && !img && <div className="text-[#6B7684]">Tombol tes cetak nonaktif karena template ini belum punya gambar. Buka template di editor, simpan, lalu coba lagi.</div>}
+          {!canPrintNow() && <div className="text-[#7F6A64]">Tombol tes cetak hanya aktif di aplikasi desktop (.exe).</div>}
+          {canPrintNow() && !img && <div className="text-[#7F6A64]">Tombol tes cetak nonaktif karena template ini belum punya gambar. Buka template di editor, simpan, lalu coba lagi.</div>}
         </div>
       </div>
     </div>
@@ -172,20 +172,20 @@ function Calibrator({ s, set, which }) {
   return (
     <div className="border border-[#BFD3EA] bg-[#EEF5FD] p-3 mt-3">
       <div className="text-[12px] font-semibold text-[#2A4A73] mb-1">KALIBRASI OTOMATIS (disarankan kalau terpotong / ada putih di satu sisi)</div>
-      <ol className="text-[12px] text-[#3a4452] list-decimal pl-5 space-y-1">
+      <ol className="text-[12px] text-[#5B4A45] list-decimal pl-5 space-y-1">
         <li>Pilih kertas yang terpasang, lalu <b>cetak lembar kalibrasi</b> (dicetak tanpa skala / geser aplikasi, jadi memperlihatkan apa yang dilakukan driver).
           <div className="flex items-center gap-3 mt-1 flex-wrap"><Select className="max-w-[200px]" value={paper} onChange={setPaper} options={[["4x6", "4x6 inci"], ["5x7", "5x7 inci"], ["6x8", "6x8 inci"], ["8x10", "8x10 inci"], ["a4", "A4"]]} /><Btn onClick={sheet} disabled={!canSilentPrint()}>Cetak lembar kalibrasi</Btn>{msg && <span className={msg.tone === "error" ? "text-red-600" : "text-emerald-600"}>{msg.t}</span>}</div></li>
         <li>Di cetakan, pada tiap sisi lihat <b>garis bernomor</b> (1–8 = mm dari tepi). Angka terkecil yang garisnya tampak <b>utuh</b> = mm yang terpotong di sisi itu (0 kalau bingkai hitam paling luar utuh). Kalau di luar bingkai ada ruang putih, isi angka <b>minus</b> (ukur dengan penggaris).
           <div className="flex gap-4 flex-wrap mt-1">{box("t", "Atas")}{box("b", "Bawah")}{box("l", "Kiri")}{box("r", "Kanan")}</div></li>
         <li>Terapkan hasil hitungan:
           {rec && !rec.warn ? (<div className="mt-1 flex items-center gap-3 flex-wrap"><span>Skala <b>{rec.scale}%</b>{rec.scaleY ? <> · skala vertikal <b>{rec.scaleY}%</b></> : null} · geser horizontal <b>{rec.x}</b> · geser vertikal <b>{rec.y}</b></span><Btn onClick={apply}>Terapkan</Btn></div>)
-            : <div className="mt-1 text-[#6B7684]">{rec?.warn || "Isi angka keempat sisi (boleh 0)."}</div>}
-          {rec?.note && <div className="mt-1 text-[#6B7684]">{rec.note}</div>}
+            : <div className="mt-1 text-[#7F6A64]">{rec?.warn || "Isi angka keempat sisi (boleh 0)."}</div>}
+          {rec?.note && <div className="mt-1 text-[#7F6A64]">{rec.note}</div>}
         </li>
       </ol>
-      <div className="text-[12px] text-[#3a4452] mt-2 border-t border-[#BFD3EA] pt-2"><b>Cek ukuran dengan penggaris:</b> di lembar ada garis ukur <b>70 mm</b> (mendatar) dan <b>120 mm</b> (tegak). Kalau terukur 70 dan 120 mm (selisih di bawah 0,5 mm) berarti ukuran cetak akurat. Terukur lebih panjang = driver memperbesar halaman (itu yang dikoreksi kalibrasi di atas).</div>
-      <div className="text-[12px] text-[#3a4452] mt-2"><b>Hemat kertas foto (pakai HVS):</b> potong HVS seukuran kertas foto (4x6 = 10,2 x 15,2 cm, muat 2 lembar per A4), muat di tray, pilih ukuran kertas yang sama di sini, lalu cetak lembar kalibrasi dan tes template. Geometri (ukuran, geser, potongan tepi) ditentukan ukuran kertas dan Expansion di driver, bukan jenis kertasnya, jadi hasilnya sama dengan kertas foto Imapro luster. Syaratnya Borderless di driver tetap aktif untuk HVS (kalau abu-abu pilih jenis kertas Plain / Matte; kalau tetap abu-abu, HVS hanya bisa dipakai untuk cek ukuran, bukan potongan tepi). Pakai kertas foto asli hanya untuk satu cetak akhir dan untuk cek warna.</div>
-      <div className="text-[12px] text-[#6B7684] mt-1">Berlaku untuk template tegak (portrait). Setelah diterapkan, cetak tes template (di bawah) untuk memastikan garis merah tepi utuh.</div>
+      <div className="text-[12px] text-[#5B4A45] mt-2 border-t border-[#BFD3EA] pt-2"><b>Cek ukuran dengan penggaris:</b> di lembar ada garis ukur <b>70 mm</b> (mendatar) dan <b>120 mm</b> (tegak). Kalau terukur 70 dan 120 mm (selisih di bawah 0,5 mm) berarti ukuran cetak akurat. Terukur lebih panjang = driver memperbesar halaman (itu yang dikoreksi kalibrasi di atas).</div>
+      <div className="text-[12px] text-[#5B4A45] mt-2"><b>Hemat kertas foto (pakai HVS):</b> potong HVS seukuran kertas foto (4x6 = 10,2 x 15,2 cm, muat 2 lembar per A4), muat di tray, pilih ukuran kertas yang sama di sini, lalu cetak lembar kalibrasi dan tes template. Geometri (ukuran, geser, potongan tepi) ditentukan ukuran kertas dan Expansion di driver, bukan jenis kertasnya, jadi hasilnya sama dengan kertas foto Imapro luster. Syaratnya Borderless di driver tetap aktif untuk HVS (kalau abu-abu pilih jenis kertas Plain / Matte; kalau tetap abu-abu, HVS hanya bisa dipakai untuk cek ukuran, bukan potongan tepi). Pakai kertas foto asli hanya untuk satu cetak akhir dan untuk cek warna.</div>
+      <div className="text-[12px] text-[#7F6A64] mt-1">Berlaku untuk template tegak (portrait). Setelah diterapkan, cetak tes template (di bawah) untuk memastikan garis merah tepi utuh.</div>
     </div>
   );
 }
@@ -199,9 +199,9 @@ export function Alignment({ s, set, which, label }) {
     setMsg(r.ok ? { tone: "info", t: "Halaman uji dikirim ke printer." } : { tone: "error", t: r.error });
   }
   return (
-    <div className="border border-[#D5DCE4] bg-[#F4F7FA] p-3 mt-2">
-      <div className="text-[12px] font-semibold text-[#55606E] mb-1">PENJAJARAN CETAK — {label}</div>
-      <p className="text-[12px] text-[#6B7684] mb-1">Dipakai untuk menengahkan hasil di kertas kalau cetakan bergeser atau terpotong.</p>
+    <div className="border border-[#DDD2B8] bg-[#F4EFE1] p-3 mt-2">
+      <div className="text-[12px] font-semibold text-[#6E5550] mb-1">PENJAJARAN CETAK — {label}</div>
+      <p className="text-[12px] text-[#7F6A64] mb-1">Dipakai untuk menengahkan hasil di kertas kalau cetakan bergeser atau terpotong.</p>
       <Row label="Skala" hint="Kecilkan kalau hasil terpotong; besarkan kalau ada tepi putih."><Range value={u.scale} min={50} max={150} unit="%" onChange={(v) => set(["printing", which, "scale"], v)} /></Row>
       <Row label="Skala vertikal" hint="Hanya untuk mengoreksi driver yang memperbesar tinggi dan lebar tidak sama (diisi otomatis oleh Kalibrasi). 0 = ikut Skala."><div className="flex items-center gap-3"><div className="w-64"><Range value={u.scaleY || u.scale} min={50} max={150} unit="%" onChange={(v) => set(["printing", which, "scaleY"], v)} /></div><Btn onClick={() => set(["printing", which, "scaleY"], 0)} disabled={!(u.scaleY > 0)}>Samakan dengan Skala</Btn></div></Row>
       <Row label="Geser horizontal"><Range value={u.x} min={-100} max={100} onChange={(v) => set(["printing", which, "x"], v)} /></Row>
@@ -280,16 +280,16 @@ export default function SettingsPrinting({ s, set, only }) {
         {pr.showButton && <Row label="Tombol Cetak di layar awal" hint="Ikon printer kecil di layar awal. Pelanggan memasukkan KODE UNDUH (10 karakter yang tampil di layar hasil & halaman unduh), melihat fotonya, memilih jumlah lembar, membayar sesuai 'Cara bayar cetak' lalu mencetak. Batas cetak per sesi/event tetap berlaku."><Check checked={!!pr.startButton} onChange={(x) => set(["printing", "startButton"], x)} label="Tampilkan tombol Cetak di layar awal" /></Row>}
         {pr.showButton && pr.startButton && <Row label="Batas waktu cetak lewat kode" hint="Dibatasi: kode hanya berlaku sekian hari sejak sesi dibuat. Selama file masih ada: kode berlaku terus, selama foto hasilnya masih ada di database atau di folder output (folder output tidak dihapus otomatis).">
           <Select value={pr.lookupMode ?? "limited"} onChange={(x) => set(["printing", "lookupMode"], x)} options={[["limited", "Dibatasi hari"], ["forever", "Selama file hasil masih ada"]]} />
-          {(pr.lookupMode ?? "limited") === "limited" && <span className="mt-2 block"><N value={pr.lookupDays ?? 7} min={1} onCommit={(x) => set(["printing", "lookupDays"], Math.min(3650, x))} /> <span className="text-[12px] text-[#55606E]">hari sejak sesi dibuat</span></span>}
+          {(pr.lookupMode ?? "limited") === "limited" && <span className="mt-2 block"><N value={pr.lookupDays ?? 7} min={1} onCommit={(x) => set(["printing", "lookupDays"], Math.min(3650, x))} /> <span className="text-[12px] text-[#6E5550]">hari sejak sesi dibuat</span></span>}
         </Row>}
-        {pr.showButton && <Row label="Harga per lembar (Rp)" hint="Harga SATU lembar cetak tambahan; di layar tamu otomatis dikali jumlah lembar yang dipilih (mis. 3 lembar × Rp 5.000 = Rp 15.000). 0 = gratis (langsung cetak tanpa bayar). Lebih dari 0 = tamu scan QRIS dulu, lunas baru dicetak. Cara bayarnya diatur di bawah, tidak ikut mode pembayaran sesi (voucher / tanpa bayar tetap bisa Add Print berbayar)."><div className="flex items-center gap-3 flex-wrap"><div className="w-40"><NumInput value={pr.price} min={0} step={500} onCommit={(x) => set(["printing", "price"], Math.round(x))} /></div>{!(pr.price > 0) && <span className="text-[12px] font-bold text-[#B81C34]">Sekarang GRATIS: tamu langsung cetak tanpa bayar. Isi harga supaya muncul pembayaran QRIS.</span>}</div></Row>}
+        {pr.showButton && <Row label="Harga per lembar (Rp)" hint="Harga SATU lembar cetak tambahan; di layar tamu otomatis dikali jumlah lembar yang dipilih (mis. 3 lembar × Rp 5.000 = Rp 15.000). 0 = gratis (langsung cetak tanpa bayar). Lebih dari 0 = tamu scan QRIS dulu, lunas baru dicetak. Cara bayarnya diatur di bawah, tidak ikut mode pembayaran sesi (voucher / tanpa bayar tetap bisa Add Print berbayar)."><div className="flex items-center gap-3 flex-wrap"><div className="w-40"><NumInput value={pr.price} min={0} step={500} onCommit={(x) => set(["printing", "price"], Math.round(x))} /></div>{!(pr.price > 0) && <span className="text-[12px] font-bold text-[#8E1217]">Sekarang GRATIS: tamu langsung cetak tanpa bayar. Isi harga supaya muncul pembayaran QRIS.</span>}</div></Row>}
         {pr.showButton && pr.price > 0 && <Row label="Cara bayar cetak" hint="Berlaku untuk Add Print berbayar di akhir sesi, TIDAK tergantung mode pembayaran sesi (voucher saja, tanpa bayar, otomatis, dll). QRIS butuh QRIS aktif & internet; kalau internet mati dan hanya QRIS, tombol disembunyikan. Tunai: tamu membayar ke staf, lalu staf memasukkan PIN kasir (PIN yang sama dengan keluar dari layar penuh) di booth. Transaksi tercatat 'cash' dan ikut ke aplikasi kasir.">
           <Select value={pr.payMethod ?? "qris"} onChange={(x) => set(["printing", "payMethod"], x)} options={[["qris", "QRIS saja"], ["cash", "Tunai saja (konfirmasi PIN kasir)"], ["both", "QRIS dan Tunai (tamu memilih)"]]} />
-          {(pr.payMethod === "cash" || pr.payMethod === "both") && <span className="block text-[12px] font-bold text-[#B81C34] mt-1">Pastikan PIN kasir sudah diatur (Pengaturan Umum, bagian Keyboard &amp; PIN, kolom Security Pin). Tanpa PIN, konfirmasi tunai ditolak.</span>}
+          {(pr.payMethod === "cash" || pr.payMethod === "both") && <span className="block text-[12px] font-bold text-[#8E1217] mt-1">Pastikan PIN kasir sudah diatur (Pengaturan Umum, bagian Keyboard &amp; PIN, kolom Security Pin). Tanpa PIN, konfirmasi tunai ditolak.</span>}
         </Row>}
         <Row label="Mode print di depan" hint="Tamu memilih jumlah cetak di layar bayar, lalu membayar SEKALI: harga sesi + (jumlah cetak × harga per lembar di atas). Selesai foto, cetak otomatis sesuai jumlah yang sudah dibayar. Berlaku untuk bayar QRIS dan mode Foto (bukan GIF/Boomerang/Video). Voucher kasir tidak ikut: cetaknya dibayar lewat tombol Add Print di akhir. Pilihan maksimal = 'Pilihan maks. salinan' di bawah (dikurangi cetak otomatis dan dibatasi 'limit per sesi' bila dinyalakan).">
           <Check checked={!!pr.upfront} onChange={(x) => set(["printing", "upfront"], x)} label="Tamu memilih jumlah cetak di depan dan bayar sekaligus" />
-          {pr.upfront && !(pr.price > 0) && <span className="block text-[12px] font-bold text-[#B81C34] mt-1">Isi dulu "Harga per lembar" di atas (lebih dari 0). Kalau 0, layar pilih cetak tidak muncul.</span>}
+          {pr.upfront && !(pr.price > 0) && <span className="block text-[12px] font-bold text-[#8E1217] mt-1">Isi dulu "Harga per lembar" di atas (lebih dari 0). Kalau 0, layar pilih cetak tidak muncul.</span>}
         </Row>
         <Row label="Cetak ke kedua printer"><Check checked={pr.both} disabled={!pr.second.name} onChange={(x) => set(["printing", "both"], x)} label="Cetak bergantian ke printer utama dan kedua" /></Row>
         <Row label="Putar otomatis"><Check checked={pr.autorotate} onChange={(x) => set(["printing", "autorotate"], x)} label="Orientasi kertas mengikuti orientasi template" /></Row>

@@ -394,7 +394,7 @@ export default function ResultScreen({ session, dispatch }) {
 
   return (
     <div className="kiosk-screen strip-screen h-full w-full overflow-hidden" data-shape={shape}>
-      <div className="absolute inset-0" style={{ background: PAPY_BG }}>{loading || step === "main" ? <PapyDecor top={P("calc(var(--u) * -40)", 0, 0)} bottom={P("calc(var(--u) * -40)", 0, 0)} /> : <PapyDecor />}</div>
+      <div className="absolute inset-0" style={{ background: PAPY_BG }}>{loading || step === "main" ? <PapyDecor top={P(`calc(var(--u) * ${loading ? -40 : -60})`, 0, 0)} bottom={P(`calc(var(--u) * ${loading ? -40 : -58})`, 0, 0)} /> : <PapyDecor />}</div>
 
       <div className={loading ? "strip-stage rl-hide" : "strip-stage"}>
         {loading && (() => {
@@ -482,12 +482,14 @@ export default function ResultScreen({ session, dispatch }) {
         {/* Tab Photo | GIF | Video (kiri bawah panel) */}
         {showTabs && (() => {
           const n = views.length, seg = PL.seg, idx = views.findIndex(([id]) => id === activeView);
+          const w = (i) => seg * (i === 0 ? 1.15 : 0.9); // "Photo" sedikit lebih lebar (sesuai desain)
+          const x = (i) => { let v = 4; for (let k = 0; k < i; k++) v += w(k); return v; };
           return (
-            <div className="res-tabs" role="tablist" style={{ left: U(PL.panel.x - 4), top: U(PL.btnY), width: U(seg * n + 14), height: U(PL.tabH), fontSize: U(PL.tabFs) }}>
-              <div className="res-tabs__on" style={{ left: U(4 + idx * seg), width: U(seg) }} />
+            <div className="res-tabs" role="tablist" style={{ left: U(PL.panel.x - 4), top: U(PL.btnY), width: U(x(n) + 10), height: U(PL.tabH), fontSize: U(PL.tabFs) }}>
+              <div className="res-tabs__on" style={{ left: U(x(idx)), width: U(w(idx)) }} />
               {views.map(([id, label, pending], i) => (
                 <button key={id} type="button" role="tab" aria-selected={id === activeView} disabled={!!pending} onClick={() => { picked.current = true; setView(id); }}
-                  className={`res-tab${id === activeView ? " is-on" : ""}`} style={{ left: U(4 + i * seg), width: U(seg), opacity: pending ? 0.5 : 1 }}>{label}</button>
+                  className={`res-tab${id === activeView ? " is-on" : ""}`} style={{ left: U(x(i)), width: U(w(i)), opacity: pending ? 0.5 : 1 }}>{label}</button>
               ))}
             </div>
           );

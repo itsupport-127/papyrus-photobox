@@ -35,7 +35,7 @@ export default function PaymentLock({ children }) {
     finally { setBusy(false); }
   }
 
-  if (!st) return <Page title="Pembayaran">{err ? <Notice tone="warn">{err}</Notice> : <p className="text-[13px] text-[#6B7684]">Memeriksa…</p>}</Page>;
+  if (!st) return <Page title="Pembayaran">{err ? <Notice tone="warn">{err}</Notice> : <p className="text-[13px] text-[#7F6A64]">Memeriksa…</p>}</Page>;
   if (st.set && !st.unlocked) {
     return (
       <Page title="Pembayaran" subtitle="Menu ini dikunci. Masukkan PIN Pembayaran untuk membuka.">
@@ -43,9 +43,9 @@ export default function PaymentLock({ children }) {
           <form onSubmit={submit} className="p-4 flex flex-wrap items-center gap-2">
             <input type="password" autoFocus autoComplete="off" className={`${inputCls} !w-56`} value={pin} onChange={(e) => { setPin(e.target.value); setErr(null); }} placeholder="PIN Pembayaran" disabled={busy} />
             <Btn variant="primary" type="submit" disabled={busy || !pin}>Buka</Btn>
-            {err && <span className="text-[13px] font-bold text-[#B81E36]">{err}</span>}
+            {err && <span className="text-[13px] font-bold text-[#8E1217]">{err}</span>}
           </form>
-          <p className="px-4 pb-4 text-[12px] text-[#55606E]">Lupa PIN? Tidak bisa direset dari layar ini (supaya aman). Hubungi teknisi: reset lewat perintah di PC booth (lihat README, bagian "Kalau lupa PIN Pembayaran").</p>
+          <p className="px-4 pb-4 text-[12px] text-[#6E5550]">Lupa PIN? Tidak bisa direset dari layar ini (supaya aman). Hubungi teknisi: reset lewat perintah di PC booth (lihat README, bagian "Kalau lupa PIN Pembayaran").</p>
         </Card>
       </Page>
     );
@@ -53,9 +53,9 @@ export default function PaymentLock({ children }) {
   return (
     <>
       {st.set && (
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-3 flex items-center gap-2 text-[12px] text-[#55606E]">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-3 flex items-center gap-2 text-[12px] text-[#6E5550]">
           <span>🔓 Menu Pembayaran terbuka sementara.</span>
-          <button type="button" className="font-bold text-[#E02843] hover:underline" onClick={async () => { await lockPaymentMenu(); load(); }}>Kunci sekarang</button>
+          <button type="button" className="font-bold text-[#C12128] hover:underline" onClick={async () => { await lockPaymentMenu(); load(); }}>Kunci sekarang</button>
         </div>
       )}
       {children}
@@ -100,9 +100,9 @@ export function PaymentPinCard() {
         <div className="flex flex-wrap items-center gap-2">
           <Btn variant="primary" onClick={save} disabled={busy || !pin}>{set ? "Ganti PIN" : "Buat PIN"}</Btn>
           {set && <Btn variant="danger" onClick={remove} disabled={busy}>Hapus PIN</Btn>}
-          {msg && <span className={`text-[13px] font-bold ${msg.err ? "text-[#B81E36]" : "text-[#1F7A3F]"}`}>{msg.t}</span>}
+          {msg && <span className={`text-[13px] font-bold ${msg.err ? "text-[#8E1217]" : "text-[#1F7A3F]"}`}>{msg.t}</span>}
         </div>
-        {set && <p className="text-[12px] text-[#6B7684]">Lupa PIN? Tidak bisa dilihat ulang. Hubungi pemilik sistem untuk mengatur ulang lewat pengaturan di folder data aplikasi.</p>}
+        {set && <p className="text-[12px] text-[#7F6A64]">Lupa PIN? Tidak bisa dilihat ulang. Hubungi pemilik sistem untuk mengatur ulang lewat pengaturan di folder data aplikasi.</p>}
       </div>
     </Card>
   );

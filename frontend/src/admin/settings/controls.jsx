@@ -7,10 +7,10 @@ import { Btn, Switch } from "../ui";
 export function Row({ label, hint, children }) {
   return (
     <div data-row className="grid grid-cols-[210px_1fr] gap-x-4 items-start py-1.5">
-      <div className="text-[13px] text-[#181B23] text-right pt-1.5">{label}</div>
+      <div className="text-[13px] text-[#3B2420] text-right pt-1.5">{label}</div>
       <div className="min-w-0">
         {children}
-        {hint && <p className="text-[12px] text-[#6B7684] mt-1">{hint}</p>}
+        {hint && <p className="text-[12px] text-[#7F6A64] mt-1">{hint}</p>}
       </div>
     </div>
   );
@@ -31,8 +31,8 @@ export function Select({ value, onChange, options, className = "" }) {
 export function Color({ value, onChange }) {
   return (
     <div className="flex items-center gap-2">
-      <input type="color" value={value} onChange={(e) => onChange(e.target.value.toUpperCase())} className="h-8 w-20 bg-transparent border border-[#C7D0DA] p-0.5 cursor-pointer" />
-      <span className="text-[12px] text-[#6B7684] font-mono">{value}</span>
+      <input type="color" value={value} onChange={(e) => onChange(e.target.value.toUpperCase())} className="h-8 w-20 bg-transparent border border-[#D3C7AA] p-0.5 cursor-pointer" />
+      <span className="text-[12px] text-[#7F6A64] font-mono">{value}</span>
     </div>
   );
 }
@@ -41,7 +41,7 @@ export function Range({ value, min, max, step = 1, unit = "", onChange, width = 
   return (
     <div className="flex items-center gap-3 pt-1.5">
       <input type="range" className={width} min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} />
-      <span className="text-[13px] text-[#181B23] tabular-nums w-14">{value}{unit}</span>
+      <span className="text-[13px] text-[#3B2420] tabular-nums w-14">{value}{unit}</span>
     </div>
   );
 }
@@ -65,7 +65,7 @@ export function ImagePicker({ value, onChange, onError }) {
   return (
     <div className="flex items-center gap-2">
       <input ref={ref} type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={pick} className="hidden" />
-      {src && <img src={src} alt="" className="h-10 w-16 object-cover border border-[#C7D0DA]" />}
+      {src && <img src={src} alt="" className="h-10 w-16 object-cover border border-[#D3C7AA]" />}
       <input readOnly className={inputCls} value={value ? decodeURIComponent(value.split("/").pop()) : ""} placeholder="(belum ada gambar)" />
       <Btn onClick={() => ref.current.click()} disabled={busy}>{busy ? "..." : "Browse"}</Btn>
       <Btn onClick={() => onChange("")} disabled={!value}>Clear</Btn>

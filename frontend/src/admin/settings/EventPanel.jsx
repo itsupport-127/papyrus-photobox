@@ -59,13 +59,13 @@ export default function EventPanel({ onStarted }) {
   return (
     <>
       <Row label="Event berjalan" hint="Satu booth = satu event berjalan. Sesi, transaksi & voucher baru otomatis diberi tanda event ini, dan batas cetak 'per event' dihitung sejak event dimulai.">
-        {!data ? <span className="text-[#6B7684] text-[13px]">Memuat…</span> : cur ? (
+        {!data ? <span className="text-[#7F6A64] text-[13px]">Memuat…</span> : cur ? (
           <div className="text-[13px]">
             <div className="font-bold text-[15px]">{cur.name}</div>
-            <div className="text-[#55606E]">Mulai {fmtDt(cur.started_at)} · {cur.sessions} sesi · {cur.transactions} transaksi ({rp(cur.revenue)}) · {cur.prints} lembar cetak · {cur.vouchers} voucher</div>
+            <div className="text-[#6E5550]">Mulai {fmtDt(cur.started_at)} · {cur.sessions} sesi · {cur.transactions} transaksi ({rp(cur.revenue)}) · {cur.prints} lembar cetak · {cur.vouchers} voucher</div>
             <div className="mt-2 flex gap-2"><Btn onClick={end} disabled={busy}>Akhiri event</Btn><Btn onClick={() => rename(cur)} disabled={busy}>Ubah nama</Btn></div>
           </div>
-        ) : <span className="text-[13px] text-[#55606E]">Belum ada event berjalan. Sesi tercatat sebagai "Tanpa event" dan batas cetak per event menghitung semua cetakan.</span>}
+        ) : <span className="text-[13px] text-[#6E5550]">Belum ada event berjalan. Sesi tercatat sebagai "Tanpa event" dan batas cetak per event menghitung semua cetakan.</span>}
       </Row>
       <Row label={cur ? "Mulai event baru" : "Mulai event"} hint="Memulai event baru otomatis mengakhiri event yang berjalan. Judul layar Start ikut berubah ke nama event.">
         <div className="flex flex-wrap items-center gap-2">
@@ -73,15 +73,15 @@ export default function EventPanel({ onStarted }) {
           <Btn onClick={start} disabled={busy}>{cur ? "Mulai event baru" : "Mulai event"}</Btn>
         </div>
         {cur && <div className="mt-2"><Check checked={stopV} onChange={setStopV} label="Hentikan voucher dari event sebelumnya" hint="Voucher dari kasir / POS tidak ikut dihentikan (pelanggan yang sudah membayar tidak boleh ditolak)." /></div>}
-        {msg && <p className={`mt-2 text-[13px] ${msg.err ? "text-[#B81C34]" : "text-[#1B7F3B]"}`}>{msg.t}</p>}
+        {msg && <p className={`mt-2 text-[13px] ${msg.err ? "text-[#8E1217]" : "text-[#1B7F3B]"}`}>{msg.t}</p>}
       </Row>
       {data?.past?.length > 0 && (
         <Row label="Event sebelumnya">
-          <div className="text-[12px] text-[#55606E] space-y-1">
+          <div className="text-[12px] text-[#6E5550] space-y-1">
             {(showAll ? data.past : data.past.slice(0, 6)).map((e) => (
               <div key={e.id} className="flex items-center gap-2">
-                <span><b className="text-[#181B23]">{e.name}</b> · {fmtDt(e.started_at)} s/d {fmtDt(e.ended_at)} · {e.sessions} sesi · {rp(e.revenue)} · {e.prints} cetak</span>
-                <button type="button" disabled={busy} onClick={() => rename(e)} className="text-[#4082AE] text-[12px] underline">Ubah nama</button>
+                <span><b className="text-[#3B2420]">{e.name}</b> · {fmtDt(e.started_at)} s/d {fmtDt(e.ended_at)} · {e.sessions} sesi · {rp(e.revenue)} · {e.prints} cetak</span>
+                <button type="button" disabled={busy} onClick={() => rename(e)} className="text-[#C12128] text-[12px] underline">Ubah nama</button>
                 {!e.sessions && !e.transactions && !e.vouchers && <button type="button" disabled={busy} onClick={() => remove(e)} className="text-red-600 text-[12px] underline" title="Event kosong: aman dihapus">Hapus</button>}
               </div>
             ))}

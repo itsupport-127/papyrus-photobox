@@ -1,4 +1,4 @@
-import Backdrop from "../components/Backdrop";
+import PapyDecor, { PAPY_BG } from "../components/PapyDecor";
 import BrandLogo from "../components/BrandLogo";
 import React, { useEffect, useState } from "react";
 import { getAuthStatus, setupFirstAdmin, login } from "../services/authService";
@@ -49,23 +49,23 @@ export default function LoginScreen({ onAuthenticated }) {
 
   if (checking) {
     return (
-      <div className="kiosk-root h-screen w-screen flex items-center justify-center">
-        <Backdrop />
-        <p className="relative z-10 font-bold italic">Memeriksa status...</p>
+      <div className="papy-login h-screen w-screen flex items-center justify-center" style={{ background: PAPY_BG }}>
+        <PapyDecor />
+        <p className="relative z-10 text-[#C12128]" style={{ fontFamily: "Instrument Serif, Georgia, serif", fontSize: 24 }}>Memeriksa status...</p>
       </div>
     );
   }
 
   return (
-    <div className="kiosk-root h-screen w-screen flex flex-col items-center justify-center p-4 overflow-y-auto">
-      <Backdrop />
+    <div className="papy-login relative h-screen w-screen flex flex-col items-center justify-center p-4 overflow-y-auto" style={{ background: PAPY_BG }}>
+      <PapyDecor />
       <BrandLogo draggable={false} className="relative z-10 w-[min(260px,60vw)] h-auto mb-4 select-none" />
       <form onSubmit={handleSubmit} className="modal-card relative z-10 p-6 sm:p-8 w-full max-w-sm flex flex-col gap-4">
         <h1 className="display-h3 text-center">
           {needsSetup ? "Setup Akun Super Admin" : "Login Admin / Kasir"}
         </h1>
         {needsSetup && (
-          <p className="text-xs sm:text-sm text-[#6B7684] text-center -mt-2">
+          <p className="text-xs sm:text-sm text-[#7F6A64] text-center -mt-2">
             Ini cuma muncul sekali di awal. Akun ini adalah Super Admin: satu-satunya yang bisa membuat akun lain dan mengatur hak akses.
           </p>
         )}
@@ -74,23 +74,23 @@ export default function LoginScreen({ onAuthenticated }) {
           <label className="flex flex-col gap-1 text-sm">
             Nama Toko
             <input type="text" value={storeName} onChange={(e) => setStoreName(e.target.value)}
-              placeholder="Misal: PAPYRUS Malioboro" className="border-2 border-[#C7D0DA] focus:border-[#4082AE] outline-none rounded-xl px-3 py-2" />
+              placeholder="Misal: PAPYRUS Malioboro" className="border-2 border-[#D3C7AA] focus:border-[#C12128] outline-none rounded-xl px-3 py-2" />
           </label>
         )}
 
         <label className="flex flex-col gap-1 text-sm">
           Username
           <input type="text" value={username} onChange={(e) => setUsername(e.target.value)}
-            required className="border-2 border-[#C7D0DA] focus:border-[#4082AE] outline-none rounded-xl px-3 py-2" />
+            required className="border-2 border-[#D3C7AA] focus:border-[#C12128] outline-none rounded-xl px-3 py-2" />
         </label>
 
         <label className="flex flex-col gap-1 text-sm">
-          Password {needsSetup && <span className="text-[#55606E]">(min. 6 karakter)</span>}
+          Password {needsSetup && <span className="text-[#6E5550]">(min. 6 karakter)</span>}
           <input type="password" value={password} onChange={(e) => setPassword(e.target.value)}
-            required minLength={needsSetup ? 6 : undefined} className="border-2 border-[#C7D0DA] focus:border-[#4082AE] outline-none rounded-xl px-3 py-2" />
+            required minLength={needsSetup ? 6 : undefined} className="border-2 border-[#D3C7AA] focus:border-[#C12128] outline-none rounded-xl px-3 py-2" />
         </label>
 
-        {error && <p className="text-[#E02843] font-bold text-sm">{error}</p>}
+        {error && <p className="text-[#C12128] font-bold text-sm">{error}</p>}
 
         <button type="submit" disabled={loading}
           className="btn-pop btn-flash mt-2 px-6 py-3">

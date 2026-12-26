@@ -44,13 +44,13 @@ export default function PaymentModeCard({ canEdit = true }) {
               key={m.id}
               disabled={busy || !pay || !canEdit}
               onClick={() => choose(m.id)}
-              className={`text-left p-3 border ${active ? "border-[#4082AE] bg-[#DCEBF6]" : "border-[#C7D0DA] bg-[#F4F7FA] hover:bg-[#FFFFFF]"} disabled:opacity-60`}
+              className={`text-left p-3 border ${active ? "border-[#C12128] bg-[#F2D6D4]" : "border-[#D3C7AA] bg-[#F4EFE1] hover:bg-[#FFFFFF]"} disabled:opacity-60`}
             >
-              <div className="flex items-center gap-2 text-[14px] text-[#181B23]">
-                <span className={`w-3.5 h-3.5 rounded-full border-2 ${active ? "border-[#4082AE] bg-[#4082AE]" : "border-[#C7D0DA]"}`} />
+              <div className="flex items-center gap-2 text-[14px] text-[#3B2420]">
+                <span className={`w-3.5 h-3.5 rounded-full border-2 ${active ? "border-[#C12128] bg-[#C12128]" : "border-[#D3C7AA]"}`} />
                 {m.title}
               </div>
-              <p className="text-[12px] text-[#55606E] mt-1">{m.desc}</p>
+              <p className="text-[12px] text-[#6E5550] mt-1">{m.desc}</p>
             </button>
           );
         })}
@@ -58,10 +58,10 @@ export default function PaymentModeCard({ canEdit = true }) {
 
       {!canEdit && <div className="mt-3"><Notice tone="info">Akunmu hanya bisa melihat mode pembayaran. Minta Super Admin untuk hak "Ganti mode pembayaran".</Notice></div>}
       {pay && (
-        <p className="text-[13px] text-[#262A38] mt-3">
+        <p className="text-[13px] text-[#4A302B] mt-3">
           Yang tampil di booth sekarang:{" "}
-          <b className="text-[#181B23]">{pay.methods.map((x) => METHOD_LABEL[x]).join(" + ")}</b>
-          <span className="text-[#6B7684]"> · internet {pay.online ? "tersambung" : "terputus"}</span>
+          <b className="text-[#3B2420]">{pay.methods.map((x) => METHOD_LABEL[x]).join(" + ")}</b>
+          <span className="text-[#7F6A64]"> · internet {pay.online ? "tersambung" : "terputus"}</span>
         </p>
       )}
       {pay?.notice && <div className="mt-2"><Notice tone="warn">{pay.notice}</Notice></div>}

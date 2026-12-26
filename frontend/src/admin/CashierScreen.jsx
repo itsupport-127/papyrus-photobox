@@ -37,13 +37,13 @@ export default function CashierScreen({ onLogout }) {
   }
 
   return (
-    <div className="h-screen w-screen bg-[#F4F7FA] text-[#181B23] flex flex-col items-center p-6 sm:p-10 overflow-y-auto">
+    <div className="h-screen w-screen bg-[#F4EFE1] text-[#3B2420] flex flex-col items-center p-6 sm:p-10 overflow-y-auto">
       <div className="w-full max-w-md flex justify-between items-center mb-8">
         <div>
           <p className="font-bold">{user?.username}</p>
-          <p className="eyebrow !text-[#6B7684] !text-xs">Kasir</p>
+          <p className="eyebrow !text-[#7F6A64] !text-xs">Kasir</p>
         </div>
-        <button onClick={handleLogout} className="btn-pop btn-outline !border-[#181B23] !text-[#181B23] px-4 py-2 text-sm">Keluar</button>
+        <button onClick={handleLogout} className="btn-pop btn-outline !border-[#3B2420] !text-[#3B2420] px-4 py-2 text-sm">Keluar</button>
       </div>
 
       <h1 className="display-h2 mb-6">Generate Kode Voucher</h1>
@@ -54,12 +54,12 @@ export default function CashierScreen({ onLogout }) {
 
       <div className="w-full max-w-md flex flex-col gap-2">
         {vouchers.map((code, i) => (
-          <div key={i} className="bg-white border border-[#D5DCE4] rounded-[20px] px-4 py-3 flex justify-between items-center">
+          <div key={i} className="bg-white border border-[#DDD2B8] rounded-[20px] px-4 py-3 flex justify-between items-center">
             <span className="font-mono text-xl tracking-widest">{code}</span>
             {i === 0 && <span className="text-xs font-bold bg-[#FFD23F] text-[#3A2E00] px-2 py-1 rounded-full">Baru</span>}
           </div>
         ))}
-        {vouchers.length === 0 && <p className="text-center text-[#6B7684] text-sm">Belum ada kode dibuat sesi ini.</p>}
+        {vouchers.length === 0 && <p className="text-center text-[#7F6A64] text-sm">Belum ada kode dibuat sesi ini.</p>}
       </div>
     </div>
   );
