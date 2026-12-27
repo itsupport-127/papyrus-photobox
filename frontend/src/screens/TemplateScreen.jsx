@@ -96,7 +96,8 @@ function TemplateList({ session, dispatch, templates, category }) {
         pad: { l: 29, gap: 61 }, cardH: 368, cardMaxW: 1e9, price: 22, tabs: { center: 864, max: 1400, top: 235 }, back: { left: 107, top: 918 }, next: { left: 1397, top: 918 }, empty: 28 }; // keterangan diisi admin di Kelola Kategori; kosong = hanya pil judul
 
   // Baki selebar panel (dikurangi tepi luar renda yang transparan) supaya template meluncur masuk/keluar DI BAWAH renda
-  const wide = { left: L.panel.left + 6, width: L.panel.width - 32 };
+  const k = Math.round((L.tray.left - L.panel.left) * 0.5); // tepi potong = tengah ketebalan renda, supaya tidak ada yang mengintip di luar renda
+  const wide = { left: L.panel.left + k, width: L.panel.width - 2 * k };
   const offL = L.tray.left - wide.left, offR = wide.left + wide.width - (L.tray.left + L.tray.width);
 
   // Geser dengan mouse (layar sentuh sudah bisa swipe) + roda mouse jadi geser horizontal

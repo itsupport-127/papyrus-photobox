@@ -9,11 +9,11 @@ import { parseCube, cubeToStrip, canvasToPngBlob } from "../../utils/lut";
 import { uploadSettingsAsset, API_BASE } from "../../services/settingsService";
 import { RotateCcw, Upload } from "lucide-react";
 import { confirmBox } from "../feedback";
+import FilterViewer from "./FilterViewer";
+import sampleImg from "../../assets/papy/filter-sample.jpg";
 
-// Gambar contoh (berwarna-warni) untuk melihat efek filter
-const SAMPLE = "data:image/svg+xml;utf8," + encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160" viewBox="0 0 240 160"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7EC8F5"/><stop offset="1" stop-color="#E9F6FF"/></linearGradient></defs><rect width="240" height="160" fill="url(#g)"/><circle cx="196" cy="34" r="20" fill="#FFC93C"/><rect y="118" width="240" height="42" fill="#5FB36B"/><circle cx="96" cy="74" r="30" fill="#F2B38E"/><rect x="62" y="102" width="68" height="58" rx="22" fill="#C12128"/><circle cx="86" cy="70" r="4" fill="#3A2E00"/><circle cx="106" cy="70" r="4" fill="#3A2E00"/><path d="M84 84q12 10 24 0" stroke="#3A2E00" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="30" cy="120" r="14" fill="#FDB533"/><rect x="150" y="90" width="44" height="40" fill="#C12128"/></svg>`
-);
+// Foto contoh bawaan untuk melihat efek filter (bisa diganti admin lewat "Ganti foto contoh")
+const SAMPLE = sampleImg;
 
 const SLIDERS = [
   ["brightness", "Kecerahan", 0, 200, "%"],
@@ -42,6 +42,7 @@ export default function SettingsFilters({ s, set, only }) {
   const inTab = (f) => tab === "all" || (tab === "none" ? !f.category : f.category === tab);
   const renameCat = async () => { const n = ((await askText({ title: "Nama baru kategori", value: tab })) || "").trim().slice(0, 24); if (n && n !== tab) { save(list.map((f) => (f.category === tab ? { ...f, category: n } : f))); setTab(n); } };
   const removeCat = async () => { if (await confirmBox(`Hapus kategori "${tab}"? Filternya tidak dihapus, hanya jadi tanpa kategori.`)) { save(list.map((f) => (f.category === tab ? { ...f, category: "" } : f))); setTab("all"); } };
+  const [view, setView] = useState(null); // indeks filter yang dibuka di pelihat penuh
   const [busy, setBusy] = useState(false);
   const [importErr, setImportErr] = useState(null);
   const samplePath = s.editor?.samplePhoto || "";
@@ -58,7 +59,7 @@ export default function SettingsFilters({ s, set, only }) {
     catch (err) { setSampleErr(err.message); }
     finally { setBusy(false); }
   }
-  const thumb = (f, className) => <FilteredImg src={sampleSrc} filterId={f.id} lut={f.lut ?? null} params={f.p} maxSide={400} className={className} style={{ objectFit: "cover" }} />;
+  const thumb = (f, className) => <FilteredImg src={sampleSrc} filterId={f.id} lut={f.lut ?? null} params={f.p} maxSide={400} className={className} style={{ objectFit: "cover", objectPosition: "50% 42%" }} />;
 
   // Impor LUT .cube: parse -> strip PNG -> unggah -> jadi filter baru
   async function importCube(e) {
@@ -177,7 +178,7 @@ export default function SettingsFilters({ s, set, only }) {
               <div key={f.id} className={`border ${isOpen ? "border-[#C12128]" : "border-[#DDD2B8]"} bg-white rounded-lg`}>
                 <div className="flex items-center gap-3 p-2.5">
                   <input type="checkbox" className="shrink-0" checked={sel.has(f.id)} onChange={() => toggleSel(f.id)} aria-label={`Pilih ${f.label}`} />
-                  <div className="w-20 h-[53px] rounded overflow-hidden flex-shrink-0 bg-[#ddd]" style={{ opacity: f.enabled ? 1 : 0.4 }}>{thumb(f, "w-full h-full")}</div>
+                  <button type="button" onClick={() => setView(i)} title="Klik untuk lihat penuh & bandingkan" aria-label={`Lihat penuh ${f.label}`} className="w-20 h-[53px] rounded overflow-hidden flex-shrink-0 bg-[#ddd] cursor-zoom-in" style={{ opacity: f.enabled ? 1 : 0.4 }}>{thumb(f, "w-full h-full")}</button>
                   <input className="flex-1 min-w-0 bg-[#F4EFE1] border border-[#D3C7AA] text-[#3B2420] px-2 py-1 text-[13px] outline-none focus:border-[#C12128]" value={f.label} maxLength={24} onChange={(e) => patch(i, { label: e.target.value })} aria-label="Nama filter" />
                   <input list="filter-cats" className="w-32 bg-[#F4EFE1] border border-[#D3C7AA] text-[#3B2420] px-2 py-1 text-[12px] outline-none focus:border-[#C12128]" placeholder="Kategori" value={f.category || ""} maxLength={24} onChange={(e) => patch(i, { category: e.target.value })} aria-label="Kategori filter" />
                   <Check checked={f.enabled} onChange={(v) => patch(i, { enabled: v })} label="Tampil" />
@@ -190,8 +191,8 @@ export default function SettingsFilters({ s, set, only }) {
                 {isOpen && (
                   <div className="border-t border-[#DDD2B8] p-3 grid md:grid-cols-[260px_1fr] gap-4">
                     <div>
-                      <div className="rounded overflow-hidden bg-[#ddd]">{thumb(f, "w-full")}</div>
-                      <p className="text-[11px] text-[#7F6A64] mt-1">{f.lut ? `LUT .cube (${f.lut.size}³)` : "Filter manual"}</p>
+                      <button type="button" onClick={() => setView(i)} title="Klik untuk lihat penuh & bandingkan" className="block w-full rounded overflow-hidden bg-[#ddd] cursor-zoom-in">{thumb(f, "w-full aspect-[3/2]")}</button>
+                      <p className="text-[11px] text-[#7F6A64] mt-1">Klik gambar = lihat penuh. {f.lut ? `LUT .cube (${f.lut.size}³)` : "Filter manual"}</p>
                     </div>
                     <div className="flex flex-col gap-1">
                       {f.lut ? (
@@ -230,6 +231,7 @@ export default function SettingsFilters({ s, set, only }) {
         {importErr && <div className="mt-2"><Notice tone="error">{importErr}</Notice></div>}
         <p className="text-[12px] text-[#7F6A64] mt-2">LUT .cube = format standar warna (DaVinci Resolve, Lightroom, Photoshop, dll). Bisa pilih banyak file sekaligus, atau satu FOLDER lewat “Impor folder LUT” (nama subfolder otomatis jadi kategori, mis. Warm/a.cube → kategori Warm); dukung LUT 3D (disarankan) dan 1D. {list.length}/{MAX_FILTERS} filter. Jangan lupa tekan “Simpan” di bawah. Kalau lebih dari 6 filter aktif, daftar di layar tamu bisa digulir.</p>
       </Card>)}
+      {view !== null && <FilterViewer list={list} index={Math.min(view, list.length - 1)} src={sampleSrc} onIndex={setView} onClose={() => setView(null)} />}
       <Notice tone="info">Filter yang sama dipakai untuk pratinjau di layar dan hasil akhir (cetak/unduh), jadi tampilannya selalu sama.</Notice>
     </>
   );

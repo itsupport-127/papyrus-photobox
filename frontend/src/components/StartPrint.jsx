@@ -51,6 +51,22 @@ export default function StartPrint({ onClose }) {
   const cashRef = useRef(cashOpen); cashRef.current = cashOpen;
 
   const clean = (c) => c.toUpperCase().replace(/[^23456789A-HJ-NP-Z]/g, "");
+  // Tempel (Ctrl+V / klik kanan > Tempel / tombol "Tempel"): ambil kode dari teks yang ditempel (spasi/strip diabaikan).
+  const applyPasted = (text) => {
+    const c = clean(String(text || "")).slice(0, 10);
+    if (!c) { setErr(tr("Teks yang ditempel bukan kode unduh.", { id: "Teks yang ditempel bukan kode unduh.", en: "The pasted text is not a download code." })); return; }
+    setErr(""); setCode(c);
+  };
+  const pasteFromButton = async () => {
+    try { applyPasted(await navigator.clipboard.readText()); }
+    catch { setErr(tr("Tidak bisa membaca clipboard. Tekan Ctrl+V untuk menempel.", { id: "Tidak bisa membaca clipboard. Tekan Ctrl+V untuk menempel.", en: "Cannot read the clipboard. Press Ctrl+V to paste." })); }
+  };
+  useEffect(() => {
+    if (cashOpen || step !== "code") return undefined;
+    const onPaste = (e) => { e.preventDefault(); e.stopPropagation(); applyPasted(e.clipboardData?.getData("text")); };
+    window.addEventListener("paste", onPaste, true);
+    return () => window.removeEventListener("paste", onPaste, true);
+  });
   // Keyboard fisik + penahan ketikan: selama jendela ini terbuka, ketikan TIDAK boleh sampai ke layar awal (S / Spasi = pemicu Start).
   // Saat kotak PIN terbuka, ketikan dibiarkan lewat supaya PIN bisa diketik.
   useEffect(() => {
@@ -123,7 +139,7 @@ export default function StartPrint({ onClose }) {
   const cancelQris = () => { ticket.current++; setStep("pick"); };
 
   const maxN = Math.max(1, Math.min(found?.room ?? 9, pcfg.copies || 9, 9));
-  const card = "bg-[#F4F7FA] text-[#181B23] w-full max-w-xl max-h-[94vh] overflow-auto p-6 shadow-2xl border border-[#C7D0DA]";
+  const card = "bg-[#F4EFE1] text-[#3B2420] w-full max-w-xl max-h-[94vh] overflow-auto p-6 shadow-2xl border border-[#D3C7AA]";
   const btn = "px-6 py-4 text-lg font-bold";
 
   return createPortal(
@@ -131,40 +147,42 @@ export default function StartPrint({ onClose }) {
       <div className={card}>
         <div className="flex items-start justify-between mb-3">
           <h2 className="text-2xl font-extrabold">{tr("Cetak foto", { id: "Cetak foto", en: "Print photo" })}</h2>
-          {step !== "busy" && <button type="button" onClick={() => { ticket.current++; onClose(); }} className="px-4 py-2 bg-[#E8EEF4] hover:bg-[#DCE5EE] font-bold" aria-label={tr("Tutup", { id: "Tutup", en: "Close" })}>{tr("Tutup", { id: "Tutup", en: "Close" })}</button>}
+          {step !== "busy" && <button type="button" onClick={() => { ticket.current++; onClose(); }} className="px-4 py-2 bg-[#EAE2CD] hover:bg-[#E3D9BF] font-bold" aria-label={tr("Tutup", { id: "Tutup", en: "Close" })}>{tr("Tutup", { id: "Tutup", en: "Close" })}</button>}
         </div>
 
         {step === "code" && (<>
           <p className="mb-2 text-base">{tr("Masukkan ", { id: "Masukkan ", en: "Enter your " })}<b>{tr("kode unduh", { id: "kode unduh", en: "download code" })}</b>{tr(" (10 huruf/angka di layar hasil atau halaman unduh foto Anda).", { id: " (10 huruf/angka di layar hasil atau halaman unduh foto Anda).", en: " (10 letters/numbers on the result screen or your photo download page)." })}</p>
-          <div className="mb-2 border-2 border-[#C7D0DA] bg-white text-center text-3xl tracking-widest py-3 font-mono min-h-[64px]">{fmtCode(clean(code)) || <span className="text-[#9AA5B1]">{tr("KODE UNDUH", { id: "KODE UNDUH", en: "DOWNLOAD CODE" })}</span>}</div>
-          {err && <p className="mb-2 text-[#B81C34] font-bold">{err}</p>}
+          <div className="relative mb-2 border-2 border-[#D3C7AA] bg-[#FFFDF6] text-center text-3xl tracking-widest py-3 px-24 font-mono min-h-[64px]">{fmtCode(clean(code)) || <span className="text-[#9A8680]">{tr("KODE UNDUH", { id: "KODE UNDUH", en: "DOWNLOAD CODE" })}</span>}
+            <button type="button" onClick={pasteFromButton} className="absolute right-2 top-1/2 -translate-y-1/2 px-3 py-2 text-base tracking-normal font-sans font-bold bg-[#EAE2CD] border-2 border-[#D3C7AA] rounded">{tr("Tempel", { id: "Tempel", en: "Paste" })}</button>
+          </div>
+          {err && <p className="mb-2 text-[#8E1217] font-bold">{err}</p>}
           <OnScreenKeyboard value={clean(code)} onChange={(v) => setCode(clean(v).slice(0, 10))} maxLength={10} keyW={56} keyH={52} keyGap={6} />
-          <button type="button" onClick={lookup} disabled={clean(code).length !== 10} className={`${btn} mt-3 w-full bg-[#E02843] text-white disabled:opacity-40`}>{tr("Cari foto", { id: "Cari foto", en: "Find photo" })}</button>
+          <button type="button" onClick={lookup} disabled={clean(code).length !== 10} className={`${btn} mt-3 w-full bg-[#C12128] text-white disabled:opacity-40`}>{tr("Cari foto", { id: "Cari foto", en: "Find photo" })}</button>
         </>)}
 
         {step === "busy" && <p className="py-10 text-center text-xl font-bold">{msg?.t || tr("Mohon tunggu…", { id: "Mohon tunggu…", en: "Please wait…" })}</p>}
 
         {step === "pick" && found && (<>
-          <img src={found.preview} alt={tr("Foto Anda", { id: "Foto Anda", en: "Your photo" })} className="mx-auto max-h-[42vh] object-contain border border-[#C7D0DA] bg-white" draggable={false} />
+          <img src={found.preview} alt={tr("Foto Anda", { id: "Foto Anda", en: "Your photo" })} className="mx-auto max-h-[42vh] object-contain border border-[#D3C7AA] bg-white" draggable={false} />
           <div className="flex items-center justify-center gap-4 my-4">
-            <button type="button" onClick={() => setCopies((c) => Math.max(1, c - 1))} className="w-14 h-14 bg-[#E8EEF4] text-3xl font-bold" aria-label={tr("Kurangi", { id: "Kurangi", en: "Decrease" })}>−</button>
-            <div className="text-center min-w-[9rem]"><div className="text-3xl font-extrabold">{tr("{n} lembar", { id: "{n} lembar", en: "{n} sheets" }, { n: copies })}</div><div className="text-base text-[#55606E]">{price > 0 ? rp(price * copies) : tr("Gratis", { id: "Gratis", en: "Free" })}</div></div>
-            <button type="button" onClick={() => setCopies((c) => Math.min(maxN, c + 1))} className="w-14 h-14 bg-[#E8EEF4] text-3xl font-bold" aria-label={tr("Tambah", { id: "Tambah", en: "Increase" })}>+</button>
+            <button type="button" onClick={() => setCopies((c) => Math.max(1, c - 1))} className="w-14 h-14 bg-[#EAE2CD] text-3xl font-bold" aria-label={tr("Kurangi", { id: "Kurangi", en: "Decrease" })}>−</button>
+            <div className="text-center min-w-[9rem]"><div className="text-3xl font-extrabold">{tr("{n} lembar", { id: "{n} lembar", en: "{n} sheets" }, { n: copies })}</div><div className="text-base text-[#6E5550]">{price > 0 ? rp(price * copies) : tr("Gratis", { id: "Gratis", en: "Free" })}</div></div>
+            <button type="button" onClick={() => setCopies((c) => Math.min(maxN, c + 1))} className="w-14 h-14 bg-[#EAE2CD] text-3xl font-bold" aria-label={tr("Tambah", { id: "Tambah", en: "Increase" })}>+</button>
           </div>
-          {err && <p className="mb-2 text-center text-[#B81C34] font-bold">{err}</p>}
+          {err && <p className="mb-2 text-center text-[#8E1217] font-bold">{err}</p>}
           <div className="flex gap-3">
-            <button type="button" onClick={() => { setErr(""); setStep("code"); }} className={`${btn} flex-1 bg-[#E8EEF4]`}>{tr("Ganti kode", { id: "Ganti kode", en: "Change code" })}</button>
-            <button type="button" onClick={proceed} className={`${btn} flex-1 bg-[#E02843] text-white`}>{price > 0 ? tr("Bayar & cetak", { id: "Bayar & cetak", en: "Pay & print" }) : tr("Cetak", { id: "Cetak", en: "Print" })}</button>
+            <button type="button" onClick={() => { setErr(""); setStep("code"); }} className={`${btn} flex-1 bg-[#EAE2CD]`}>{tr("Ganti kode", { id: "Ganti kode", en: "Change code" })}</button>
+            <button type="button" onClick={proceed} className={`${btn} flex-1 bg-[#C12128] text-white`}>{price > 0 ? tr("Bayar & cetak", { id: "Bayar & cetak", en: "Pay & print" }) : tr("Cetak", { id: "Cetak", en: "Print" })}</button>
           </div>
         </>)}
 
         {step === "choose" && (<>
-          <p className="text-center text-xl font-bold mb-4">{tr("{n} lembar = {amt}", { id: "{n} lembar = {amt}", en: "{n} sheets = {amt}" }, { n: copies, amt: rp(price * copies) })}<br /><span className="text-base font-semibold text-[#55606E]">{tr("Pilih cara bayar", { id: "Pilih cara bayar", en: "Choose a payment method" })}</span></p>
+          <p className="text-center text-xl font-bold mb-4">{tr("{n} lembar = {amt}", { id: "{n} lembar = {amt}", en: "{n} sheets = {amt}" }, { n: copies, amt: rp(price * copies) })}<br /><span className="text-base font-semibold text-[#6E5550]">{tr("Pilih cara bayar", { id: "Pilih cara bayar", en: "Choose a payment method" })}</span></p>
           <div className="flex gap-3">
-            <button type="button" onClick={startQris} className={`${btn} flex-1 bg-[#E02843] text-white`}>QRIS</button>
-            <button type="button" onClick={() => setCashOpen(true)} className={`${btn} flex-1 bg-[#181B23] text-white`}>{tr("Tunai", { id: "Tunai", en: "Cash" })}</button>
+            <button type="button" onClick={startQris} className={`${btn} flex-1 bg-[#C12128] text-white`}>QRIS</button>
+            <button type="button" onClick={() => setCashOpen(true)} className={`${btn} flex-1 bg-[#3B2420] text-white`}>{tr("Tunai", { id: "Tunai", en: "Cash" })}</button>
           </div>
-          <button type="button" onClick={() => setStep("pick")} className="mt-3 w-full py-3 bg-[#E8EEF4] font-bold">{tr("Kembali", { id: "Kembali", en: "Back" })}</button>
+          <button type="button" onClick={() => setStep("pick")} className="mt-3 w-full py-3 bg-[#EAE2CD] font-bold">{tr("Kembali", { id: "Kembali", en: "Back" })}</button>
         </>)}
 
         {step === "qris" && (<>
@@ -172,13 +190,13 @@ export default function StartPrint({ onClose }) {
           <div className="mx-auto w-64 h-64 bg-white p-2 flex items-center justify-center">
             {!qr ? <span className="font-bold">{tr("Membuat QRIS…", { id: "Membuat QRIS…", en: "Creating QRIS…" })}</span> : qr.qrImageUrl ? <img src={qr.qrImageUrl} alt="QRIS" className="w-full h-full object-contain" draggable={false} /> : qr.qrString ? <QRCodeSVG value={qr.qrString} style={{ width: "100%", height: "100%" }} /> : null}
           </div>
-          {qr && <p className="text-center mt-2 text-[#55606E]">{tr("Sisa waktu {left} dtk. Setelah lunas, cetakan otomatis keluar.", { id: "Sisa waktu {left} dtk. Setelah lunas, cetakan otomatis keluar.", en: "Time left: {left} s. Once paid, your print comes out automatically." }, { left: qr.left })}</p>}
-          <button type="button" onClick={cancelQris} className="mt-3 w-full py-3 bg-[#E8EEF4] font-bold">{tr("Batal", { id: "Batal", en: "Cancel" })}</button>
+          {qr && <p className="text-center mt-2 text-[#6E5550]">{tr("Sisa waktu {left} dtk. Setelah lunas, cetakan otomatis keluar.", { id: "Sisa waktu {left} dtk. Setelah lunas, cetakan otomatis keluar.", en: "Time left: {left} s. Once paid, your print comes out automatically." }, { left: qr.left })}</p>}
+          <button type="button" onClick={cancelQris} className="mt-3 w-full py-3 bg-[#EAE2CD] font-bold">{tr("Batal", { id: "Batal", en: "Cancel" })}</button>
         </>)}
 
         {step === "done" && (<>
-          <p className={`py-8 text-center text-xl font-bold ${msg?.err ? "text-[#B81C34]" : ""}`}>{msg?.t}</p>
-          <button type="button" onClick={onClose} className={`${btn} w-full bg-[#E02843] text-white`}>{tr("Selesai", { id: "Selesai", en: "Done" })}</button>
+          <p className={`py-8 text-center text-xl font-bold ${msg?.err ? "text-[#8E1217]" : ""}`}>{msg?.t}</p>
+          <button type="button" onClick={onClose} className={`${btn} w-full bg-[#C12128] text-white`}>{tr("Selesai", { id: "Selesai", en: "Done" })}</button>
         </>)}
       </div>
 
