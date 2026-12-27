@@ -115,7 +115,7 @@ html, body, #root {
 
   /* Layar daftar template (desain "Photostrip"): semua ukuran dalam satuan --u = 1px kanvas desain 1728x1117 */
   .strip-screen { --sw: 1728; --sh: 1117; --u: min(calc(100vw / var(--sw)), calc(100vh / var(--sh))); }
-  @media (max-width: 899px) { .strip-screen { --u: calc(100vw / 1560); } }
+  @media (max-width: 899px) { .strip-screen { --u: min(calc(100vw / 1560), calc(100vh / var(--sh))); } }
   /* Layar tegak (portrait): kanvas desain 1080x1800 (setiap layar punya tata letak portrait sendiri, dipilih lewat useShape) */
   .strip-screen[data-shape="portrait"] { --sw: 1080; --sh: 1800; --u: min(calc(100vw / 1080), calc(100vh / 1800)); }
   /* Layar kotak (square): kanvas desain 1200x1200 */
