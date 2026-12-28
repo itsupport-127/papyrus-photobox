@@ -6,11 +6,6 @@ import useShotSequence from "../hooks/useShotSequence";
 import LiveView from "../components/LiveView";
 import CountdownOverlay from "../components/CountdownOverlay";
 import WelcomeDecor, { WELCOME_BG } from "../components/WelcomeDecor";
-import camAUrl from "../assets/papy/cam-a.png";
-import camBUrl from "../assets/papy/cam-b.png";
-import rvLandUrl from "../assets/papy/rv-land.png";
-import rvPortUrl from "../assets/papy/rv-port.png";
-import rvSqUrl from "../assets/papy/rv-sq.png";
 import { Camera, Timer } from "lucide-react";
 import { useTr } from "../i18n";
 
@@ -244,9 +239,9 @@ export default function PhotoSessionScreen({ session, dispatch }) {
         style={{ width: U(t.w), height: U(t.h), ...emptyShape }}
       >
         {shot
-          ? <ShotThumb rim="#C12128" src={shot} mode={thumbMode} kind={kindOf(p)} slotAR={slotARat(p)} boxAR={t.w / t.h} mirror={mirror} U={U} onPhotoAR={setShotAR}
+          ? <ShotThumb rim="rgb(var(--t-primary))" src={shot} mode={thumbMode} kind={kindOf(p)} slotAR={slotARat(p)} boxAR={t.w / t.h} mirror={mirror} U={U} onPhotoAR={setShotAR}
               retake={canRetake && !(shaped && kindOf(p) === "star") ? <span className="sess-tile__retake" style={{ fontSize: U(20), height: U(34) }}>{tr("↺ Retake", { id: "↺ Ulang", en: "↺ Retake" })}</span> : null} />
-          : <span style={{ fontSize: U(46), fontFamily: '"Instrument Serif", Georgia, serif', fontWeight: 400, fontStyle: "normal" }}>{p + 1}</span>}
+          : <span style={{ fontSize: U(46), fontFamily: 'var(--t-font-title)', fontWeight: 400, fontStyle: "normal" }}>{p + 1}</span>}
         {shot && <span className="sess-tile__num" style={{ fontSize: U(20), width: U(34), height: U(34), zIndex: 2 }}>{p + 1}</span>}
       </button>
     );
@@ -290,7 +285,7 @@ export default function PhotoSessionScreen({ session, dispatch }) {
     portrait: { px: 60, py: 200, pw: 960, ph: 1330, next: { left: 832, top: 1716 } },
     square: { px: 100, py: 120, pw: 1000, ph: 960, next: { left: 338, top: 1111 } } }[shape];
   const RV = { ...RVP, tx: RVP.px + RVF, ty: RVP.py + RVF, tw: RVP.pw - 2 * RVF, th: RVP.ph - 2 * RVF, ttl: { left: (portrait ? 540 : shape === "square" ? 600 : 864) - 196, top: RVP.py - 30 } };
-  const rvFrameUrl = { landscape: rvLandUrl, portrait: rvPortUrl, square: rvSqUrl }[shape];
+  const rvFrameUrl = { landscape: "var(--t-img-rv-land)", portrait: "var(--t-img-rv-port)", square: "var(--t-img-rv-sq)" }[shape];
   const sqRv = shape === "square" && reviewing; // pratinjau akhir di layar persegi: baris bawah dirapatkan (Take | NEXT | Mirror | Retake) agar tidak saling menimpa
   const rvMaxW = (RV.tw - 120 - (rvCols - 1) * V(100, 30, 30)) / rvCols, rvMaxH = (RV.th - 120 - (rvRows - 1) * 34) / rvRows - 54;
   const rvTileFor = (p) => fit(arFor(p), rvMaxW, rvMaxH);
@@ -318,7 +313,7 @@ export default function PhotoSessionScreen({ session, dispatch }) {
         {seq.phase === "await" && <p className={`sess-hint sess-hint--big${TXT_HINT ? ` ${TXT_HINT}` : ""}`}>{tr("Ketuk layar untuk ambil foto", { id: "Ketuk layar untuk ambil foto", en: "Tap the screen to take a photo" })}</p>}
         {seq.phase === "flash" && (
           <div className="sess-flash absolute inset-0 flex items-center justify-center">
-            {cap.sayCheeseImage ? <img src={cap.sayCheeseImage} alt="" className="max-h-full max-w-full object-contain" /> : <Camera aria-hidden="true" strokeWidth={1.6} color="#C12128" style={{ width: "min(22vw, 34vh)", height: "min(22vw, 34vh)" }} />}
+            {cap.sayCheeseImage ? <img src={cap.sayCheeseImage} alt="" className="max-h-full max-w-full object-contain" /> : <Camera aria-hidden="true" strokeWidth={1.6} color="rgb(var(--t-primary))" style={{ width: "min(22vw, 34vh)", height: "min(22vw, 34vh)" }} />}
           </div>
         )}
         {seq.phase === "review" && seq.lastPhoto && (
@@ -366,7 +361,7 @@ export default function PhotoSessionScreen({ session, dispatch }) {
       </div>
 
       {!fullscreen && !reviewing && (
-        <div aria-hidden="true" className="sess-camframe" style={{ "--fw": U(frame.w), "--fh": U(frame.h), "--yoff": U(stacked ? V(0, 900, 600) - frameCenterY : 3), backgroundImage: `url(${boxAspect >= 1.45 ? camAUrl : camBUrl})` }} />
+        <div aria-hidden="true" className="sess-camframe" style={{ "--fw": U(frame.w), "--fh": U(frame.h), "--yoff": U(stacked ? V(0, 900, 600) - frameCenterY : 3), backgroundImage: (boxAspect >= 1.45 ? "var(--t-img-cam-a)" : "var(--t-img-cam-b)") }} />
       )}
 
       <div className="strip-stage sess-stage">
@@ -374,7 +369,7 @@ export default function PhotoSessionScreen({ session, dispatch }) {
         {reviewing && (
           <>
             <div className="sess-title" style={{ left: U(RV.ttl.left), top: U(RV.ttl.top), width: U(392), height: U(84), fontSize: U(56) }}>{tr("Check your photos", { id: "Periksa foto Anda", en: "Check your photos" })}</div>
-            <div className="sess-rvframe" style={{ left: U(RV.px), top: U(RV.py), width: U(RV.pw), height: U(RV.ph), backgroundImage: `url(${rvFrameUrl})` }} />
+            <div className="sess-rvframe" style={{ left: U(RV.px), top: U(RV.py), width: U(RV.pw), height: U(RV.ph), backgroundImage: rvFrameUrl }} />
             <div className="sess-rvtray" style={{ left: U(RV.tx), top: U(RV.ty), width: U(RV.tw), height: U(RV.th) }}>
               <div className="sess-review" style={{ "--cols": rvCols, gap: `${U(34)} ${U(V(100, 30, 30))}`, padding: `${U(60)} ${U(60)}` }}>
                 {Array.from({ length: totalShots }, (_, p) => (
@@ -384,8 +379,8 @@ export default function PhotoSessionScreen({ session, dispatch }) {
                       role="button" tabIndex={0} aria-label={tr("Foto {n}, ketuk untuk melihat besar", { id: "Foto {n}, ketuk untuk melihat besar", en: "Photo {n}, tap to enlarge" }, { n: p + 1 })}
                       onClick={() => { if (session.shots[p]) setPreviewIdx(p); }}
                       onKeyDown={(e) => { if ((e.key === "Enter" || e.key === " ") && session.shots[p]) { e.preventDefault(); setPreviewIdx(p); } }}>
-                      <ShotThumb rim="#C12128" src={session.shots[p]} mode={thumbMode} kind={kindOf(p)} slotAR={slotARat(p)} boxAR={rvTileFor(p).w / rvTileFor(p).h} mirror={mirror} U={U} edge={5} onPhotoAR={setShotAR} alt={tr("foto {n}", { id: "foto {n}", en: "photo {n}" }, { n: p + 1 })} />
-                      <span aria-hidden="true" style={{ position: "absolute", right: U(8), bottom: U(8), zIndex: 2, width: U(34), height: U(34), borderRadius: U(7), background: "rgba(70,70,70,.82)", color: "#F2EADE", fontSize: U(22), display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>⤢</span>
+                      <ShotThumb rim="rgb(var(--t-primary))" src={session.shots[p]} mode={thumbMode} kind={kindOf(p)} slotAR={slotARat(p)} boxAR={rvTileFor(p).w / rvTileFor(p).h} mirror={mirror} U={U} edge={5} onPhotoAR={setShotAR} alt={tr("foto {n}", { id: "foto {n}", en: "photo {n}" }, { n: p + 1 })} />
+                      <span aria-hidden="true" style={{ position: "absolute", right: U(8), bottom: U(8), zIndex: 2, width: U(34), height: U(34), borderRadius: U(7), background: "rgba(70,70,70,.82)", color: "rgb(var(--t-cream))", fontSize: U(22), display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>⤢</span>
                     </div>
                     </div>
                     <span className="sess-rvnum" style={{ left: U((rvTile.w - rvTileFor(p).w) / 2 - 14), top: U((rvTile.h - rvTileFor(p).h) / 2 - 6), fontSize: U(44), width: U(34), height: U(50) }}>{p + 1}</span>
@@ -437,7 +432,7 @@ export default function PhotoSessionScreen({ session, dispatch }) {
         {/* Tombol potret bulat: di bawah bingkai kamera dengan jarak, tidak menimpa */}
         {!reviewing && (
           <button onClick={tap} disabled={!canTap || seq.phase === "countdown"} aria-label={tr("Potret", { id: "Potret", en: "Take photo" })} className={`sess-capture${canTap && waiting && BTN_HINT && (manual || seq.phase === "await") ? ` ${BTN_HINT}` : ""}`} style={{ left: U(V(793, 485, 520)), top: U(V(925, 1580, 1040)), width: U(V(142, 110, 110)), height: U(V(142, 110, 110)) }}>
-            <Camera aria-hidden="true" strokeWidth={2} color="#EAE5D3" style={{ width: U(V(78, 54, 54)), height: U(V(78, 54, 54)) }} />
+            <Camera aria-hidden="true" strokeWidth={2} color="rgb(var(--t-paper))" style={{ width: U(V(78, 54, 54)), height: U(V(78, 54, 54)) }} />
           </button>
         )}
       </div>
@@ -465,7 +460,7 @@ export default function PhotoSessionScreen({ session, dispatch }) {
 
       {warnTime && (
         <div className="absolute left-0 right-0 z-20 flex justify-center pointer-events-none" style={{ top: "3%" }}>
-          <div className="animate-pulse" style={{ background: "#C12128", color: "#F2EADE", fontFamily: '"Instrument Serif", Georgia, serif', fontWeight: 400, fontSize: "clamp(22px, 3.8vmin, 48px)", padding: "0.3em 1em", borderRadius: 999, border: "3px solid #F2EADE", boxShadow: "0 4px 16px rgba(0,0,0,.45)" }}>
+          <div className="animate-pulse" style={{ background: "rgb(var(--t-primary))", color: "rgb(var(--t-cream))", fontFamily: 'var(--t-font-title)', fontWeight: 400, fontSize: "clamp(22px, 3.8vmin, 48px)", padding: "0.3em 1em", borderRadius: 999, border: "3px solid rgb(var(--t-cream))", boxShadow: "0 4px 16px rgba(0,0,0,.45)" }}>
             {tr("Sisa waktu {n} detik — segera ambil foto!", { id: "Sisa waktu {n} detik — segera ambil foto!", en: "{n} seconds left — take your photo now!" }, { n: remaining })}
           </div>
         </div>

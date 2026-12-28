@@ -50,7 +50,7 @@ export default function PapyScrollBar({ scrollRef, track, deps }) {
       style={{ left: U(track.left), top: U(track.top), width: U(22), height: U(track.height), borderRadius: U(11), background: "#F6F6F2", touchAction: "none", cursor: "pointer", zIndex: 3 }}>
       {/* bagian di bawah gagang = sisa daftar */}
       <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, top: U(thumbTop + THUMB_H / 2), borderRadius: U(11), background: "#E8BCBE", pointerEvents: "none" }} />
-      <div style={{ position: "absolute", left: U(-4), width: U(30), top: U(thumbTop), height: U(THUMB_H), borderRadius: U(15), background: "#C12128", boxShadow: "0 calc(var(--u) * 2) calc(var(--u) * 4) rgba(60,10,10,.3)", pointerEvents: "none", overflow: "hidden" }}>
+      <div style={{ position: "absolute", left: U(-4), width: U(30), top: U(thumbTop), height: U(THUMB_H), borderRadius: U(15), background: "rgb(var(--t-primary))", boxShadow: "0 calc(var(--u) * 2) calc(var(--u) * 4) rgb(var(--t-shadow) / .3)", pointerEvents: "none", overflow: "hidden" }}>
         {Array.from({ length: 9 }, (_, i) => (
           <span key={i} style={{ position: "absolute", left: 0, width: "100%", top: U(6 + i * 7), height: U(5), borderRadius: U(2.5), background: "#C04D52" }} />
         ))}

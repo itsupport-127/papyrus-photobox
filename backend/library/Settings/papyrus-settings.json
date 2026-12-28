@@ -1,7 +1,7 @@
 {
   "format": "papyrus-library-settings",
   "version": 1,
-  "savedAt": "2026-12-27T04:52:47.256Z",
+  "savedAt": "2026-12-28T05:24:09.924Z",
   "settings": {
     "event": {
       "name": "PAPYRUS",
@@ -49,7 +49,7 @@
       "uploadsDays": 7,
       "rawFilter": false,
       "consent": {
-        "enabled": false,
+        "enabled": true,
         "title": "IZIN FOTO",
         "text": "Hai kak! Fotonya boleh kami bagikan di sosmed atau dipajang di mading toko? Pilih yang kakak nyaman ya.",
         "seconds": 20
@@ -88,17 +88,17 @@
       },
       "auto": true,
       "autoCopies": 1,
-      "showButton": true,
-      "upfront": false,
       "price": 7000,
+      "startButton": true,
       "lookupMode": "limited",
       "lookupDays": 7,
-      "startButton": true,
       "payMethod": "qris",
+      "showButton": true,
+      "upfront": false,
       "both": false,
       "autorotate": true,
-      "paper": "auto",
       "fit": "fill",
+      "paper": "auto",
       "limit": {
         "enabled": false,
         "perEvent": 5000,
@@ -110,18 +110,13 @@
     },
     "camera": {
       "mode": "webcam",
-      "autoTrigger": true,
-      "resolution": 2,
-      "videoDeviceId": "",
-      "audioDeviceId": "",
-      "dslr": {
-        "host": "http://localhost:5513",
-        "camera": "",
-        "driver": "auto",
-        "model": "",
-        "zModel": ""
-      },
       "orientation": "auto",
+      "autoTrigger": true,
+      "photoLight": {
+        "auto": false,
+        "target": 120,
+        "maxPct": 40
+      },
       "liveSource": "camera",
       "exposureSchedule": {
         "enabled": false,
@@ -132,16 +127,21 @@
         "live": {},
         "photo": {}
       },
-      "photoLight": {
-        "auto": false,
-        "target": 120,
-        "maxPct": 40
+      "resolution": 2,
+      "videoDeviceId": "",
+      "audioDeviceId": "",
+      "dslr": {
+        "host": "http://localhost:5513",
+        "camera": "",
+        "driver": "auto",
+        "model": "",
+        "zModel": ""
       },
       "liveView": {
-        "clipRotation": 0,
         "enabled": true,
         "mirror": true,
         "rotation": 0,
+        "clipRotation": 0,
         "displayOnStart": false,
         "guide": true,
         "fitTemplate": false,
@@ -260,6 +260,12 @@
         "logo": "",
         "name": "PAPYRUS"
       },
+      "theme": {
+        "name": "",
+        "colors": {},
+        "fonts": {},
+        "images": {}
+      },
       "startScreen": {
         "image": "",
         "stretch": "cover",
@@ -270,9 +276,9 @@
         "triggerKeys": true
       },
       "capture": {
+        "manualTrigger": true,
         "manualScope": "first",
         "captureHint": "pulse",
-        "manualTrigger": true,
         "autoSequence": true,
         "countdownFirst": 5,
         "countdownOthers": 3,

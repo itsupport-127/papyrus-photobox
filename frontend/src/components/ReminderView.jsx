@@ -51,10 +51,10 @@ export default function ReminderView({ reminder, items, vars, timerText, onNext,
     portrait: { logo: { left: 90, top: 200, width: 170 }, panel: { left: 90, width: 900, top: 330, h: 1180 }, title: 44, sub: 24, row: 130, timer: { left: 820, top: 150 }, next: { left: 754, top: 1600 } },
   }[shape];
   const oldDefault = (c, d) => !c || String(c).toUpperCase() === d;
-  const panelBg = oldDefault(reminder.panelColor, "#FDB62B") ? "#EAE5D3" : reminder.panelColor;
-  const titleColor = oldDefault(reminder.textColor, "#111111") ? "#C12128" : reminder.textColor;
-  const subColor = oldDefault(reminder.textColor, "#111111") ? "#A3201F" : reminder.textColor;
-  const SERIF = '"Instrument Serif", Georgia, serif';
+  const panelBg = oldDefault(reminder.panelColor, "#FDB62B") ? "rgb(var(--t-paper))" : reminder.panelColor;
+  const titleColor = oldDefault(reminder.textColor, "#111111") ? "rgb(var(--t-primary))" : reminder.textColor;
+  const subColor = oldDefault(reminder.textColor, "#111111") ? "rgb(var(--t-error))" : reminder.textColor;
+  const SERIF = 'var(--t-font-title)';
   return (
     <div
       ref={ref}
@@ -70,7 +70,7 @@ export default function ReminderView({ reminder, items, vars, timerText, onNext,
         )}
 
         <div style={{ left: U(L.panel.left), top: U(L.panel.top), width: U(L.panel.width), height: U(L.panel.h), display: "flex", alignItems: "center", pointerEvents: "none" }}>
-          <div style={{ width: "100%", boxSizing: "border-box", background: "#C12128", padding: U(12), display: "flex", flexDirection: "column", gap: U(10), boxShadow: `0 ${U(6)} ${U(14)} rgba(60,10,10,.28)` }}>
+          <div style={{ width: "100%", boxSizing: "border-box", background: "rgb(var(--t-primary))", padding: U(12), display: "flex", flexDirection: "column", gap: U(10), boxShadow: `0 ${U(6)} ${U(14)} rgb(var(--t-shadow) / .28)` }}>
             {items.map((it, i) => (
               <div key={i} style={{ background: panelBg, minHeight: U(L.row), boxSizing: "border-box", padding: `${U(8)} ${U(30)}`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center" }}>
                 <p style={{ margin: 0, fontFamily: SERIF, fontWeight: 400, lineHeight: 1.02, color: titleColor, fontSize: U(L.title) }}>{fillReminder(it.text, vars)}</p>

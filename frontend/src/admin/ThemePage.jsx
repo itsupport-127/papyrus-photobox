@@ -1,0 +1,283 @@
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import useUnsavedGuard from "./useUnsavedGuard";
+import { getAdminSettings, saveAdminSettings, uploadSettingsAsset, API_BASE } from "../services/settingsService";
+import { Btn, Card, Notice, Page, SaveBar, useSavedFlag } from "./ui";
+import { toast } from "./feedback";
+import { THEME_COLORS, THEME_FONTS, THEME_SLOTS } from "../theme/slotMeta";
+import { defaultSlotAsset } from "../theme/defaults";
+import { previewTheme, refreshTheme } from "../state/theme";
+import { readZip, makeZip } from "../theme/zip";
+
+const EMPTY = { name: "", colors: {}, fonts: {}, images: {} };
+const GROUPS = [...new Set(THEME_SLOTS.map((s) => s.group))];
+const MIME = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", woff2: "font/woff2", woff: "font/woff", ttf: "font/ttf", otf: "font/otf" };
+const ext = (n) => (String(n).toLowerCase().match(/\.([a-z0-9]+)$/) || [])[1] || "";
+const baseName = (n) => String(n).split("/").pop().replace(/\.[^.]+$/, "").toLowerCase();
+const full = (p) => (p ? `${API_BASE}${p}` : "");
+
+function loadSize(url) {
+  return new Promise((res) => { const i = new Image(); i.onload = () => res({ w: i.naturalWidth, h: i.naturalHeight }); i.onerror = () => res(null); i.src = url; });
+}
+/** Cek gambar terhadap slot: rasio harus sama (toleransi 3%). Ukuran lebih kecil = peringatan ketajaman. */
+function check(slot, size, e) {
+  if (!size) return { level: "bad", msg: "Gambar tidak bisa dibaca." };
+  const r = size.w / size.h, want = slot.w / slot.h;
+  if (Math.abs(r - want) / want > 0.03) return { level: "warn", msg: `Rasio ${size.w}×${size.h} tidak sama dengan acuan ${slot.w}×${slot.h}. Gambar bisa tampak melar / terpotong.` };
+  if (slot.type === "png" && e && e !== "png" && e !== "webp") return { level: "warn", msg: "Slot ini butuh PNG transparan; JPG tidak punya bagian bening." };
+  if (size.w < slot.w * 0.6) return { level: "warn", msg: `Ukuran ${size.w}×${size.h} lebih kecil dari acuan ${slot.w}×${slot.h}; bisa tampak buram di layar besar.` };
+  return { level: "ok", msg: `${size.w}×${size.h} sesuai` };
+}
+
+export default function ThemePage() {
+  const [s, setS] = useState(null);
+  const original = useRef(null);
+  const [saved, flash] = useSavedFlag();
+  const [error, setError] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [info, setInfo] = useState({});      // slotId -> hasil cek
+  const [report, setReport] = useState(null); // ringkasan impor
+  const zipIn = useRef(null);
+
+  const pick = (d) => JSON.stringify({ theme: d?.display?.theme ?? EMPTY, logo: d?.display?.brand?.logo ?? "" });
+  useEffect(() => {
+    getAdminSettings().then((d) => { if (d) { setS(d); original.current = pick(d); } }).catch((e) => setError(e.message));
+    return () => { refreshTheme(); }; // keluar halaman: kembali ke tema yang tersimpan
+  }, []);
+  const theme = s?.display?.theme ?? EMPTY;
+  const logo = s?.display?.brand?.logo ?? "";
+  const dirty = !!s && pick(s) !== original.current;
+  useUnsavedGuard(dirty && !saved);
+  useEffect(() => { if (s) previewTheme(theme); }, [s]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const patch = (fn) => setS((p) => { const n = JSON.parse(JSON.stringify(p)); n.display = n.display || {}; n.display.theme = n.display.theme || JSON.parse(JSON.stringify(EMPTY)); fn(n.display); return n; });
+  const setColor = (id, v) => patch((d) => { if (v) d.theme.colors[id] = v; else delete d.theme.colors[id]; });
+  const setFontPath = (id, v) => patch((d) => { if (v) d.theme.fonts[id] = v; else delete d.theme.fonts[id]; });
+  const setImg = (id, v) => patch((d) => {
+    if (id === "logo") { d.brand = d.brand || {}; d.brand.logo = v || ""; return; }
+    if (v) d.theme.images[id] = v; else delete d.theme.images[id];
+  });
+
+  if (!s) return <Page title="Tema">{error ? <Notice tone="error">{error}</Notice> : <p className="text-[#7F6A64] text-[13px]">Memuat...</p>}</Page>;
+
+  async function upImage(slot, file) {
+    setError(null);
+    try {
+      const e = ext(file.name);
+      if (!["png", "jpg", "jpeg", "webp"].includes(e)) throw new Error("Gambar harus PNG / JPG / WEBP.");
+      const up = await uploadSettingsAsset(file); if (!up) return;
+      setImg(slot.id, up.url);
+      const size = await loadSize(up.fullUrl || full(up.url));
+      setInfo((p) => ({ ...p, [slot.id]: check(slot, size, e) }));
+    } catch (err) { setError(err.message); }
+  }
+  async function upFont(id, file) {
+    setError(null);
+    try {
+      if (!["woff2", "woff", "ttf", "otf"].includes(ext(file.name))) throw new Error("Font harus .woff2 / .woff / .ttf / .otf.");
+      const up = await uploadSettingsAsset(file); if (!up) return;
+      setFontPath(id, up.url);
+    } catch (err) { setError(err.message); }
+  }
+
+  async function save() {
+    setError(null); setBusy(true);
+    try {
+      // Kirim SEMUA id (kosong = hapus) supaya yang direset benar-benar terhapus.
+      const t = { name: theme.name || "", colors: {}, fonts: {}, images: {} };
+      THEME_COLORS.forEach((c) => { t.colors[c.id] = theme.colors[c.id] || ""; });
+      THEME_FONTS.forEach((f) => { t.fonts[f.id] = theme.fonts[f.id] || ""; });
+      THEME_SLOTS.filter((x) => !x.brand).forEach((x) => { t.images[x.id] = theme.images[x.id] || ""; });
+      const res = await saveAdminSettings({ display: { theme: t, brand: { logo } } });
+      if (res) { setS(res); original.current = pick(res); }
+      flash();
+    } catch (err) { setError(err.message); }
+    finally { setBusy(false); }
+  }
+  const discard = () => { const o = JSON.parse(original.current); patch((d) => { d.theme = o.theme; d.brand = d.brand || {}; d.brand.logo = o.logo; }); setInfo({}); setReport(null); setError(null); };
+  const resetAll = () => { if (!window.confirm("Kembalikan SEMUA ke tema Papyrus bawaan? (Belum tersimpan sampai Anda menekan Simpan.)")) return; patch((d) => { d.theme = JSON.parse(JSON.stringify(EMPTY)); d.brand = d.brand || {}; d.brand.logo = ""; }); setInfo({}); };
+
+  // ---- Ekspor / impor paket ----
+  async function fetchBytes(url) { const r = await fetch(url); if (!r.ok) throw new Error("gagal mengambil " + url); return new Uint8Array(await r.arrayBuffer()); }
+  async function exportZip(withDefaults) {
+    try {
+      const files = [];
+      const meta = { format: 1, name: theme.name || (withDefaults ? "Papyrus bawaan" : "Tema"), colors: {}, notes: "Gambar: folder images/ (nama berkas = nama slot). Font: folder fonts/ (title/script/body/mono). Lihat README.txt." };
+      THEME_COLORS.forEach((c) => { meta.colors[c.id] = theme.colors[c.id] || (withDefaults ? c.def : undefined); if (!meta.colors[c.id]) delete meta.colors[c.id]; });
+      for (const sl of THEME_SLOTS) {
+        const cur = sl.id === "logo" ? logo : theme.images[sl.id];
+        const src = cur ? full(cur) : withDefaults ? defaultSlotAsset(sl.id) : null;
+        if (!src) continue;
+        files.push({ name: `images/${sl.file}.${cur ? ext(cur) : ext(src.split("?")[0])}`, data: await fetchBytes(src) });
+      }
+      for (const f of THEME_FONTS) if (theme.fonts[f.id]) files.push({ name: `fonts/${f.id}.${ext(theme.fonts[f.id])}`, data: await fetchBytes(full(theme.fonts[f.id])) });
+      files.unshift({ name: "theme.json", data: JSON.stringify(meta, null, 2) });
+      files.push({ name: "README.txt", data: readme() });
+      const blob = makeZip(files); const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = withDefaults ? "papyrus-paket-tema-contoh.zip" : `tema-${(theme.name || "event").replace(/[^\w-]+/g, "-").toLowerCase()}.zip`; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    } catch (e) { setError("Gagal membuat zip: " + e.message); }
+  }
+  async function importZip(file) {
+    setError(null); setReport(null); setBusy(true);
+    try {
+      const entries = await readZip(await file.arrayBuffer());
+      const rep = { colors: 0, images: [], fonts: [], skipped: [], warn: [] };
+      let meta = null;
+      const tj = entries.find((e) => baseName(e.name) === "theme" && ext(e.name) === "json");
+      if (tj) { try { meta = JSON.parse(new TextDecoder().decode(tj.data)); } catch { throw new Error("theme.json tidak bisa dibaca (format JSON salah)."); } }
+      const next = JSON.parse(JSON.stringify(theme)); let nextLogo = logo;
+      if (meta) {
+        if (typeof meta.name === "string") next.name = meta.name.slice(0, 40);
+        for (const c of THEME_COLORS) { const v = meta.colors?.[c.id]; if (/^#[0-9a-fA-F]{6}$/.test(v || "")) { next.colors[c.id] = v.toUpperCase(); rep.colors++; } else if (v) rep.warn.push(`Warna ${c.id}: "${v}" bukan format #RRGGBB, dilewati.`); }
+      }
+      const slotByFile = Object.fromEntries(THEME_SLOTS.map((x) => [x.file, x]));
+      const newInfo = {};
+      for (const e of entries) {
+        if (e === tj || /readme/i.test(e.name)) continue;
+        const x = ext(e.name), b = baseName(e.name), inFonts = /(^|\/)fonts\//i.test(e.name);
+        if (inFonts || ["woff2", "woff", "ttf", "otf"].includes(x)) {
+          const f = THEME_FONTS.find((z) => z.id === b);
+          if (!f) { rep.skipped.push(e.name); continue; }
+          const up = await uploadSettingsAsset(new File([e.data], `${b}.${x}`, { type: MIME[x] || "application/octet-stream" })); if (!up) throw new Error("Sesi habis.");
+          next.fonts[f.id] = up.url; rep.fonts.push(f.id); continue;
+        }
+        const sl = slotByFile[b];
+        if (!sl || !["png", "jpg", "jpeg", "webp"].includes(x)) { rep.skipped.push(e.name); continue; }
+        const up = await uploadSettingsAsset(new File([e.data], `${b}.${x}`, { type: MIME[x] })); if (!up) throw new Error("Sesi habis.");
+        if (sl.id === "logo") nextLogo = up.url; else next.images[sl.id] = up.url;
+        rep.images.push(sl.id);
+        newInfo[sl.id] = check(sl, await loadSize(up.fullUrl || full(up.url)), x);
+      }
+      patch((d) => { d.theme = next; d.brand = d.brand || {}; d.brand.logo = nextLogo; });
+      setInfo((p) => ({ ...p, ...newInfo })); setReport(rep);
+      toast?.("Paket dibaca. Periksa lalu tekan Simpan.");
+    } catch (e) { setError("Gagal impor: " + e.message); }
+    finally { setBusy(false); if (zipIn.current) zipIn.current.value = ""; }
+  }
+
+  return (
+    <div className="pb-24">
+      <Page title="Tema" subtitle="Ganti tampilan kiosk per event: warna, font, dan gambar. Posisi & ukuran elemen tidak berubah, hanya kulitnya. Yang tidak diisi memakai tampilan Papyrus bawaan.">
+        {error && <Notice tone="error">{error}</Notice>}
+
+        <Card title="Paket tema" hint="Desainer cukup mengikuti format paket. Unduh paket contoh, ganti isinya (nama berkas jangan diubah), zip ulang, lalu impor di sini.">
+          <div className="flex flex-col gap-3">
+            <label className="flex flex-wrap items-center gap-3 text-[13px] text-[#6E5550]">
+              <span className="w-32">Nama tema</span>
+              <input value={theme.name || ""} maxLength={40} onChange={(e) => patch((d) => { d.theme.name = e.target.value; })} placeholder="mis. Wedding Dina & Raka" className="flex-1 min-w-[200px] border border-[#D3C7AA] rounded px-3 py-2 bg-white text-[#3B2420]" />
+            </label>
+            <div className="flex flex-wrap gap-2">
+              <input ref={zipIn} type="file" accept=".zip,application/zip" hidden onChange={(e) => e.target.files[0] && importZip(e.target.files[0])} />
+              <Btn variant="primary" onClick={() => zipIn.current?.click()} disabled={busy}>Impor paket (.zip)</Btn>
+              <Btn onClick={() => exportZip(false)}>Ekspor tema ini</Btn>
+              <Btn onClick={() => exportZip(true)}>Unduh paket contoh (Papyrus bawaan)</Btn>
+              <Btn onClick={resetAll}>Kembalikan semua ke bawaan</Btn>
+            </div>
+            {report && (
+              <Notice tone="info">
+                Diimpor: {report.colors} warna, {report.images.length} gambar, {report.fonts.length} font.
+                {report.skipped.length > 0 && <> Dilewati (nama tidak dikenal): {report.skipped.join(", ")}.</>}
+                {report.warn.map((w, i) => <span key={i} className="block">{w}</span>)}
+                <span className="block">Belum tersimpan sampai Anda menekan Simpan.</span>
+              </Notice>
+            )}
+          </div>
+        </Card>
+
+        <Card title="Warna" hint="Kosong = warna Papyrus. Perubahan langsung terlihat di halaman ini; tamu baru melihatnya setelah Simpan.">
+          <div className="grid gap-3 sm:grid-cols-2">
+            {THEME_COLORS.map((c) => {
+              const v = theme.colors[c.id];
+              return (
+                <div key={c.id} className="flex items-center gap-3 border border-[#E3D9C0] rounded-[14px] p-2.5">
+                  <input type="color" aria-label={c.label} value={v || c.def} onChange={(e) => setColor(c.id, e.target.value.toUpperCase())} className="w-11 h-11 p-0 border border-[#D3C7AA] rounded cursor-pointer bg-transparent" />
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[13px] font-bold text-[#3B2420]">{c.label} <span className="font-mono font-normal text-[#7F6A64]">{(v || c.def).toUpperCase()}</span></div>
+                    <div className="text-[11.5px] text-[#7F6A64]">{c.hint}</div>
+                  </div>
+                  <Btn onClick={() => setColor(c.id, "")} disabled={!v}>Bawaan</Btn>
+                </div>
+              );
+            })}
+          </div>
+        </Card>
+
+        <Card title="Font" hint="Unggah berkas font (.woff2 paling ringan; .woff / .ttf / .otf juga bisa, maks 4 MB). Pastikan lisensi font mengizinkan dipakai di aplikasi.">
+          <div className="flex flex-col gap-3">
+            {THEME_FONTS.map((f) => {
+              const p = theme.fonts[f.id];
+              return (
+                <div key={f.id} className="flex flex-wrap items-center gap-3 border border-[#E3D9C0] rounded-[14px] p-2.5">
+                  <div className="min-w-0 flex-1 basis-56">
+                    <div className="text-[13px] font-bold text-[#3B2420]">{f.label}</div>
+                    <div className="text-[11.5px] text-[#7F6A64]">{f.hint}</div>
+                    <div className="text-[12px] text-[#6E5550] mt-0.5">{p ? `Font tema: ${p.split("/").pop()}` : "Font bawaan"}</div>
+                  </div>
+                  <FontPreview id={f.id} url={p} stack={f.stack} />
+                  <label className="inline-flex"><input type="file" hidden accept=".woff2,.woff,.ttf,.otf" onChange={(e) => { e.target.files[0] && upFont(f.id, e.target.files[0]); e.target.value = ""; }} /><span className="cursor-pointer rounded-full border border-[#C12128] text-[#C12128] px-4 py-1.5 text-[13px] font-bold hover:bg-[#F2EADE]">Unggah</span></label>
+                  <Btn onClick={() => setFontPath(f.id, "")} disabled={!p}>Bawaan</Btn>
+                </div>
+              );
+            })}
+          </div>
+        </Card>
+
+        {GROUPS.map((g) => (
+          <Card key={g} title={`Gambar · ${g}`} hint={g === "Merek" ? "Logo juga bisa diatur dari Pengaturan > Tampilan." : "Tiap slot punya ukuran acuan. Pakai rasio yang sama (ukuran lebih besar boleh). PNG transparan untuk bingkai & pita."}>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {THEME_SLOTS.filter((x) => x.group === g).map((sl) => {
+                const cur = sl.id === "logo" ? logo : theme.images[sl.id];
+                const shown = cur ? full(cur) : defaultSlotAsset(sl.id);
+                const inf = info[sl.id];
+                return (
+                  <div key={sl.id} className="border border-[#E3D9C0] rounded-[14px] p-2.5 flex gap-3">
+                    <div className="w-28 h-24 shrink-0 rounded-lg border border-[#E3D9C0] flex items-center justify-center overflow-hidden" style={{ background: "repeating-conic-gradient(#EFE8D6 0% 25%, #fff 0% 50%) 0 0 / 14px 14px" }}>
+                      {shown ? <img src={shown} alt={sl.label} className="max-w-full max-h-full object-contain" /> : <span className="text-[11px] text-[#9A8680]">bawaan</span>}
+                    </div>
+                    <div className="min-w-0 flex-1 flex flex-col gap-1">
+                      <div className="text-[13px] font-bold text-[#3B2420] leading-tight">{sl.label}</div>
+                      <div className="text-[11.5px] text-[#7F6A64] leading-snug">{sl.where}</div>
+                      <div className="text-[11.5px] font-mono text-[#6E5550]">Acuan {sl.w}×{sl.h}px · {sl.type === "png" ? "PNG transparan" : "JPG/PNG"}{sl.tile ? " · diulang" : ""} · nama berkas <b>{sl.file}</b></div>
+                      {inf && <div className={`text-[11.5px] ${inf.level === "ok" ? "text-[#3F5A35]" : "text-[#B45309]"}`}>{inf.level === "ok" ? "✓ " : "⚠ "}{inf.msg}</div>}
+                      <div className="flex gap-2 mt-0.5">
+                        <label className="inline-flex"><input type="file" hidden accept="image/png,image/jpeg,image/webp" onChange={(e) => { e.target.files[0] && upImage(sl, e.target.files[0]); e.target.value = ""; }} /><span className="cursor-pointer rounded-full border border-[#C12128] text-[#C12128] px-3.5 py-1 text-[12.5px] font-bold hover:bg-[#F2EADE]">{cur ? "Ganti" : "Unggah"}</span></label>
+                        <Btn onClick={() => { setImg(sl.id, ""); setInfo((p) => { const n = { ...p }; delete n[sl.id]; return n; }); }} disabled={!cur}>Bawaan</Btn>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </Card>
+        ))}
+      </Page>
+      <SaveBar dirty={dirty} saved={saved} busy={busy} onDiscard={discard} onSave={save} />
+    </div>
+  );
+}
+
+/** Contoh teks dengan font yang dipilih (font tema dimuat sementara hanya untuk pratinjau ini). */
+function FontPreview({ id, url, stack }) {
+  const fam = `PapyPrev-${id}`;
+  useEffect(() => {
+    if (!url) return;
+    const st = document.createElement("style");
+    st.textContent = `@font-face{font-family:"${fam}";src:url("${full(url)}");font-display:swap;}`;
+    document.head.appendChild(st); return () => st.remove();
+  }, [url, fam]);
+  return <div className="text-[26px] leading-none text-[#C12128] w-44 truncate" style={{ fontFamily: url ? `"${fam}", ${stack}` : stack }}>Aa Photo 123</div>;
+}
+
+function readme() {
+  return `PAKET TEMA PAPYRUS
+==================
+Isi paket:
+  theme.json         nama tema + warna (format #RRGGBB). Boleh dihapus kalau warna tidak diganti.
+  images/<nama>.png  gambar per slot. NAMA BERKAS TIDAK BOLEH DIUBAH. Ukuran acuan ada di halaman Admin > Tema
+                     (rasio harus sama; ukuran lebih besar boleh). Yang tidak ada = pakai gambar bawaan.
+  fonts/<peran>.woff2  title / script / body / mono (.woff2, .woff, .ttf, .otf). Yang tidak ada = font bawaan.
+
+Cara pakai: Admin > Tema > Impor paket (.zip) > periksa peringatan > Simpan.
+Prinsip: tema hanya mengganti KULIT. Posisi, ukuran, dan urutan elemen tidak berubah.
+`;
+}

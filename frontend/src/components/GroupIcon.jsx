@@ -8,7 +8,7 @@ const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4000";
 const FALLBACK = '<g fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"><rect x="62" y="60" width="143" height="190" rx="14"/><circle cx="110" cy="112" r="15"/><path d="M62 215 L112 165 L150 198 L205 140"/></g>';
 
 // Warna ikon desain Papyrus: garis krem di atas kartu merah
-const recolor = (h) => h.replace(/#EA5669/gi, "#C12128").replace(/#fff(fff)?\b|\bwhite\b/gi, "#F2EADE");
+const recolor = (h) => h.replace(/#EA5669/gi, "rgb(var(--t-primary))").replace(/#fff(fff)?\b|\bwhite\b/gi, "rgb(var(--t-cream))");
 
 /**
  * Ikon kartu tipe template. Menutupi seluruh kartu (koordinat = ukuran kartu di desain),

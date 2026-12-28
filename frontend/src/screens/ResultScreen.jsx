@@ -1,9 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Timer } from "lucide-react";
 import BrandLogo from "../components/BrandLogo";
-import grainUrl from "../assets/papy/grain.png";
-import titleScanUrl from "../assets/papy/title-scan.png";
-import titleThanksUrl from "../assets/papy/title-thanks.png";
+import { useSlot } from "../theme/slots";
 import { QRCodeSVG } from "qrcode.react";
 import RoundedQR from "../components/RoundedQR";
 import appConfig from "../config/appConfig";
@@ -37,6 +35,7 @@ const U = (n) => `calc(var(--u) * ${n})`;
  * - "Final Screen Timeout" (0 = tidak otomatis), tombol Done bisa disembunyikan, posisi QR (kanan/kiri) & label diatur di Admin > Tampilan.
  */
 export default function ResultScreen({ session, dispatch }) {
+  const titleScanUrl = useSlot("titleScan"), titleThanksUrl = useSlot("titleThanks");
   const tr = useTr();
   const shape = useShape(); // portrait: kanvas 1080x1800 (hasil di atas, QR di bawah); square: 1200x1200 (berdampingan, lebih ringkas)
   const portrait = shape === "portrait";
@@ -405,7 +404,7 @@ export default function ResultScreen({ session, dispatch }) {
         })()}
         {step === "main" && (<>
         {/* Panel krem bertekstur + logo + timer */}
-        <div aria-hidden="true" style={{ left: U(PL.panel.x), top: U(PL.panel.y), width: U(PL.panel.w), height: U(PL.panel.h), background: `#EAE5D3 url(${grainUrl}) 0 0 / ${U(600)} ${U(600)}`, pointerEvents: "none" }} />
+        <div aria-hidden="true" style={{ left: U(PL.panel.x), top: U(PL.panel.y), width: U(PL.panel.w), height: U(PL.panel.h), background: `rgb(var(--t-paper)) var(--t-img-grain) 0 0 / ${U(600)} ${U(600)}`, pointerEvents: "none" }} />
         <BrandLogo draggable={false} className="strip-logo" style={{ left: U(PL.logo.left), top: U(PL.logo.top), width: U(PL.logo.w) }} />
         {timeout > 0 && !hideQr && (
           <div className={`pay-timer sess-timer${remaining <= 10 ? " is-warn" : ""}`} role="timer" style={{ left: U(PL.timer.left), top: U(PL.timer.top), width: U(167), height: U(55), fontSize: U(40), zIndex: 3 }}><Timer aria-hidden="true" strokeWidth={2.6} style={{ width: U(28), height: U(28) }} />{mm}:{ss}</div>
@@ -428,7 +427,7 @@ export default function ResultScreen({ session, dispatch }) {
             <div style={{ marginTop: U(PL.qrGap), display: "flex", flexDirection: "column", alignItems: "center" }}>
               {error ? (
                 <div style={{ width: U(PL.qr + 40), minHeight: U(PL.qr + 40), display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: U(24) }}>
-                  <p className="res-txt" style={{ fontSize: U(PL.msg), color: "#8E1217" }}>{error}</p>
+                  <p className="res-txt" style={{ fontSize: U(PL.msg), color: "rgb(var(--t-primary-deep))" }}>{error}</p>
                   <button type="button" onClick={() => setAttempt((n) => n + 1)} className="sess-red" style={{ position: "relative", width: U(PL.aw), height: U(PL.bh), fontSize: U(PL.fs) }}>{tr("Coba lagi", { id: "Coba lagi", en: "Try again" })}</button>
                 </div>
               ) : hideQr ? (
@@ -438,7 +437,7 @@ export default function ResultScreen({ session, dispatch }) {
               ) : qrUrl ? (
                 <>
                   <RoundedQR value={qrUrl} size={428} level="Q" color="#3B302B" rounded={sharing.qrStyle !== "square"} style={{ width: U(PL.qr), height: U(PL.qr), display: "block" }} />
-                  {shareCode && <div style={{ marginTop: U(PL.codeGap), fontFamily: '"Space Mono", monospace', fontWeight: 400, fontSize: U(PL.code), lineHeight: 1.1, letterSpacing: ".08em", color: "#7B746C" }}>{shareCode}</div>}
+                  {shareCode && <div style={{ marginTop: U(PL.codeGap), fontFamily: 'var(--t-font-mono)', fontWeight: 400, fontSize: U(PL.code), lineHeight: 1.1, letterSpacing: ".08em", color: "#7B746C" }}>{shareCode}</div>}
                 </>
               ) : (
                 <div style={{ width: U(PL.qr + 40), minHeight: U(PL.qr + 40), display: "flex", alignItems: "center", justifyContent: "center" }}>
@@ -466,13 +465,13 @@ export default function ResultScreen({ session, dispatch }) {
             </div>
           )}
           {animating && (
-            <p className="res-txt" style={{ marginTop: U(qrMode ? PL.txtGap : 34), fontSize: U(PL.txt - 2), fontStyle: "italic", color: "#7A2E2A", width: U(PL.msgW) }}>{previewOnly ? tr("Membuat video Live & GIF…", { id: "Membuat video Live & GIF…", en: "Making Live video & GIF…" }) : tr("Membuat video Live & GIF… QR sudah bisa dipindai, file menyusul di halaman unduh.", { id: "Membuat video Live & GIF… QR sudah bisa dipindai, file menyusul di halaman unduh.", en: "Making Live video & GIF… You can scan the QR now, files will follow on the download page." })}</p>
+            <p className="res-txt" style={{ marginTop: U(qrMode ? PL.txtGap : 34), fontSize: U(PL.txt - 2), fontStyle: "italic", color: "rgb(var(--t-ink))", width: U(PL.msgW) }}>{previewOnly ? tr("Membuat video Live & GIF…", { id: "Membuat video Live & GIF…", en: "Making Live video & GIF…" }) : tr("Membuat video Live & GIF… QR sudah bisa dipindai, file menyusul di halaman unduh.", { id: "Membuat video Live & GIF… QR sudah bisa dipindai, file menyusul di halaman unduh.", en: "Making Live video & GIF… You can scan the QR now, files will follow on the download page." })}</p>
           )}
-          {!printMsg && printWarn && <p className="res-txt" style={{ marginTop: U(20), fontSize: U(PL.txt - 4), fontStyle: "italic", color: "#8E1217", width: U(PL.msgW) }}>{printWarn}</p>}
-          {printMsg && <p className="res-txt" style={{ marginTop: U(20), fontSize: U(PL.txt), fontStyle: "italic", color: printMsg.err ? "#8E1217" : "#5B4A45", width: U(PL.msgW) }}>{printMsg.t}</p>}
+          {!printMsg && printWarn && <p className="res-txt" style={{ marginTop: U(20), fontSize: U(PL.txt - 4), fontStyle: "italic", color: "rgb(var(--t-primary-deep))", width: U(PL.msgW) }}>{printWarn}</p>}
+          {printMsg && <p className="res-txt" style={{ marginTop: U(20), fontSize: U(PL.txt), fontStyle: "italic", color: printMsg.err ? "rgb(var(--t-primary-deep))" : "#5B4A45", width: U(PL.msgW) }}>{printMsg.t}</p>}
           {!qrMode && error && (
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: U(24), width: U(PL.msgW) }}>
-              <p className="res-txt" style={{ fontSize: U(PL.msgOff), color: "#8E1217" }}>{error}</p>
+              <p className="res-txt" style={{ fontSize: U(PL.msgOff), color: "rgb(var(--t-primary-deep))" }}>{error}</p>
               <button type="button" onClick={() => setAttempt((n) => n + 1)} className="sess-red" style={{ position: "relative", width: U(PL.aw), height: U(PL.bh), fontSize: U(PL.fs) }}>{tr("Coba lagi", { id: "Coba lagi", en: "Try again" })}</button>
             </div>
           )}

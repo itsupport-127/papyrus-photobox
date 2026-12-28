@@ -124,7 +124,7 @@ export default function KioskLock({ screenKey, inSession }) {
             <p style={{ margin: "0 0 18px", fontSize: 22, fontWeight: 800, fontStyle: "italic", color: "#3B2420" }}>{tr("Menu petugas", { id: "Menu petugas", en: "Staff menu" })}</p>
             <div style={{ display: "grid", gap: 12 }}>
               <button type="button" onClick={() => { setChoice(false); goAdmin(); }} style={{ padding: "14px 0", borderRadius: 999, border: "2px solid #000", background: "#E8A93A", fontWeight: 800, fontSize: 18, color: "#3A2E00" }}>{tr("Buka dashboard admin", { id: "Buka dashboard admin", en: "Open admin dashboard" })}</button>
-              <button type="button" onClick={() => window.electronAPI.kiosk.quit()} style={{ padding: "14px 0", borderRadius: 999, border: "2px solid #000", background: "#C12128", fontWeight: 800, fontSize: 18, color: "#fff" }}>{tr("Tutup aplikasi", { id: "Tutup aplikasi", en: "Close the app" })}</button>
+              <button type="button" onClick={() => window.electronAPI.kiosk.quit()} style={{ padding: "14px 0", borderRadius: 999, border: "2px solid #000", background: "rgb(var(--t-primary))", fontWeight: 800, fontSize: 18, color: "#fff" }}>{tr("Tutup aplikasi", { id: "Tutup aplikasi", en: "Close the app" })}</button>
               <button type="button" onClick={() => setChoice(false)} style={{ padding: "12px 0", borderRadius: 999, border: "2px solid #D3C7AA", background: "#fff", fontWeight: 700, fontSize: 16, color: "#6E5550" }}>{tr("Batal", { id: "Batal", en: "Cancel" })}</button>
             </div>
           </div>

@@ -18,9 +18,9 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['"Plus Jakarta Sans Variable"', "system-ui", "sans-serif"],
+        sans: ["var(--t-font-body)"],
         display: ["Fredoka", '"Plus Jakarta Sans Variable"', "system-ui", "sans-serif"],
-        mono: ['"Space Mono"', "ui-monospace", "monospace"],
+        mono: ["var(--t-font-mono)"],
       },
       boxShadow: {
         pop: "1px 5px 6.3px 1px rgba(0,0,0,0.27)",

@@ -448,7 +448,7 @@ function PaymentQr({ qrisData, qrisError, paid, remaining, onBack, onRetry, onUs
           <g dangerouslySetInnerHTML={{ __html: PAPY_SUCCESS_TEXT }} />
           <g transform="translate(723 538)">
             <circle cx="140" cy="140" r="121" fill="#3FA34D" />
-            <path d="M88 148 L126 186 L196 108" stroke="#EAE5D3" strokeWidth="24" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+            <path d="M88 148 L126 186 L196 108" stroke="rgb(var(--t-paper))" strokeWidth="24" strokeLinecap="round" strokeLinejoin="round" fill="none" />
           </g>
         </svg>
       ) : qrisError ? (

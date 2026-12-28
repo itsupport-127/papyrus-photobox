@@ -8,7 +8,9 @@ import '@fontsource/space-mono/700.css'
 import './index.css'
 import App from './App.jsx'
 import { refreshBrand } from './state/brand'
+import { refreshTheme } from './state/theme'
 
+refreshTheme() // tema (warna/font/gambar) terakhir langsung dipakai selagi menunggu
 refreshBrand() // logo & nama aplikasi (Admin > Tampilan); yang tersimpan terakhir langsung dipakai selagi menunggu
 
 createRoot(document.getElementById('root')).render(

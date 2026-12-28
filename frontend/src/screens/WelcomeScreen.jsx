@@ -1,4 +1,4 @@
-import startBtnUrl from "../assets/welcome/start-button.png";
+import { useSlot } from "../theme/slots";
 import React, { useEffect, useState } from "react";
 import { useKiosk } from "../hooks/useKiosk";
 import LiveView from "../components/LiveView";
@@ -31,6 +31,7 @@ import useStorage from "../hooks/useStorage";
 import { useTr } from "../i18n";
 
 export default function WelcomeScreen({ dispatch, settings, camera, singleTemplate }) {
+  const startBtnUrl = useSlot("startButton");
   const tr = useTr();
   const kiosk = useKiosk();
   const d = settings?.display;
@@ -113,8 +114,8 @@ export default function WelcomeScreen({ dispatch, settings, camera, singleTempla
 
       <div className="strip-stage">
         <BrandLogo alt={title} draggable={false} className="select-none" style={{ left: U(P(544, 110, 200)), top: U(P(369, 600, 330)), width: U(P(644, 860, 800)), height: "auto" }} />
-        {showTitle && <p className="eyebrow !text-base text-center" style={{ left: 0, width: "100%", top: U(P(590, 900, 600)), color: "#7A2E2A" }}>{title}</p>}
-        {subtitle && <p className="text-center font-semibold italic" style={{ left: 0, width: "100%", top: U(showTitle ? P(618, 945, 640) : P(596, 920, 610)), color: "#7A2E2A", fontSize: U(P(26, 44, 38)) }}>{subtitle}</p>}
+        {showTitle && <p className="eyebrow !text-base text-center" style={{ left: 0, width: "100%", top: U(P(590, 900, 600)), color: "rgb(var(--t-ink))" }}>{title}</p>}
+        {subtitle && <p className="text-center font-semibold italic" style={{ left: 0, width: "100%", top: U(showTitle ? P(618, 945, 640) : P(596, 920, 610)), color: "rgb(var(--t-ink))", fontSize: U(P(26, 44, 38)) }}>{subtitle}</p>}
 
         {/* Tombol START: seni asli dari desain (bintik, bayangan, huruf) — tombolnya tetap <button> sungguhan */}
         <button onClick={() => start("photo")} disabled={!ready} aria-label={tr("Mulai", { id: "Mulai", en: "Start" })} className="start-art disabled:opacity-50 disabled:pointer-events-none"

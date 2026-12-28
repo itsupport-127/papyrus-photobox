@@ -165,7 +165,7 @@ export default function MediaCaptureScreen({ session, dispatch }) {
         {mode !== "gif" && count !== null && stage === "shoot" && <CountdownOverlay count={count} label={mode === "video" ? tr("Bersiap merekam", { id: "Bersiap merekam", en: "Get ready to record" }) : tr("Bersiap, mulai bergerak!", { id: "Bersiap, mulai bergerak!", en: "Get ready, start moving!" })} />}
 
         {stage === "processing" && (
-          <div className="absolute inset-0 flex items-center justify-center" style={{ background: "rgba(60,10,10,.6)" }}>
+          <div className="absolute inset-0 flex items-center justify-center" style={{ background: "rgb(var(--t-shadow) / .6)" }}>
             <PapyLoading text={tr("Memproses {title}...", { id: "Memproses {title}...", en: "Processing {title}..." }, { title: TITLE[mode] })} />
           </div>
         )}

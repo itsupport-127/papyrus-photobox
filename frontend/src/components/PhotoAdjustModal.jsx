@@ -1,12 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import { PAPY_BG } from "./PapyDecor";
-import topUrl from "../assets/papy/top.png";
-import bottomUrl from "../assets/papy/bottom.png";
+import { useSlot } from "../theme/slots";
 import useShape from "../hooks/useShape";
-import zmLandUrl from "../assets/papy/zm-land.png";
-import zmPortUrl from "../assets/papy/zm-port.png";
-import zmSqUrl from "../assets/papy/zm-sq.png";
 import { useTr } from "../i18n";
 import FilteredImg from "./FilteredImg";
 import AdjustedPhoto from "./AdjustedPhoto";
@@ -14,7 +10,7 @@ import { ADJ_MAX, clampAdjust, isNeutral, overflowFrac } from "../utils/photoAdj
 
 const U = (n) => `calc(var(--u) * ${n})`;
 const ZFR = 50; // tebal bingkai renda
-const FRAME = { landscape: zmLandUrl, portrait: zmPortUrl, square: zmSqUrl };
+const FRAME = { landscape: "var(--t-img-zm-land)", portrait: "var(--t-img-zm-port)", square: "var(--t-img-zm-sq)" };
 // Tata letak per bentuk layar (desain Papyrus "Zoom & geser foto"; kanvas landscape 1728x1117).
 // stacked = judul & nomor slot di dua baris (portrait / square)
 const ZM = {
@@ -31,6 +27,7 @@ const ZM = {
  */
 export default function PhotoAdjustModal({ slots, startSlot, adjust, filterId, mirror, onChange, onClose }) {
   const tr = useTr();
+  const topUrl = useSlot("top"), bottomUrl = useSlot("bottom");
   const shape = useShape();
   const Z = ZM[shape];
   const [cur, setCur] = useState(() => (slots.some((s) => s.n === startSlot) ? startSlot : slots[0]?.n));
@@ -113,7 +110,7 @@ export default function PhotoAdjustModal({ slots, startSlot, adjust, filterId, m
       <img aria-hidden="true" alt="" draggable={false} src={topUrl} style={{ position: "absolute", left: 0, width: "100%", height: "auto", top: U(Z.band.top), zIndex: 1, pointerEvents: "none" }} />
       <img aria-hidden="true" alt="" draggable={false} src={bottomUrl} style={{ position: "absolute", left: 0, width: "100%", height: "auto", bottom: U(Z.band.bottom), zIndex: 1, pointerEvents: "none" }} />
       <div className="strip-stage">
-        <div className="sess-rvframe" style={{ left: U(Z.fr.x), top: U(Z.fr.y), width: U(Z.fr.w), height: U(Z.fr.h), backgroundImage: `url(${FRAME[shape]})`, zIndex: 0 }} />
+        <div className="sess-rvframe" style={{ left: U(Z.fr.x), top: U(Z.fr.y), width: U(Z.fr.w), height: U(Z.fr.h), backgroundImage: FRAME[shape], zIndex: 0 }} />
         <div className="sess-rvtray" style={{ left: U(Z.fr.x + ZFR), top: U(Z.fr.y + ZFR), width: U(Z.fr.w - 2 * ZFR), height: U(Z.fr.h - 2 * ZFR), zIndex: 0 }} />
 
         {/* Judul + nomor slot */}
@@ -139,7 +136,7 @@ export default function PhotoAdjustModal({ slots, startSlot, adjust, filterId, m
             </div>
           ) : (
             <div ref={boxRef} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onWheel={wheel}
-              style={{ position: "relative", overflow: "hidden", aspectRatio: String(AR), width: boxW, maxHeight: "100%", background: "#222", borderRadius: slot.radius || 0, border: "3px solid #C12128", touchAction: "none", cursor: canPan ? "grab" : "default", userSelect: "none" }}>
+              style={{ position: "relative", overflow: "hidden", aspectRatio: String(AR), width: boxW, maxHeight: "100%", background: "#222", borderRadius: slot.radius || 0, border: "3px solid rgb(var(--t-primary))", touchAction: "none", cursor: canPan ? "grab" : "default", userSelect: "none" }}>
               <AdjustedPhoto url={slot.url} slotAR={AR} adj={a} radius={0} mirror={mirror} filterId={filterId} />
             </div>
           )}
@@ -152,7 +149,7 @@ export default function PhotoAdjustModal({ slots, startSlot, adjust, filterId, m
         {/* Penggeser zoom */}
         <button type="button" className="zm-round" aria-label={tr("Perkecil", { id: "Perkecil", en: "Zoom out" })} onClick={() => setZoom(live.current.z - 0.25, true)} style={{ left: U(sLeft), top: U(sl.top) }}><Minus strokeWidth={4} style={{ width: U(30), height: U(30) }} /></button>
         <input type="range" className="zm-range" min={1} max={ADJ_MAX} step={0.01} value={a.z} aria-label={tr("Zoom", { id: "Zoom", en: "Zoom" })} onChange={(e) => setZoom(Number(e.target.value))} onPointerUp={() => commit(live.current)} onKeyUp={() => commit(live.current)}
-          style={{ left: U(sLeft + 84), top: U(sl.top + 33.5 - 15), width: U(sl.track), height: U(30), background: `linear-gradient(to right, #C12128 0 ${pct}%, #D6D0B0 ${pct}% 100%) center / 100% ${U(12)} no-repeat` }} />
+          style={{ left: U(sLeft + 84), top: U(sl.top + 33.5 - 15), width: U(sl.track), height: U(30), background: `linear-gradient(to right, rgb(var(--t-primary)) 0 ${pct}%, #D6D0B0 ${pct}% 100%) center / 100% ${U(12)} no-repeat` }} />
         <button type="button" className="zm-round" aria-label={tr("Perbesar", { id: "Perbesar", en: "Zoom in" })} onClick={() => setZoom(live.current.z + 0.25, true)} style={{ left: U(sLeft + 84 + sl.track + 18), top: U(sl.top) }}><Plus strokeWidth={4} style={{ width: U(30), height: U(30) }} /></button>
 
         {/* Tombol bawah */}
@@ -172,7 +169,7 @@ function SlotDots({ slots, cur, setCur, size, style }) {
     <div style={{ display: "flex", gap: `calc(var(--u) * ${size * 0.2})`, justifyContent: "center", alignItems: "center", zIndex: 2, ...style }}>
       {slots.map((s) => (
         <button key={s.n} type="button" onClick={() => setCur(s.n)} aria-pressed={s.n === cur}
-          style={{ width: U(size), height: U(size), borderRadius: "50%", border: `${U(3)} solid #C12128`, background: s.n === cur ? "#C12128" : "transparent", color: s.n === cur ? "#F2EADE" : "#C12128", fontFamily: '"Instrument Serif", Georgia, serif', fontSize: U(size * 0.7), lineHeight: 1, padding: 0 }}>{s.n + 1}</button>
+          style={{ width: U(size), height: U(size), borderRadius: "50%", border: `${U(3)} solid rgb(var(--t-primary))`, background: s.n === cur ? "rgb(var(--t-primary))" : "transparent", color: s.n === cur ? "rgb(var(--t-cream))" : "rgb(var(--t-primary))", fontFamily: 'var(--t-font-title)', fontSize: U(size * 0.7), lineHeight: 1, padding: 0 }}>{s.n + 1}</button>
       ))}
     </div>
   );

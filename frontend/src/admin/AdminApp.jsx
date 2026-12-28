@@ -17,6 +17,7 @@ import AccountPage from "./AccountPage";
 import ActivityPage from "./ActivityPage";
 import StickersPage from "./StickersPage";
 import FiltersPage from "./FiltersPage";
+import ThemePage from "./ThemePage";
 import ReadyCheckPage from "./ReadyCheckPage";
 import SocialPage from "./SocialPage";
 import RemotePage from "./RemotePage";
@@ -44,6 +45,7 @@ const NAV = [
   { to: "/admin/stickers", icon: "sticker", label: "Stiker", perm: ["template.manage"] },
   { to: "/admin/flow", icon: "refresh", label: "Alur", perm: ["settings.manage"] },
   { to: "/admin/filters", icon: "eye", label: "Filter", perm: ["settings.manage"] },
+  { to: "/admin/theme", icon: "image", label: "Tema", perm: ["settings.manage"] },
   { to: "/admin/check", icon: "wrench", label: "Cek Siap Buka", perm: ["settings.manage"] },
   { to: "/admin/social", icon: "star", label: "Sosmed", perm: ["settings.manage"] },
   { to: "/admin/payment", icon: "wallet", label: "Pembayaran", perm: ["payment.mode", "payment.gateway"] },
@@ -137,6 +139,7 @@ export default function AdminApp({ user: initialUser, onLogout }) {
                   <Route path="prices" element={guard(<PricesPage />, "template.manage")} />
                   <Route path="stickers" element={guard(<StickersPage />, "template.manage")} />
                   <Route path="filters" element={guard(<FiltersPage />, "settings.manage")} />
+                  <Route path="theme" element={guard(<ThemePage />, "settings.manage")} />
                   <Route path="check" element={guard(<ReadyCheckPage />, "settings.manage")} />
                   <Route path="social" element={guard(<SocialPage />, "settings.manage")} />
                   <Route path="payment" element={guard(<PaymentPage user={user} />, "payment.mode", "payment.gateway")} />

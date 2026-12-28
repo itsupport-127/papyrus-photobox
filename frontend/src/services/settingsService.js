@@ -3,6 +3,7 @@ import { setFilters } from "../utils/filters";
 import { applyTheme } from "../state/kioskSettings";
 import { authHeader, handleAuthError, setPayUnlock } from "./authService";
 import { setBrand, refreshBrand } from "../state/brand";
+import { setTheme, refreshTheme } from "../state/theme";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4000";
 
@@ -31,6 +32,7 @@ export async function loadRuntimeConfig() {
   setFilters(s.editor?.filters, s.editor);
   applyTheme(s.display?.colors);
   setBrand(s.display?.brand);
+  setTheme(s.display?.theme);
   return s;
 }
 
@@ -39,7 +41,7 @@ export const getPublicSettings = () => request("/api/settings/public", { auth: f
 // ---------- Admin ----------
 
 export const getAdminSettings = () => request("/api/settings");
-export const saveAdminSettings = (patch) => request("/api/settings", { method: "PUT", body: patch }).then((r) => { refreshBrand(); return r; }); // logo / nama baru langsung dipakai
+export const saveAdminSettings = (patch) => request("/api/settings", { method: "PUT", body: patch }).then((r) => { refreshBrand(); refreshTheme(); return r; }); // logo / nama baru langsung dipakai
 // ---------- PIN khusus menu Pembayaran ----------
 export const getPaymentPinStatus = () => request("/api/payment-pin/status");
 export const verifyPaymentPin = (pin) => request("/api/payment-pin/verify", { method: "POST", body: { pin } }).then((r) => { if (r) setPayUnlock(r.token || ""); return r; });

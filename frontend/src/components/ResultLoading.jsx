@@ -6,7 +6,7 @@ import BrandLogo from "./BrandLogo";
 // tanpa video, tanpa kanvas; satu timer kecil (2 dtk) yang hanya merender komponen ini, jadi pembuatan Live/GIF tidak terganggu.
 // Latar kain kotak-kotak + renda merah dipasang oleh ResultScreen (di belakang panggung); komponen ini hanya isinya.
 const U = (n) => `calc(var(--u) * ${n})`;
-const SERIF = '"Instrument Serif", Georgia, serif';
+const SERIF = 'var(--t-font-title)';
 
 const TXT = {
   id: { title: "Foto kamu sedang disiapkan", sub: "Sebentar yaa, hasilnya hampir jadi", foto: "Menyusun Foto", live: "Membuat Live", gif: "Membuat GIF" },
@@ -35,7 +35,7 @@ export default function ResultLoading({ photos, mirror, lang: langProp, steps, C
       <BrandLogo draggable={false} className="strip-logo" style={{ position: "absolute", left: U(P(110, 80, 80)), top: U(P(163, 280, 190)), width: U(P(144, 170, 150)) }} />
 
       {/* "Kamera" merah miring; layarnya memutar foto tamu (utuh, tidak dipotong) */}
-      <div className="rl-card" style={{ position: "absolute", left: U(cx - (388 * s) / 2), top: U(cy - (318 * s) / 2), width: U(388 * s), height: U(318 * s), borderRadius: U(29 * s), background: "#C12128", boxShadow: `0 ${U(10)} ${U(26)} rgba(60,10,10,.28)` }}>
+      <div className="rl-card" style={{ position: "absolute", left: U(cx - (388 * s) / 2), top: U(cy - (318 * s) / 2), width: U(388 * s), height: U(318 * s), borderRadius: U(29 * s), background: "rgb(var(--t-primary))", boxShadow: `0 ${U(10)} ${U(26)} rgb(var(--t-shadow) / .28)` }}>
         <div style={{ position: "absolute", left: U(8.5 * s), top: U(8 * s), width: U(371 * s), height: U(252 * s), borderRadius: U(23 * s), overflow: "hidden", background: "#000" }}>
           {photos.map((src, i) => (
             <img key={i} src={src} alt="" decoding="async" draggable={false}
@@ -49,9 +49,9 @@ export default function ResultLoading({ photos, mirror, lang: langProp, steps, C
         </div>
       </div>
 
-      <div style={{ position: "absolute", left: 0, width: "100%", top: U(cy + 186 * s), textAlign: "center", color: "#C12128", fontFamily: SERIF, padding: `0 ${U(30)}`, boxSizing: "border-box" }}>
+      <div style={{ position: "absolute", left: 0, width: "100%", top: U(cy + 186 * s), textAlign: "center", color: "rgb(var(--t-primary))", fontFamily: SERIF, padding: `0 ${U(30)}`, boxSizing: "border-box" }}>
         <p style={{ margin: 0, fontSize: U(68 * s), lineHeight: 1.05 }}>{lang === "en" ? tEn.title : t.title}</p>
-        <p style={{ margin: 0, marginTop: U(4 * s), fontSize: U(46 * s), lineHeight: 1.05, color: "#A3201F" }}>{lang === "en" ? tEn.sub : t.sub}</p>
+        <p style={{ margin: 0, marginTop: U(4 * s), fontSize: U(46 * s), lineHeight: 1.05, color: "rgb(var(--t-error))" }}>{lang === "en" ? tEn.sub : t.sub}</p>
         {lang === "both" && <p style={{ margin: 0, marginTop: U(6), fontSize: U(34 * s), lineHeight: 1.05, fontStyle: "italic", opacity: .85 }}>{tEn.title}</p>}
       </div>
 
@@ -59,7 +59,7 @@ export default function ResultLoading({ photos, mirror, lang: langProp, steps, C
         {steps.map((st, i) => (
           <li key={st.id} className={st.done ? "rl-pill rl-pill--done" : "rl-pill"} style={{ height: U(57 * Math.min(s, 1)), fontSize: U(42 * Math.min(s, 1)) }}>
             <span className={!st.done && i === curStep ? "rl-ring rl-ring--spin" : "rl-ring"}>
-              {st.done && <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 12.6l3.9 3.9 7.7-8" fill="none" stroke="#C12128" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" /></svg>}
+              {st.done && <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 12.6l3.9 3.9 7.7-8" fill="none" stroke="rgb(var(--t-primary))" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" /></svg>}
             </span>
             {lang === "en" ? tEn[st.id] : t[st.id]}
           </li>

@@ -15,15 +15,12 @@ import { trackPointerDrag } from "../utils/dragGesture";
 import appConfig from "../config/appConfig";
 import useCountdown from "../hooks/useCountdown";
 import useShape from "../hooks/useShape";
-import edLandUrl from "../assets/papy/ed-land.png";
-import edPortUrl from "../assets/papy/ed-port.png";
-import edSqUrl from "../assets/papy/ed-sq.png";
 
 // Satuan desain: 1 = 1px pada kanvas 1728x1117 (lihat .strip-screen di index.css)
 const U = (n) => `calc(var(--u) * ${n})`;
 const fit = (ar, maxW, maxH) => (ar >= maxW / maxH ? { w: maxW, h: maxW / ar } : { w: maxH * ar, h: maxH });
 const EDF = 55; // tebal bingkai renda (px desain)
-const FRAME_URL = { landscape: edLandUrl, portrait: edPortUrl, square: edSqUrl };
+const FRAME_URL = { landscape: "var(--t-img-ed-land)", portrait: "var(--t-img-ed-port)", square: "var(--t-img-ed-sq)" };
 
 // Posisi per bentuk layar (desain Papyrus). Landscape = desain "pilih foto / filter" (kanvas 1728x1117);
 // portrait (1080x1800) & square (1200x1200) memakai susunan yang sama, disesuaikan ruangnya.
@@ -193,7 +190,7 @@ export default function EditorScreen({ session, dispatch }) {
       <div className="strip-stage">
         <BrandLogo draggable={false} className="strip-logo" style={{ left: U(L.logo.left), top: U(L.logo.top), width: U(L.logo.width) }} />
         {/* Bingkai renda merah + alas krem */}
-        <div className="sess-rvframe" style={{ left: U(L.panel.x), top: U(L.panel.y), width: U(L.panel.w), height: U(L.panel.h), backgroundImage: `url(${FRAME_URL[shape]})`, zIndex: 0 }} />
+        <div className="sess-rvframe" style={{ left: U(L.panel.x), top: U(L.panel.y), width: U(L.panel.w), height: U(L.panel.h), backgroundImage: FRAME_URL[shape], zIndex: 0 }} />
         <div className="sess-rvtray" style={{ left: U(L.panel.x + EDF), top: U(L.panel.y + EDF), width: U(L.panel.w - 2 * EDF), height: U(L.panel.h - 2 * EDF), zIndex: 0 }} />
         <div className="pay-timer sess-timer" role="timer" style={{ left: U(L.timer.left), top: U(L.timer.top), width: U(L.timer.w), height: U(L.timer.h), fontSize: U(L.timer.fs), zIndex: 3 }}><Timer aria-hidden="true" strokeWidth={2.6} style={{ width: U(28), height: U(28) }} />{timerText.replace(".", ":")}</div>
 
@@ -221,8 +218,8 @@ export default function EditorScreen({ session, dispatch }) {
                   const hitStyle = {
                     position: "absolute", left: `${layer.xPct}%`, top: `${layer.yPct}%`, width: `${layer.widthPct}%`, height: `${layer.heightPct}%`,
                     transform: layer.rotation ? `rotate(${layer.rotation}deg)` : undefined, touchAction: "none", cursor: shot != null ? "grab" : "default", boxSizing: "border-box",
-                    outline: isOver ? "4px solid #C12128" : selectedSlot === idx ? "3px solid #C12128" : drag ? "2px dashed rgba(255,255,255,.9)" : "none", outlineOffset: -3,
-                    background: isOver ? "rgba(193,33,40,.22)" : "transparent", zIndex: 5,
+                    outline: isOver ? "4px solid rgb(var(--t-primary))" : selectedSlot === idx ? "3px solid rgb(var(--t-primary))" : drag ? "2px dashed rgba(255,255,255,.9)" : "none", outlineOffset: -3,
+                    background: isOver ? "rgb(var(--t-primary) / .22)" : "transparent", zIndex: 5,
                   };
                   const onClick = () => { if (!suppressClick.current && shot != null) setSelectedSlot((s) => (s === idx ? null : idx)); };
                   return shot != null ? (
@@ -267,12 +264,12 @@ export default function EditorScreen({ session, dispatch }) {
                   style={{
                     position: "relative", flex: "none", width: U(TILE.w), height: "auto", padding: 0, border: 0, borderRadius: 0, overflow: "hidden", background: "#ddd", display: "block", lineHeight: 0,
                     touchAction: "none", opacity: drag?.shot === i ? 0.4 : dim ? 0.45 : 1,
-                    outline: selectedSlot === pos && used ? `${U(6)} solid #C12128` : used ? `${U(4)} solid rgba(193,33,40,.75)` : "none", outlineOffset: U(-4),
+                    outline: selectedSlot === pos && used ? `${U(6)} solid rgb(var(--t-primary))` : used ? `${U(4)} solid rgb(var(--t-primary) / .75)` : "none", outlineOffset: U(-4),
                   }}>
                   {/* Foto ditampilkan UTUH (tidak dipotong): tinggi mengikuti rasio asli hasil jepretan, sesuai pengaturan kamera/bingkai yang dipakai */}
                   <img src={shot} alt="" draggable={false} style={{ display: "block", width: "100%", height: "auto", aspectRatio: `auto ${TILE.w} / ${TILE.h}`, pointerEvents: "none", transform: mirror ? "scaleX(-1)" : undefined }} />
                   {used && (
-                    <span style={{ position: "absolute", top: U(8), left: U(8), width: U(40), height: U(40), borderRadius: "50%", background: "#C12128", border: `${U(2)} solid #EAE5D3`, color: "#F2EADE", fontFamily: '"Instrument Serif", Georgia, serif', fontSize: U(28), lineHeight: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>{pos + 1}</span>
+                    <span style={{ position: "absolute", top: U(8), left: U(8), width: U(40), height: U(40), borderRadius: "50%", background: "rgb(var(--t-primary))", border: `${U(2)} solid rgb(var(--t-paper))`, color: "rgb(var(--t-cream))", fontFamily: 'var(--t-font-title)', fontSize: U(28), lineHeight: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>{pos + 1}</span>
                   )}
                 </button>
               );
@@ -293,7 +290,7 @@ export default function EditorScreen({ session, dispatch }) {
               <div style={{ position: "absolute", left: U(L.filters.r * 0.55), right: U(L.filters.r * 0.55), top: U(TABTOP), height: U(40), display: "flex", alignItems: "center", gap: U(8), overflowX: "auto", scrollbarWidth: "none", touchAction: "pan-x", zIndex: 2 }}>
                 {[{ id: "all", label: tr("Semua", { id: "Semua", en: "All" }) }, ...filterCats.map((c) => ({ id: c, label: c })), ...(hasUncat ? [{ id: "none", label: tr("Lainnya", { id: "Lainnya", en: "Other" }) }] : [])].map((c) => (
                   <button key={c.id} type="button" tabIndex={locked ? -1 : 0} onClick={() => setFilterCat(c.id)}
-                    style={{ flex: "none", height: U(40), padding: `0 ${U(20)}`, borderRadius: 9999, border: `${U(2)} solid #F2EADE`, fontSize: U(26), fontFamily: '"Instrument Serif", Georgia, serif', background: curFilterCat === c.id ? "#F2EADE" : "transparent", color: curFilterCat === c.id ? "#C12128" : "#F2EADE", whiteSpace: "nowrap", lineHeight: 1 }}>{c.label}</button>
+                    style={{ flex: "none", height: U(40), padding: `0 ${U(20)}`, borderRadius: 9999, border: `${U(2)} solid rgb(var(--t-cream))`, fontSize: U(26), fontFamily: 'var(--t-font-title)', background: curFilterCat === c.id ? "rgb(var(--t-cream))" : "transparent", color: curFilterCat === c.id ? "rgb(var(--t-primary))" : "rgb(var(--t-cream))", whiteSpace: "nowrap", lineHeight: 1 }}>{c.label}</button>
                 ))}
               </div>
             )}
@@ -306,20 +303,20 @@ export default function EditorScreen({ session, dispatch }) {
                   return (
                     <button key={f.id} type="button" tabIndex={locked ? -1 : 0} onClick={() => dispatch({ type: "SET_FILTER", payload: { filter: f.id } })} aria-pressed={on}
                       style={{ position: "absolute", left: U(cx - L.filters.iw / 2), top: U(top), width: U(L.filters.iw), padding: 0, border: 0, background: "transparent", display: "flex", flexDirection: "column", alignItems: "center" }}>
-                      <span style={{ marginTop: U(8), width: U(L.filters.circle), height: U(L.filters.circle), borderRadius: "50%", overflow: "hidden", display: "block", background: "#ccc", boxShadow: on ? `0 0 0 ${U(5)} #F2EADE` : "none" }}>
+                      <span style={{ marginTop: U(8), width: U(L.filters.circle), height: U(L.filters.circle), borderRadius: "50%", overflow: "hidden", display: "block", background: "#ccc", boxShadow: on ? `0 0 0 ${U(5)} rgb(var(--t-cream))` : "none" }}>
                         {swatchPhoto && <FilteredImg src={swatchPhoto} filterId={f.id} maxSide={260} mirror={mirror} style={{ width: "100%", height: "100%", objectFit: "cover" }} />}
                       </span>
-                      <span style={{ marginTop: U(8), fontSize: U(L.filters.font), lineHeight: 1.05, color: "#F2EADE", fontFamily: '"Instrument Serif", Georgia, serif', textAlign: "center", padding: `0 ${U(4)}`, textDecoration: on ? "underline" : "none", textUnderlineOffset: U(4) }}>{f.label}</span>
+                      <span style={{ marginTop: U(8), fontSize: U(L.filters.font), lineHeight: 1.05, color: "rgb(var(--t-cream))", fontFamily: 'var(--t-font-title)', textAlign: "center", padding: `0 ${U(4)}`, textDecoration: on ? "underline" : "none", textUnderlineOffset: U(4) }}>{f.label}</span>
                     </button>
                   );
                 })}
               </div>
             </div>
-            {filterOptions.length > L.filters.cols * 2 && <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: U(38), background: "linear-gradient(transparent, rgba(207,63,69,.97) 60%)", pointerEvents: "none", display: "flex", alignItems: "flex-end", justifyContent: "center", paddingBottom: U(3), fontSize: U(20), color: "#F2EADE", fontFamily: '"Instrument Serif", Georgia, serif', fontStyle: "italic" }}>{tr("Geser untuk filter lainnya ▾", { id: "Geser untuk filter lainnya ▾", en: "Scroll for more filters ▾" })}</div>}
+            {filterOptions.length > L.filters.cols * 2 && <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: U(38), background: "linear-gradient(transparent, rgba(207,63,69,.97) 60%)", pointerEvents: "none", display: "flex", alignItems: "flex-end", justifyContent: "center", paddingBottom: U(3), fontSize: U(20), color: "rgb(var(--t-cream))", fontFamily: 'var(--t-font-title)', fontStyle: "italic" }}>{tr("Geser untuk filter lainnya ▾", { id: "Geser untuk filter lainnya ▾", en: "Scroll for more filters ▾" })}</div>}
           </div>
           {/* Mirror / No Mirror */}
-          <div style={{ display: mirrorChoice ? undefined : "none", position: "absolute", left: U(L.mirror.left), top: U(L.mirror.top), width: U(331), height: U(57), borderRadius: 9999, background: "#EAE5D3", overflow: "hidden", transform: L.mirror.scale !== 1 ? `scale(${L.mirror.scale})` : undefined, transformOrigin: "left top" }}>
-            <div style={{ position: "absolute", top: U(2), height: U(53), borderRadius: 9999, background: "#C12128", transition: "left .2s ease, width .2s ease", left: mirror ? U(2) : U(148), width: mirror ? U(146) : U(181) }} />
+          <div style={{ display: mirrorChoice ? undefined : "none", position: "absolute", left: U(L.mirror.left), top: U(L.mirror.top), width: U(331), height: U(57), borderRadius: 9999, background: "rgb(var(--t-paper))", overflow: "hidden", transform: L.mirror.scale !== 1 ? `scale(${L.mirror.scale})` : undefined, transformOrigin: "left top" }}>
+            <div style={{ position: "absolute", top: U(2), height: U(53), borderRadius: 9999, background: "rgb(var(--t-primary))", transition: "left .2s ease, width .2s ease", left: mirror ? U(2) : U(148), width: mirror ? U(146) : U(181) }} />
             <button type="button" tabIndex={locked ? -1 : 0} onClick={() => dispatch({ type: "SET_MIRROR", payload: { mirror: true } })} style={toggleText(2, 146, mirror)}>{tr("Mirror", { id: "Mirror", en: "Mirror" })}</button>
             <button type="button" tabIndex={locked ? -1 : 0} onClick={() => dispatch({ type: "SET_MIRROR", payload: { mirror: false } })} style={toggleText(148, 181, !mirror)}>{tr("No Mirror", { id: "Tanpa Mirror", en: "No Mirror" })}</button>
           </div>
@@ -332,7 +329,7 @@ export default function EditorScreen({ session, dispatch }) {
               <defs>
                 <linearGradient id="lkBody" x1="0.15" y1="0" x2="0.85" y2="1"><stop offset="0" stopColor="#FCE6E7" /><stop offset="1" stopColor="#EDB6BA" /></linearGradient>
                 <linearGradient id="lkShackle" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#FADADC" /><stop offset="1" stopColor="#EBB3B7" /></linearGradient>
-                <filter id="lkShadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="3" stdDeviation="3" floodColor="#8E1217" floodOpacity=".25" /></filter>
+                <filter id="lkShadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="3" stdDeviation="3" floodColor="rgb(var(--t-primary-deep))" floodOpacity=".25" /></filter>
               </defs>
               <g filter="url(#lkShadow)" opacity=".96">
                 <path d="M31 66V40a29 29 0 0 1 58 0v26" fill="none" stroke="url(#lkShackle)" strokeWidth="13" strokeLinecap="round" />
@@ -359,13 +356,13 @@ export default function EditorScreen({ session, dispatch }) {
           <button ref={trashRef} type="button" className="sess-red" aria-label={tr("Hapus foto dari bingkai", { id: "Hapus foto dari bingkai", en: "Remove photo from frame" })}
             disabled={selectedSlot === null} onClick={() => selectedSlot !== null && removeSlot(selectedSlot)}
             style={{ left: U(L.trash.left), top: U(L.trash.top), width: U(L.trash.size), height: U(L.trash.size), padding: 0, zIndex: 4,
-              opacity: selectedSlot === null && !drag ? 0.55 : 1, transform: drag?.overTrash ? "scale(1.25)" : undefined, background: drag?.overTrash ? "#8E1217" : undefined, transition: "transform .12s, opacity .15s" }}>
-            <Trash2 color="#F2EADE" strokeWidth={2.4} style={{ width: U(32), height: U(32) }} />
+              opacity: selectedSlot === null && !drag ? 0.55 : 1, transform: drag?.overTrash ? "scale(1.25)" : undefined, background: drag?.overTrash ? "rgb(var(--t-primary-deep))" : undefined, transition: "transform .12s, opacity .15s" }}>
+            <Trash2 color="rgb(var(--t-cream))" strokeWidth={2.4} style={{ width: U(32), height: U(32) }} />
           </button>
         ) : (
           <button type="button" className="sess-red" aria-label={tr("Kembali", { id: "Kembali", en: "Back" })} onClick={() => setPhase("pick")}
             style={{ left: U(L.trash.left), top: U(L.trash.top), width: U(L.trash.size), height: U(L.trash.size), padding: 0, zIndex: 4 }}>
-            <ChevronLeft color="#F2EADE" strokeWidth={3} style={{ width: U(38), height: U(38) }} />
+            <ChevronLeft color="rgb(var(--t-cream))" strokeWidth={3} style={{ width: U(38), height: U(38) }} />
           </button>
         )}
 
@@ -373,7 +370,7 @@ export default function EditorScreen({ session, dispatch }) {
         {filled > 0 && (
           <button type="button" className="sess-red" onClick={() => setAdjSlot(selectedSlot ?? chosen.findIndex((v) => v != null))}
             style={{ left: U(L.adj.left), top: U(L.adj.top), width: U(L.adj.width), height: U(L.adj.height), fontSize: U(L.adj.font), padding: `0 ${U(10)}`, overflow: "hidden", gap: U(10), zIndex: 4 }}>
-            <ZoomIn color="#F2EADE" strokeWidth={2.6} style={{ width: U(L.adj.font - 8), height: U(L.adj.font - 8), flex: "none" }} /> {tr(L.adj.label, { id: L.adj.label, en: L.adj.label.replace("Geser", "Pan") })}
+            <ZoomIn color="rgb(var(--t-cream))" strokeWidth={2.6} style={{ width: U(L.adj.font - 8), height: U(L.adj.font - 8), flex: "none" }} /> {tr(L.adj.label, { id: L.adj.label, en: L.adj.label.replace("Geser", "Pan") })}
           </button>
         )}
 
@@ -399,7 +396,7 @@ export default function EditorScreen({ session, dispatch }) {
       {/* Foto yang sedang diseret */}
       {drag && (
         <img src={session.shots[drag.shot]} alt="" draggable={false}
-          style={{ position: "fixed", left: drag.x, top: drag.y, width: 110, height: "auto", maxHeight: 170, aspectRatio: "auto 3 / 2", objectFit: "contain", transform: `translate(-50%, -50%)${mirror ? " scaleX(-1)" : ""}`, borderRadius: 8, border: "3px solid #C12128", boxShadow: "0 6px 18px rgba(0,0,0,.35)", pointerEvents: "none", zIndex: 60, opacity: 0.92 }} />
+          style={{ position: "fixed", left: drag.x, top: drag.y, width: 110, height: "auto", maxHeight: 170, aspectRatio: "auto 3 / 2", objectFit: "contain", transform: `translate(-50%, -50%)${mirror ? " scaleX(-1)" : ""}`, borderRadius: 8, border: "3px solid rgb(var(--t-primary))", boxShadow: "0 6px 18px rgba(0,0,0,.35)", pointerEvents: "none", zIndex: 60, opacity: 0.92 }} />
       )}
     </div>
   );
@@ -408,6 +405,6 @@ export default function EditorScreen({ session, dispatch }) {
 function toggleText(left, width, on) {
   return {
     position: "absolute", top: 0, height: "100%", left: `calc(var(--u) * ${left})`, width: `calc(var(--u) * ${width})`, background: "transparent", border: 0, padding: 0,
-    color: on ? "#F2EADE" : "#A9A28C", fontFamily: '"Instrument Serif", Georgia, serif', fontWeight: 400, fontSize: "calc(var(--u) * 44)", lineHeight: 1, whiteSpace: "nowrap", transition: "color .2s",
+    color: on ? "rgb(var(--t-cream))" : "#A9A28C", fontFamily: 'var(--t-font-title)', fontWeight: 400, fontSize: "calc(var(--u) * 44)", lineHeight: 1, whiteSpace: "nowrap", transition: "color .2s",
   };
 }
