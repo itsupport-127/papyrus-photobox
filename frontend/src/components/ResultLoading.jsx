@@ -24,6 +24,16 @@ export default function ResultLoading({ photos, mirror, lang: langProp, steps, C
     return () => clearInterval(id);
   }, [n]);
 
+  // Layar "kamera" mengikuti rasio foto asli (landscape / portrait / persegi) supaya foto pas penuh, tanpa pita hitam.
+  const [ratio, setRatio] = useState(371 / 252);
+  useEffect(() => {
+    if (!photos[0]) return undefined;
+    let alive = true; const im = new Image();
+    im.onload = () => { if (alive && im.naturalWidth && im.naturalHeight) setRatio(im.naturalWidth / im.naturalHeight); };
+    im.src = photos[0];
+    return () => { alive = false; };
+  }, [photos[0]]); // eslint-disable-line react-hooks/exhaustive-deps
+  const scrW = Math.min(371, 252 * ratio), scrH = Math.min(252, 371 / ratio); // muat di kotak 371x252, rasio foto dipertahankan
   const t = TXT[lang === "en" ? "en" : "id"], tEn = TXT.en;
   const s = P(1, 1.2, 0.95);         // skala bagian tengah (desain landscape = 1)
   const cx = CW / 2;
@@ -35,11 +45,11 @@ export default function ResultLoading({ photos, mirror, lang: langProp, steps, C
       <BrandLogo draggable={false} className="strip-logo" style={{ position: "absolute", left: U(P(110, 80, 80)), top: U(P(163, 280, 190)), width: U(P(144, 170, 150)) }} />
 
       {/* "Kamera" merah miring; layarnya memutar foto tamu (utuh, tidak dipotong) */}
-      <div className="rl-card" style={{ position: "absolute", left: U(cx - (388 * s) / 2), top: U(cy - (318 * s) / 2), width: U(388 * s), height: U(318 * s), borderRadius: U(29 * s), background: "rgb(var(--t-primary))", boxShadow: `0 ${U(10)} ${U(26)} rgb(var(--t-shadow) / .28)` }}>
-        <div style={{ position: "absolute", left: U(8.5 * s), top: U(8 * s), width: U(371 * s), height: U(252 * s), borderRadius: U(23 * s), overflow: "hidden", background: "#000" }}>
+      <div className="rl-card" style={{ position: "absolute", left: U(cx - ((scrW + 17) * s) / 2), top: U(cy - (318 * s) / 2), width: U((scrW + 17) * s), height: U(318 * s), borderRadius: U(29 * s), background: "rgb(var(--t-primary))", boxShadow: `0 ${U(10)} ${U(26)} rgb(var(--t-shadow) / .28)` }}>
+        <div style={{ position: "absolute", left: U(8.5 * s), top: U((8 + (252 - scrH) / 2) * s), width: U(scrW * s), height: U(scrH * s), borderRadius: U(23 * s), overflow: "hidden", background: "rgb(var(--t-primary-deep))" }}>
           {photos.map((src, i) => (
             <img key={i} src={src} alt="" decoding="async" draggable={false}
-              style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", opacity: i === idx ? 1 : 0, transition: "opacity .7s ease", transform: mirror ? "scaleX(-1)" : undefined }} />
+              style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", opacity: i === idx ? 1 : 0, transition: "opacity .7s ease", transform: mirror ? "scaleX(-1)" : undefined }} />
           ))}
         </div>
         <div style={{ position: "absolute", left: 0, right: 0, top: U(288 * s - 12), height: U(24), display: "flex", justifyContent: "center", alignItems: "center", gap: U(14 * s) }}>
