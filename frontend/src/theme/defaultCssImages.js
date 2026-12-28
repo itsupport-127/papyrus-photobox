@@ -1,0 +1,20 @@
+// Gambar bawaan untuk slot yang dipakai lewat CSS variable (--t-img-*). Di-set oleh state/theme.js.
+import bg from "../assets/welcome/bg.jpg";
+import lace from "../assets/welcome/lace.png";
+import grain from "../assets/papy/grain.png";
+import btn from "../assets/papy/btn.png";
+import frameLand from "../assets/papy/frame-land.png";
+import framePort from "../assets/papy/frame-port.png";
+import frameSq from "../assets/papy/frame-sq.png";
+import edLand from "../assets/papy/ed-land.png";
+import edPort from "../assets/papy/ed-port.png";
+import edSq from "../assets/papy/ed-sq.png";
+import zmLand from "../assets/papy/zm-land.png";
+import zmPort from "../assets/papy/zm-port.png";
+import zmSq from "../assets/papy/zm-sq.png";
+import camA from "../assets/papy/cam-a.png";
+import camB from "../assets/papy/cam-b.png";
+import rvLand from "../assets/papy/rv-land.png";
+import rvPort from "../assets/papy/rv-port.png";
+import rvSq from "../assets/papy/rv-sq.png";
+export const DEFAULT_CSS_IMG = { bg, lace, grain, btn, frameLand, framePort, frameSq, edLand, edPort, edSq, zmLand, zmPort, zmSq, camA, camB, rvLand, rvPort, rvSq };

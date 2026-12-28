@@ -27,8 +27,8 @@ Warna harus `#RRGGBB`. Warna yang tidak ditulis = warna Papyrus.
 | `primary` | Merah utama | Tombol, pita, bingkai, angka timer | `#C12128` |
 | `primaryDeep` | Merah tua | Peringatan timer & teks error pada tombol | `#8E1217` |
 | `primarySoft` | Merah muda | Isi kotak foto di sesi foto | `#D9444B` |
-| `cream` | Krem | Teks di atas merah & isi panel | `#F2EADE` |
-| `paper` | Kertas | Latar baki, kotak, kartu | `#EAE5D3` |
+| `cream` | Krem | Teks di atas merah, isi panel, dan isi tombol "Tidak" / "Tidak Setuju" | `#F2EADE` |
+| `paper` | Kertas | Latar baki, kotak teks (Izin foto, Ketentuan, QR), kartu | `#EAE5D3` |
 | `ink` | Cokelat tinta | Teks harga & isi kotak input | `#7A2E2A` |
 | `error` | Merah error | Pesan kesalahan | `#A3201F` |
 | `shadow` | Warna bayangan | Bayangan lembut di bawah panel & tombol | `#3C0A0A` |
@@ -54,7 +54,7 @@ Rasio (lebar:tinggi) HARUS sama dengan acuan; ukuran lebih besar boleh (lebih ta
 | `bottom.png` | Renda bawah | 2200×181 | PNG transparan | Pita renda di tepi bawah layar-layar pilih/edit. |
 | `grain.jpg` | Tekstur butiran (diulang) | 600×600 | JPG/PNG | Tekstur halus yang diulang di layar hasil. |
 | `start-button.png` | Tombol Mulai | 1331×468 | PNG transparan | Tombol besar di layar Mulai. |
-| `btn.png` | Tombol merah (Back, Lihat semua, dll.) | 791×154 | PNG transparan | Latar tombol aksi di layar template, pembayaran, dll. Dilarik penuh (stretch). |
+| `btn.png` | Tombol merah (Back, Lihat semua, dll.) | 791×154 | PNG transparan | Latar tombol merah DAN banner judul bertekstur (mis. "IZIN FOTO", "Scan Here") di layar template, pembayaran, Izin foto, Ketentuan, dll. Dilarik penuh (stretch), jadi jangan menggambar teks di dalamnya. |
 | `frame-land.png` | Bingkai panel (landscape) | 2308×942 | PNG transparan | Bingkai renda merah layar Pilih Template & Pembayaran. |
 | `frame-port.png` | Bingkai panel (portrait) | 1470×1770 | PNG transparan | Sama, untuk layar portrait. |
 | `frame-sq.png` | Bingkai panel (square) | 1620×1200 | PNG transparan | Sama, untuk layar square. |
@@ -83,6 +83,18 @@ Format yang diterima: PNG, JPG, WEBP. Maksimal 15 MB per gambar. Font maksimal 4
 - **Judul (`title-scan`, `title-thanks`) berisi tulisan di gambar** — silakan diganti kata-katanya, tetapi pertahankan rasio.
 - Warna teks di atas merah memakai `cream`, di atas krem memakai `ink`/`primary`. Pastikan kontras cukup setelah warna diganti.
 - Ilustrasi dekorasi kecil (ikon metode bayar, ikon kategori) belum menjadi bagian tema.
+
+## Peta layar: apa yang berubah di mana
+| Layar | Warna & gambar tema yang tampil |
+|---|---|
+| Mulai | `bg`, `lace`, `start-button`, logo, `primary`/`cream` |
+| Pilih template | `bg`, `top`/`bottom`, `frame-*`, `btn`, `paper`, `ink` |
+| Pembayaran & voucher | `bg`, `top`/`bottom`, `btn` (banner judul & tombol), kotak `paper`+`primary`, `ink` |
+| **Izin foto & Ketentuan** | `bg`, `top`/`bottom`, `btn` (banner judul & tombol utama), kotak `paper` berbingkai `primary`, teks `ink`; tombol "Tidak" / "Tidak Setuju" = latar `cream`, bingkai & teks `primary` |
+| Pengingat | `bg`, `top`/`bottom`, `btn` (tombol NEXT), kotak `paper`+`primary`, teks `primary` |
+| Sesi foto & Cek foto | `cam-a`/`cam-b`, `rv-*`, `btn`, `primarySoft` (kotak foto) |
+| Edit foto & Stiker | `ed-*`, `zm-*`, `top`/`bottom`, `btn` |
+| Hasil | `grain`, `title-scan`, `title-thanks`, `primary`, `cream` |
 
 ## Batas yang perlu diketahui
 - Tema diterapkan saat aplikasi kiosk memuat pengaturan; kiosk yang sedang terbuka mengambilnya setelah dimuat ulang (F5) atau sesi berikutnya.

@@ -6,8 +6,8 @@ export const THEME_COLORS = [
   { id: "primary", label: "Merah utama", hint: "Tombol, pita, bingkai, angka timer", def: "#C12128" },
   { id: "primaryDeep", label: "Merah tua", hint: "Peringatan timer & teks error pada tombol", def: "#8E1217" },
   { id: "primarySoft", label: "Merah muda", hint: "Isi kotak foto di sesi foto", def: "#D9444B" },
-  { id: "cream", label: "Krem", hint: "Teks di atas merah & isi panel", def: "#F2EADE" },
-  { id: "paper", label: "Kertas", hint: "Latar baki, kotak, kartu", def: "#EAE5D3" },
+  { id: "cream", label: "Krem", hint: "Teks di atas merah, isi panel, dan isi tombol \"Tidak\" / \"Tidak Setuju\"", def: "#F2EADE" },
+  { id: "paper", label: "Kertas", hint: "Latar baki, kotak teks (Izin foto, Ketentuan, QR), kartu", def: "#EAE5D3" },
   { id: "ink", label: "Cokelat tinta", hint: "Teks harga & isi kotak input", def: "#7A2E2A" },
   { id: "error", label: "Merah error", hint: "Pesan kesalahan", def: "#A3201F" },
   { id: "shadow", label: "Warna bayangan", hint: "Bayangan lembut di bawah panel & tombol", def: "#3C0A0A" },
@@ -30,7 +30,7 @@ export const THEME_SLOTS = [
   { id: "grain", group: "Latar", file: "grain", label: "Tekstur butiran", w: 600, h: 600, type: "jpg", tile: true, where: "Tekstur halus yang diulang di layar hasil." },
 
   { id: "startButton", group: "Tombol", file: "start-button", label: "Tombol Mulai", w: 1331, h: 468, type: "png", where: "Tombol besar di layar Mulai." },
-  { id: "btn", group: "Tombol", file: "btn", label: "Tombol merah (Back, Lihat semua, dll.)", w: 791, h: 154, type: "png", where: "Latar tombol aksi di layar template, pembayaran, dll. Dilarik penuh (stretch)." },
+  { id: "btn", group: "Tombol", file: "btn", label: "Tombol merah (Back, Lihat semua, dll.)", w: 791, h: 154, type: "png", where: "Latar tombol merah DAN banner judul bertekstur (mis. \"IZIN FOTO\", \"Scan Here\") di layar template, pembayaran, Izin foto, Ketentuan, dll. Dilarik penuh (stretch), jadi jangan menggambar teks di dalamnya." },
 
   { id: "frameLand", group: "Bingkai panel", file: "frame-land", label: "Bingkai panel (landscape)", w: 2308, h: 942, type: "png", where: "Bingkai renda merah layar Pilih Template & Pembayaran." },
   { id: "framePort", group: "Bingkai panel", file: "frame-port", label: "Bingkai panel (portrait)", w: 1470, h: 1770, type: "png", where: "Sama, untuk layar portrait." },

@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 /* ===== TEMA (lihat docs/FORMAT-TEMA.md): nilai bawaan = tampilan Papyrus. Admin > Tema menimpa lewat state/theme.js ===== */
+/* Gambar bawaan (--t-img-*) di-set oleh state/theme.js lewat import JS. JANGAN taruh url() relatif di sini: pada build .exe (base "./") custom property memakai alamat relatif terhadap index.html, bukan berkas CSS, sehingga gambar tidak ketemu. */
 :root {
   --t-primary: 193 33 40; --t-primary-deep: 142 18 23; --t-primary-soft: 217 68 75;
   --t-cream: 242 234 222; --t-paper: 234 229 211; --t-ink: 122 46 42; --t-error: 163 32 31; --t-shadow: 60 10 10;
@@ -10,24 +11,6 @@
   --t-font-script: "Yellowtail", "Instrument Serif", cursive;
   --t-font-body: "Plus Jakarta Sans Variable", system-ui, sans-serif;
   --t-font-mono: "Space Mono", monospace;
-  --t-img-frame-land: url("./assets/papy/frame-land.png");
-  --t-img-frame-port: url("./assets/papy/frame-port.png");
-  --t-img-frame-sq: url("./assets/papy/frame-sq.png");
-  --t-img-btn: url("./assets/papy/btn.png");
-  --t-img-bg: url("./assets/welcome/bg.jpg");
-  --t-img-lace: url("./assets/welcome/lace.png");
-  --t-img-grain: url("./assets/papy/grain.png");
-  --t-img-ed-land: url("./assets/papy/ed-land.png");
-  --t-img-ed-port: url("./assets/papy/ed-port.png");
-  --t-img-ed-sq: url("./assets/papy/ed-sq.png");
-  --t-img-zm-land: url("./assets/papy/zm-land.png");
-  --t-img-zm-port: url("./assets/papy/zm-port.png");
-  --t-img-zm-sq: url("./assets/papy/zm-sq.png");
-  --t-img-cam-a: url("./assets/papy/cam-a.png");
-  --t-img-cam-b: url("./assets/papy/cam-b.png");
-  --t-img-rv-land: url("./assets/papy/rv-land.png");
-  --t-img-rv-port: url("./assets/papy/rv-port.png");
-  --t-img-rv-sq: url("./assets/papy/rv-sq.png");
 }
 
 

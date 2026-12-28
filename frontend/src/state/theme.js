@@ -2,6 +2,7 @@
 // Disimpan juga di localStorage supaya tampilan langsung benar saat aplikasi dibuka (tanpa berkedip ke tema bawaan).
 // Prinsip: tema HANYA mengganti tampilan. Posisi & ukuran elemen tetap di kode.
 import { THEME_COLORS, THEME_FONTS, THEME_SLOTS } from "../theme/slotMeta";
+import { DEFAULT_CSS_IMG } from "../theme/defaultCssImages";
 
 const KEY = "papyrus.theme";
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4000";
@@ -56,8 +57,9 @@ function apply() {
     const p = state.images[s.id];
     if (p) images[s.id] = `${API_BASE}${p}`;
     if (!NOT_CSS.has(s.id)) {
-      const v = `--t-img-${KEBAB(s.id)}`;
-      if (p) root.setProperty(v, `url("${API_BASE}${p}")`); else root.removeProperty(v);
+      // Selalu di-set (tema atau bawaan) lewat JS: alamat dari import Vite benar di web maupun .exe.
+      const href = p ? `${API_BASE}${p}` : DEFAULT_CSS_IMG[s.id];
+      if (href) root.setProperty(`--t-img-${KEBAB(s.id)}`, `url("${href}")`);
     }
   }
 }
