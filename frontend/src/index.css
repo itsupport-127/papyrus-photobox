@@ -459,6 +459,7 @@ textarea:not([readonly]) {
   box-shadow: 0 calc(var(--u) * 3) calc(var(--u) * 5) rgb(var(--t-shadow) / .3);
 }
 .sess-red:active { transform: scale(.96); }
+.sess-red.sess-ghost { background: rgb(var(--t-cream) / .92); color: rgb(var(--t-primary)); border: calc(var(--u) * 3) solid rgb(var(--t-primary)); }
 .pay-timer.sess-timer { background: rgb(var(--t-primary)); color: rgb(var(--t-cream)); border-color: rgb(var(--t-primary)); gap: calc(var(--u) * 10); }
 .pay-timer.sess-timer.is-warn { background: rgb(var(--t-primary-deep)); animation: sessWarn 1s ease-in-out infinite; }
 @keyframes sessWarn { 0%, 100% { opacity: 1; } 50% { opacity: .6; } }

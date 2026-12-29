@@ -41,6 +41,7 @@ export default function TemplateScreen({ session, dispatch, templatesByCategory 
       <div className="kiosk-screen h-full w-full flex flex-col items-center justify-center overflow-y-auto p-4" style={{ gap: "clamp(20px, 3.7vh, 48px)", background: PAPY_BG }}>
         <PapyDecor />
         <h2 className="sr-only">{tr("Pilih Kelompok Template", { id: "Pilih Kelompok Template", en: "Choose a template group" })}</h2>
+        {session.frameChange && <p className="papy-note" style={{ textAlign: "center", maxWidth: "min(90vw, 720px)", fontSize: "clamp(16px, 2.4vh, 26px)" }}>{tr("Ganti bingkai: pembayaran Anda tetap berlaku. Pilih bingkai dengan harga yang sama.", { id: "Ganti bingkai: pembayaran Anda tetap berlaku. Pilih bingkai dengan harga yang sama.", en: "Change frame: your payment still counts. Pick a frame at the same price." })}</p>}
         <div className="type-row" style={cats.length === 1 ? { gridTemplateColumns: "var(--cw)" } : undefined}>
           {cats.map((cat) => (
             <button
@@ -53,6 +54,7 @@ export default function TemplateScreen({ session, dispatch, templatesByCategory 
             </button>
           ))}
         </div>
+        {session.frameChange && <button type="button" onClick={() => dispatch({ type: "FRAME_CHANGE_ABORT" })} className="papy-btn papy-btn--lite">{tr("↩ KEMBALI", { id: "↩ KEMBALI", en: "↩ BACK" })}</button>}
         {showAllOn && cats.some((c) => (templatesByCategory?.[c.id] ?? []).length > 2 || cats.length > 1) && (
           <button type="button" onClick={() => setGalleryOpen(true)} className="papy-btn papy-btn--lite">{tr("LIHAT SEMUA TEMPLATE", { id: "LIHAT SEMUA TEMPLATE", en: "VIEW ALL TEMPLATES" })}</button>
         )}
@@ -182,7 +184,7 @@ function TemplateList({ session, dispatch, templates, category }) {
             onPick={(tpl) => { setGalleryOpen(false); dispatch({ type: "SELECT_TEMPLATE", payload: { template: tpl } }); }}
           />
         )}
-        <button onClick={() => dispatch({ type: "BACK_TO_CATEGORY" })} className="papy-btn" style={{ left: U(L.back.left), top: U(L.back.top), width: U(248), height: U(87), fontSize: U(34) }}>{tr("BACK", { id: "KEMBALI", en: "BACK" })}</button>
+        <button onClick={() => dispatch({ type: session.frameChange ? "FRAME_CHANGE_ABORT" : "BACK_TO_CATEGORY" })} className="papy-btn" style={{ left: U(L.back.left), top: U(L.back.top), width: U(248), height: U(87), fontSize: U(34) }}>{tr("BACK", { id: "KEMBALI", en: "BACK" })}</button>
         {selectedTemplate && (
           <button onClick={() => dispatch({ type: "TEMPLATE_DONE" })} className="papy-btn" style={{ left: U(L.next.left), top: U(L.next.top), width: U(248), height: U(87), fontSize: U(34) }}>{tr("NEXT →", { id: "LANJUT →", en: "NEXT →" })}</button>
         )}
