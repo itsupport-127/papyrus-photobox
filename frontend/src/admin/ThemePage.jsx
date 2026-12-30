@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import useUnsavedGuard from "./useUnsavedGuard";
-import { getAdminSettings, saveAdminSettings, uploadSettingsAsset, API_BASE } from "../services/settingsService";
+import { getAdminSettings, saveAdminSettings, uploadSettingsAsset, cleanupAssets, API_BASE } from "../services/settingsService";
 import { Btn, Card, Notice, Page, SaveBar, useSavedFlag } from "./ui";
 import { toast } from "./feedback";
 import { THEME_COLORS, THEME_FONTS, THEME_SLOTS } from "../theme/slotMeta";
@@ -19,6 +19,12 @@ function loadSize(url) {
   return new Promise((res) => { const i = new Image(); i.onload = () => res({ w: i.naturalWidth, h: i.naturalHeight }); i.onerror = () => res(null); i.src = url; });
 }
 /** Cek gambar terhadap slot: rasio harus sama (toleransi 3%). Ukuran lebih kecil = peringatan ketajaman. */
+const RATIO_BAD = 0.1; // selisih rasio > 10% ditolak (3-10% hanya peringatan); tekstur ulang (tile) dikecualikan
+const ratioOff = (slot, size) => (slot.tile ? 0 : Math.abs(size.w / size.h - slot.w / slot.h) / (slot.w / slot.h));
+async function bytesSize(data, x) { // ukuran piksel dari byte gambar, sebelum diunggah
+  try { const bmp = await createImageBitmap(new Blob([data], { type: MIME[x] })); const r = { w: bmp.width, h: bmp.height }; bmp.close?.(); return r; } catch { return null; }
+}
+const MAX_IMG = 5 * 1024 * 1024; // gambar tema maks 5 MB agar kiosk cepat memuat
 function check(slot, size, e) {
   if (!size) return { level: "bad", msg: "Gambar tidak bisa dibaca." };
   const r = size.w / size.h, want = slot.w / slot.h;
@@ -47,6 +53,7 @@ export default function ThemePage() {
   const logo = s?.display?.brand?.logo ?? "";
   const dirty = !!s && pick(s) !== original.current;
   useUnsavedGuard(dirty && !saved);
+  useEffect(() => { cleanupAssets(); }, []); // bersihkan sisa impor yang dulu dibuang
   useEffect(() => { if (s) previewTheme(theme); }, [s]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const patch = (fn) => setS((p) => { const n = JSON.parse(JSON.stringify(p)); n.display = n.display || {}; n.display.theme = n.display.theme || JSON.parse(JSON.stringify(EMPTY)); fn(n.display); return n; });
@@ -64,6 +71,8 @@ export default function ThemePage() {
     try {
       const e = ext(file.name);
       if (!["png", "jpg", "jpeg", "webp"].includes(e)) throw new Error("Gambar harus PNG / JPG / WEBP.");
+      if (file.size > MAX_IMG) throw new Error(`Gambar ${(file.size / 1048576).toFixed(1)} MB terlalu besar (maks 5 MB). Kecilkan / kompres dulu.`);
+      { const sz = await bytesSize(file, e); if (sz && ratioOff(slot, sz) > RATIO_BAD) throw new Error(`Rasio ${sz.w}×${sz.h} jauh berbeda dari acuan ${slot.w}×${slot.h}; gambar ditolak supaya tidak melar/terpotong. Sesuaikan rasionya.`); }
       const up = await uploadSettingsAsset(file); if (!up) return;
       setImg(slot.id, up.url);
       const size = await loadSize(up.fullUrl || full(up.url));
@@ -93,7 +102,7 @@ export default function ThemePage() {
     } catch (err) { setError(err.message); }
     finally { setBusy(false); }
   }
-  const discard = () => { const o = JSON.parse(original.current); patch((d) => { d.theme = o.theme; d.brand = d.brand || {}; d.brand.logo = o.logo; }); setInfo({}); setReport(null); setError(null); };
+  const discard = () => { cleanupAssets(); const o = JSON.parse(original.current); patch((d) => { d.theme = o.theme; d.brand = d.brand || {}; d.brand.logo = o.logo; }); setInfo({}); setReport(null); setError(null); };
   const resetAll = () => { if (!window.confirm("Kembalikan SEMUA ke tema Papyrus bawaan? (Belum tersimpan sampai Anda menekan Simpan.)")) return; patch((d) => { d.theme = JSON.parse(JSON.stringify(EMPTY)); d.brand = d.brand || {}; d.brand.logo = ""; }); setInfo({}); };
 
   // ---- Ekspor / impor paket ----
@@ -132,7 +141,20 @@ export default function ThemePage() {
       }
       const slotByFile = Object.fromEntries(THEME_SLOTS.map((x) => [x.file, x]));
       const newInfo = {};
+      // Periksa dulu semua berkas SEBELUM mengunggah: yang terlalu besar / ganda / rasio salah dilewati dengan peringatan (tidak membatalkan seluruh impor).
+      const seen = new Set(), ok = [];
       for (const e of entries) {
+        if (e === tj || /readme/i.test(e.name) || ["md", "txt"].includes(ext(e.name))) continue;
+        const x = ext(e.name), b = baseName(e.name), isFont = /(^|\/)fonts\//i.test(e.name) || ["woff2", "woff", "ttf", "otf"].includes(x);
+        const known = isFont ? THEME_FONTS.some((z) => z.id === b) : (slotByFile[b] && ["png", "jpg", "jpeg", "webp"].includes(x));
+        if (!known) { rep.skipped.push(e.name); continue; }
+        const key = (isFont ? "f:" : "i:") + b;
+        if (seen.has(key)) { rep.warn.push(`${e.name}: nama ganda dalam zip, dilewati (yang pertama dipakai).`); continue; }
+        if (e.data.length > (isFont ? 4 * 1024 * 1024 : MAX_IMG)) { rep.warn.push(`${e.name}: ${(e.data.length / 1048576).toFixed(1)} MB melebihi batas ${isFont ? 4 : 5} MB, dilewati.`); continue; }
+        if (!isFont) { const sz = await bytesSize(e.data, x); if (sz && ratioOff(slotByFile[b], sz) > RATIO_BAD) { rep.warn.push(`${e.name}: rasio ${sz.w}×${sz.h} jauh berbeda dari acuan ${slotByFile[b].w}×${slotByFile[b].h}, dilewati.`); continue; } }
+        seen.add(key); ok.push(e);
+      }
+      for (const e of ok) {
         if (e === tj || /readme/i.test(e.name)) continue;
         const x = ext(e.name), b = baseName(e.name), inFonts = /(^|\/)fonts\//i.test(e.name);
         if (inFonts || ["woff2", "woff", "ttf", "otf"].includes(x)) {
